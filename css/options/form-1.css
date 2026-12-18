@@ -1,0 +1,11 @@
+.form{display:grid;gap:10px}
+input[type=text],select{min-height:48px;padding:10px 16px;border-radius:999px}
+input[type=text]:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.chips{gap:6px}
+.chip{min-width:44px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--bg)}
+#add{min-height:48px;border-radius:999px;background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+html.dark #add{color:#14171f}
+@media (min-width:900px){
+.form{grid-template-columns:1fr 220px auto;align-items:center}
+.chips{grid-column:1/-1}
+}

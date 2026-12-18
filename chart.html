@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habits chart</title>
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/theme.js"></script>
+</head>
+<body data-skins="wheel">
+<main>
+<button class="top" onclick="toggleTheme()">Toggle dark mode</button>
+<section class="wide">
+<div class="row">
+<a href="index.html"><button>← Back</button></a>
+<h2 style="margin:0">Followed vs missed</h2>
+</div>
+</section>
+<section style="text-align:center">
+<svg id="wheel" viewBox="0 0 200 200" width="240" height="240"></svg>
+<div id="legend"></div>
+</section>
+</main>
+<script src="js/chart.js"></script>
+<script src="js/skin.js" defer></script>
+</body>
+</html>

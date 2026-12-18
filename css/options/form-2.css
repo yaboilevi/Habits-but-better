@@ -1,0 +1,12 @@
+.form{display:grid;gap:12px;padding:12px;border:1px dashed var(--line);border-radius:14px;background:var(--bg)}
+input[type=text],select{min-height:48px;padding:10px 12px;border:0;border-bottom:2px solid var(--mute);border-radius:0;background:transparent;font-size:1.05rem}
+input[type=text]:focus,select:focus{outline:0;border-bottom-color:var(--acc)}
+.chips{gap:8px}
+.chip{min-width:44px;min-height:44px;border-radius:12px;background:var(--card)}
+.chip.on{box-shadow:0 2px 0 rgba(0,0,0,.15)}
+#add{min-height:52px;border-radius:12px;background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:700;letter-spacing:.02em}
+html.dark #add{color:var(--bg)}
+@media (min-width:900px){
+.form{grid-template-columns:2fr 1fr;align-items:end}
+.chips,#add{grid-column:1/-1}
+}

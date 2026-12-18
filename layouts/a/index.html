@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habits</title>
+<link rel="stylesheet" href="css/styles.css">
+<script src="../../js/theme.js"></script>
+</head>
+<body data-skins="form overview">
+<main>
+<button class="top" onclick="toggleTheme()">Toggle dark mode</button>
+<section class="pane-week">
+<h2>This week</h2>
+<div class="week" id="week"></div>
+</section>
+
+<section class="month">
+<div class="row">
+<button id="prev" aria-label="Previous month">‹</button>
+<h2 id="mon" style="margin:0"></h2>
+<button id="next" aria-label="Next month">›</button>
+</div>
+<div class="grid" id="grid"></div>
+</section>
+
+<section class="pane-day">
+<h2 id="dayT"></h2>
+<div id="list"></div>
+</section>
+
+<section class="wide">
+<h2>Month overview</h2>
+<div class="scroll" id="table"></div>
+</section>
+
+<section class="pane-stats">
+<h2>Stats</h2>
+<a href="../../chart.html"><button>Wheel chart</button></a>
+<div id="stats"></div>
+</section>
+
+<section class="pane-habits">
+<h2>Habits</h2>
+<div class="form">
+<input type="text" id="name" placeholder="Habit name">
+<select id="type">
+<option value="daily">Daily</option>
+<option value="weekly">Weekly (pick weekdays)</option>
+<option value="monthly">Monthly (pick dates)</option>
+</select>
+<div class="chips" id="days" hidden></div>
+<button id="add">Add habit</button></div>
+<div id="habits" style="margin-top:12px"></div>
+</section>
+</main>
+<script src="../../js/app.js"></script>
+<script src="../../js/skin.js" defer></script>
+</body>
+</html>
