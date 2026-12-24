@@ -1,0 +1,38 @@
+{
+  "name": "habits-but-better",
+  "productName": "Habits But Better",
+  "version": "1.0.0",
+  "description": "Offline habit tracker. Data saves locally.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.habitsbutbetter.app",
+    "productName": "Habits But Better",
+    "directories": {
+      "output": "../dist/desktop",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "www/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "HabitsButBetter-${version}-portable.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

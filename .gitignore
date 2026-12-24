@@ -1,0 +1,14 @@
+# Packaged builds (large binaries, rebuilt by desktop/build.ps1)
+dist/
+
+# Electron/npm dependencies
+desktop/node_modules/
+
+# Generated copy of app/ used by the desktop build
+desktop/www/
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

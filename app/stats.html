@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats</title>
+<script>
+  (function () {
+    var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.classList.toggle('dark', t === 'dark');
+  })();
+</script>
+<link rel="stylesheet" href="stats.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Stats</h1>
+    <p class="sub" id="range">Loading</p>
+  </div>
+  <a class="back" href="index.html">Back to tracker</a>
+</header>
+<main>
+  <section class="empty" id="empty" hidden>
+    <h2>Nothing to chart yet</h2>
+    <p id="empty-msg"></p>
+    <a href="index.html">Open the tracker</a>
+  </section>
+
+  <section class="tiles" id="tiles" aria-label="Summary"></section>
+
+  <div class="grid" id="grid" hidden>
+    <section class="card wide" id="c-consistency" aria-labelledby="h-consistency">
+      <h2 id="h-consistency">Consistency over time</h2>
+      <p class="desc">Bars show the share of due habits completed in each period. Dots show the share of days where everything due was done.</p>
+      <ul class="legend" hidden></ul>
+      <div class="chart"></div>
+      <p class="sum"></p>
+    </section>
+
+    <section class="card wide" id="c-rings" aria-labelledby="h-rings">
+      <h2 id="h-rings">Targets</h2>
+      <p class="desc">Overall and followed-day rates, best current streak against a target, and progress on each goal.</p>
+      <div class="chart rings"></div>
+      <p class="sum"></p>
+    </section>
+
+    <section class="card wide" id="c-habits" aria-labelledby="h-habits">
+      <h2 id="h-habits">Per habit</h2>
+      <p class="desc">Completion rate, current streak and total check-ins for each habit. Streak and total bars scale to your best habit.</p>
+      <ul class="legend" hidden></ul>
+      <div class="chart"></div>
+      <p class="sum"></p>
+    </section>
+
+    <section class="card wide" id="c-heat" aria-labelledby="h-heat">
+      <h2 id="h-heat">Last 26 weeks</h2>
+      <p class="desc">Each square is one day. Darker means more of that day's due habits were done.</p>
+      <div class="chart"></div>
+      <p class="sum"></p>
+    </section>
+
+    <section class="card" id="c-weekday" aria-labelledby="h-weekday">
+      <h2 id="h-weekday">Weekday completion</h2>
+      <p class="desc">Share of due habits completed, by day of the week.</p>
+      <ul class="legend" hidden></ul>
+      <div class="chart"></div>
+      <p class="sum"></p>
+    </section>
+
+    <section class="card" id="c-streaks" aria-labelledby="h-streaks">
+      <h2 id="h-streaks">Streak history</h2>
+      <p class="desc">Longest run of fully completed days active in each week.</p>
+      <ul class="legend" hidden></ul>
+      <div class="chart"></div>
+      <p class="sum"></p>
+    </section>
+
+    <section class="card" id="c-donut" aria-labelledby="h-donut">
+      <h2 id="h-donut">Followed vs missed</h2>
+      <p class="desc">Every tracked day sorted into followed (all due habits done), partial, or missed (none done).</p>
+      <ul class="legend" hidden></ul>
+      <div class="chart"></div>
+      <p class="sum"></p>
+    </section>
+
+    <section class="card" id="c-monthly" aria-labelledby="h-monthly">
+      <h2 id="h-monthly">Check-ins per month</h2>
+      <p class="desc">Total habit completions in each of the last 12 months.</p>
+      <ul class="legend" hidden></ul>
+      <div class="chart"></div>
+      <p class="sum"></p>
+    </section>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="stats.js"></script>
+</body>
+</html>
