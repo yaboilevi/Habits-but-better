@@ -1,0 +1,58 @@
+[
+  {
+    "n": "dashboard: monthly summary removed",
+    "ok": true
+  },
+  {
+    "n": "dashboard: no page errors",
+    "ok": true,
+    "d": ""
+  },
+  {
+    "n": "stats: 14 research widgets (5 sections, 8 habit groups, sources)",
+    "ok": true,
+    "d": "count=14"
+  },
+  {
+    "n": "stats: monthly summary shows completions",
+    "ok": true,
+    "d": "1 completions10% of 10 due daysBestWalk, 20%WorstRead, 0%"
+  },
+  {
+    "n": "stats: previous month button changes month",
+    "ok": true,
+    "d": "December 2026 -> November 2026"
+  },
+  {
+    "n": "stats: next button disabled on current month",
+    "ok": true
+  },
+  {
+    "n": "stats: next returns to current month",
+    "ok": true
+  },
+  {
+    "n": "stats: research widget opens on click",
+    "ok": true
+  },
+  {
+    "n": "stats: citation numbers shown in widget",
+    "ok": true,
+    "d": "cites=6"
+  },
+  {
+    "n": "stats: sources widget has links",
+    "ok": true,
+    "d": "links=25"
+  },
+  {
+    "n": "stats phone: no horizontal overflow",
+    "ok": true,
+    "d": "overflow=0"
+  },
+  {
+    "n": "stats: no page errors",
+    "ok": true,
+    "d": ""
+  }
+]

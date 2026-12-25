@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Habits, but better</title>
 <link rel="stylesheet" href="dash.css">
+<link rel="stylesheet" href="settings.css">
 <script src="../js/theme.js"></script>
+<script>try{var _t=JSON.parse(localStorage.getItem('habits-theme'));if(_t&&_t.file){var _l=document.createElement('link');_l.rel='stylesheet';_l.id='theme-css';_l.href=_t.file;document.head.appendChild(_l)}}catch(e){}</script>
 </head>
 <body>
 <header class="top">
@@ -16,6 +18,7 @@
   <div class="top-actions">
     <button class="btn ghost theme-btn" id="theme" type="button" aria-label="Toggle dark mode">&#9680;</button>
     <a class="btn ghost" href="stats.html">Stats</a>
+    <button class="btn ghost" id="open-settings" type="button" aria-haspopup="dialog">Settings</button>
   </div>
 </header>
 
@@ -72,7 +75,7 @@
   <section class="w w-goals" aria-labelledby="h-goals">
     <h2 id="h-goals">Goals</h2>
     <ul id="goal-list" class="list"></ul>
-    <form id="goal-form" class="stack goal-form">
+    <form id="goal-form" class="stack goal-form" novalidate>
       <label>Goal
         <input id="gname" maxlength="60" placeholder="Read 12 times this month" autocomplete="off">
       </label>
@@ -135,13 +138,12 @@
     <h2 id="t-pace">Pace vs goal</h2>
     <ul id="pace" class="list"></ul>
   </section>
-  <section class="w wx" aria-labelledby="t-month">
-    <h2 id="t-month">Monthly summary <span class="h2sub" id="month-sum-name"></span></h2>
-    <div id="month-sum"></div>
-  </section>
+  <p class="band-note">Monthly summary and habit research are on the <a href="stats.html">Stats</a> page.</p>
 </section>
 
 <script src="data.js"></script>
 <script src="dash.js"></script>
+<script src="themes/themes.js"></script>
+<script src="settings.js"></script>
 </body>
 </html>

@@ -41,7 +41,7 @@
       if (s === sel) cls.push('is-sel');
       const dots = a.map(h => '<i class="' + (done(S, h, s) ? 'on' : '') + '"></i>').join('');
       cells.push('<button type="button" class="' + cls.join(' ') + '" data-date="' + s + '" aria-pressed="' + (s === sel) +
-        '" aria-label="' + fmtDay(s) + ', ' + k + ' of ' + a.length + ' done"><span class="n">' + d + '</span><span class="dots">' + dots + '</span></button>');
+        '" aria-label="' + fmtDay(s) + ', ' + k + ' of ' + a.length + ' done"><span class="n">' + d + '</span><span class="g" aria-hidden="true"></span><span class="dots">' + dots + '</span></button>');
     }
     $('#grid').innerHTML = cells.join('');
   }
@@ -236,39 +236,14 @@
     if (!G.length) { ul.innerHTML = '<li class="empty">No goals yet.</li>'; return; }
     ul.innerHTML = G.map(g => {
       const p = goalProgress(S, g);
-      if (!g.due) return '<li class="pace"><span class="pn">' + esc(g.name) + '</span><span class="ps">No deadline</span><span class="gmeta">' + p.count + ' of ' + g.target + ' done</span></li>';
+      if (!g.due) return '<li class="pace"><span class="pn">' + esc(g.name) + '</span><span class="ps">' + (p.complete ? 'Complete' : 'No deadline') + '</span><span class="gmeta">' + p.count + ' of ' + g.target + ' done</span></li>';
       const win = Math.max(1, dayDiff(g.created, g.due));
       const elapsed = clamp01(dayDiff(g.created, T) / win);
-      const status = p.complete ? 'Complete' : p.pct >= elapsed ? 'On track' : 'Behind';
+      const late = g.due < T && !p.complete;
+      const status = p.complete ? 'Complete' : late ? 'Behind' : p.pct >= elapsed ? 'On track' : 'Behind';
       return '<li class="pace' + (status === 'Behind' ? ' behind' : '') + '"><span class="pn">' + esc(g.name) + '</span><span class="ps">' + status +
         '</span><span class="gmeta">' + p.count + ' of ' + g.target + ' done, ' + Math.round(elapsed * 100) + '% of time used</span></li>';
     }).join('');
-  }
-
-  function renderMonth() {
-    const T = today(), y = view.y, m = view.m;
-    $('#month-sum-name').textContent = MONTHS[m];
-    const first = ymd(new Date(y, m, 1)), last = ymd(new Date(y, m + 1, 0));
-    const upto = last < T ? last : T;
-    const per = S.habits.map(h => ({ h, due: 0, done: 0 }));
-    let totDone = 0, totDue = 0;
-    for (let s = first; s <= upto; s = add(s, 1)) {
-      for (const r of per) {
-        if (!applies(r.h, s)) continue;
-        r.due++; totDue++;
-        if (done(S, r.h, s)) { r.done++; totDone++; }
-      }
-    }
-    const rated = per.filter(r => r.due > 0).map(r => ({ h: r.h, rate: r.done / r.due }));
-    $('#month-sum').innerHTML = !totDue
-      ? '<p class="empty">No habit days yet in ' + MONTHS[m] + '.</p>'
-      : (() => {
-          const best = rated.reduce((a, b) => (b.rate > a.rate ? b : a));
-          const worst = rated.reduce((a, b) => (b.rate < a.rate ? b : a));
-          return '<p class="big-s">' + totDone + ' <span>completions</span></p><p class="gmeta">' + Math.round(totDone / totDue * 100) +
-            '% of ' + totDue + ' due days</p><dl class="kv"><dt>Best</dt><dd>' + esc(best.h.name) + ', ' + Math.round(best.rate * 100) +
-            '%</dd><dt>Worst</dt><dd>' + esc(worst.h.name) + ', ' + Math.round(worst.rate * 100) + '%</dd></dl>';
-        })();
   }
 
   function render() {
@@ -286,7 +261,6 @@
     renderTrophy();
     renderRings();
     renderPace();
-    renderMonth();
   }
 
   $('#theme').addEventListener('click', () => toggleTheme());

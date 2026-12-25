@@ -1,0 +1,27 @@
+/* Warm Earth: a lamp-lit study in browns and amber. Dark by default; light variant uses the same amber family. */
+:root {
+  --paper: #f6efe3; --card: #fffaf1; --ink: #2a2118; --mute: #5e5244; --line: #8a7b68;
+  --moss: #7a4f1d; --moss-soft: #d3e3c4; --ochre: #8a5a00; --ochre-soft: #f6e0a6;
+  --clay: #a8432a; --clay-soft: #f3d0c2; --field: #fffdf8; --r: 16px;
+  --full: #d3e3c4; --full-line: #4d6b3a; --partial: #f6e0a6; --partial-line: #8a5a00;
+  --missed: #f3d0c2; --missed-line: #a8432a; --shadow: 0 4px 14px rgba(60,40,15,.12);
+}
+html.dark {
+  --paper: #1a1612; --card: #241f19; --ink: #f1e8d8; --mute: #bfb29c; --line: #7a6d5c;
+  --moss: #e0a458; --moss-soft: #3d5a3f; --ochre: #e0b050; --ochre-soft: #6b5523;
+  --clay: #f08a6b; --clay-soft: #6e3a2e; --field: #1f1a15; --r: 16px;
+  --full: #3d5a3f; --full-line: #7fb391; --partial: #6b5523; --partial-line: #e0b050;
+  --missed: #6e3a2e; --missed-line: #e08a6e; --shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+body { font-family: system-ui, "Segoe UI", sans-serif; }
+h1, h2 { font-family: Georgia, "Iowan Old Style", serif; }
+.w { box-shadow: var(--shadow); }
+.btn, .chip, .day, input, select { border-radius: 12px; }
+/* today gets a soft amber ring, no animation */
+.day.is-today { box-shadow: 0 0 0 3px rgba(224,164,88,.4); }
+.day.st-full, html.dark .day.st-full { background: var(--full); border-color: var(--full-line); }
+.day.st-partial, html.dark .day.st-partial { background: var(--partial); border-color: var(--partial-line); }
+.day.st-missed, html.dark .day.st-missed { background: var(--missed); border-color: var(--missed-line); }
+.k-full { background: var(--full); }
+.k-partial { background: var(--partial); }
+.k-missed { background: var(--missed); }

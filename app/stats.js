@@ -330,6 +330,70 @@
     });
   }
 
+  // ---------- monthly summary (moved from the tracker dashboard) ----------
+  let msView = null;
+  function renderMonthSum() {
+    const now = pd(today());
+    if (!msView) msView = { y: now.getFullYear(), m: now.getMonth() };
+    const { y, m } = msView, T = today();
+    const first = ymd(new Date(y, m, 1)), last = ymd(new Date(y, m + 1, 0));
+    const upto = last < T ? last : T;
+    const per = S.habits.map(h => ({ h, due: 0, done: 0 }));
+    let totDone = 0, totDue = 0;
+    for (let s = first; s <= upto; s = add(s, 1)) {
+      for (const r of per) {
+        if (!applies(r.h, s)) continue;
+        r.due++; totDue++;
+        if (done(S, r.h, s)) { r.done++; totDone++; }
+      }
+    }
+    const label = new Date(y, m, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    $('#ms-label').textContent = label;
+    const nowT = now.getFullYear() * 12 + now.getMonth();
+    $('#ms-next').disabled = y * 12 + m >= nowT;
+    const body = $('#ms-body');
+    if (!totDue) { body.innerHTML = '<p class="ms-empty">No habit days yet in ' + esc(label) + '.</p>'; return; }
+    const rated = per.filter(r => r.due > 0).map(r => ({ h: r.h, rate: r.done / r.due }));
+    const best = rated.reduce((a, b) => (b.rate > a.rate ? b : a));
+    const worst = rated.reduce((a, b) => (b.rate < a.rate ? b : a));
+    body.innerHTML =
+      '<div class="ms-big"><b>' + totDone + '</b> <span>completions</span></div>' +
+      '<p class="ms-sub">' + pct(totDone, totDue) + ' of ' + totDue + ' due days</p>' +
+      '<dl class="ms-kv"><dt>Best</dt><dd>' + esc(best.h.name) + ', ' + Math.round(best.rate * 100) + '%</dd>' +
+      '<dt>Worst</dt><dd>' + esc(worst.h.name) + ', ' + Math.round(worst.rate * 100) + '%</dd></dl>';
+  }
+  function shiftMonth(d) {
+    msView = { y: msView.y, m: msView.m + d };
+    if (msView.m < 0) { msView.m = 11; msView.y--; }
+    if (msView.m > 11) { msView.m = 0; msView.y++; }
+    renderMonthSum();
+  }
+  $('#ms-prev').addEventListener('click', () => shiftMonth(-1));
+  $('#ms-next').addEventListener('click', () => shiftMonth(1));
+
+  // ---------- habit research widgets ----------
+  function renderResearch() {
+    const R0 = window.RESEARCH;
+    if (!R0) return;
+    $('#research-intro').textContent = R0.intro;
+    const cite = txt => txt.split(/(\[\d+\])/).map(p => /^\[\d+\]$/.test(p)
+      ? '<sup class="cite">' + p.slice(1, -1) + '</sup>' : esc(p)).join('');
+    const sectionW = s => '<details class="card rw" id="rw-' + s.id + '"><summary><span class="rw-t">' + esc(s.title) +
+      '</span><span class="rw-s">' + esc(s.summary) + '</span></summary><ul class="rw-list">' +
+      s.points.map(p => '<li>' + cite(p) + '</li>').join('') + '</ul></details>';
+    const EV = e => e.indexOf('Guideline') === 0 ? 'guideline' : e.indexOf('Trial') === 0 ? 'trial' : 'practical';
+    const habitW = g => '<details class="card rw" id="rw-habits-' + g.id + '"><summary><span class="rw-t">' + esc(g.title) +
+      ' habits</span><span class="rw-s">' + esc(g.summary) + '</span></summary><ul class="rw-habits">' +
+      g.habits.map(h => '<li><div class="rw-hn">' + esc(h.name) + ' <span class="ev ev-' + EV(h.evidence) + '">' + esc(h.evidence) + '</span></div>' +
+        '<div class="rw-meta">' + esc(h.schedule) + '</div><div class="rw-note">' + cite(h.note) + '</div></li>').join('') +
+      '</ul></details>';
+    const srcW = '<details class="card rw" id="rw-sources"><summary><span class="rw-t">Sources</span><span class="rw-s">' +
+      R0.sources.length + ' numbered references</span></summary><ol class="rw-src">' +
+      R0.sources.map(s => '<li value="' + s.n + '">' + esc(s.text) + (s.url ? ' <a href="' + esc(s.url) + '" target="_blank" rel="noopener">link</a>' : '') + '</li>').join('') +
+      '</ol></details>';
+    $('#research').innerHTML = R0.sections.map(sectionW).join('') + R0.habitGroups.map(habitW).join('') + srcW;
+  }
+
   // ---------- orchestration ----------
   function render() {
     load();
@@ -354,9 +418,11 @@
     renderStreaks(W('c-streaks'), t);
     renderDonut();
     renderMonthly(W('c-monthly'));
+    renderMonthSum();
   }
 
   let timer;
   window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(render, 150); });
+  renderResearch();
   render();
 })();

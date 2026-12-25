@@ -141,6 +141,11 @@ legend { font-size: 14px; color: var(--mute); padding: 0; margin-bottom: 6px; }
 }
 .day .n { font-size: 17px; font-variant-numeric: tabular-nums; }
 .day .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+/* status glyph, so done/partial/missed are not shown by colour alone */
+.day .g { font-size: 13px; font-weight: 700; line-height: 1; min-height: 13px; }
+.day.st-full .g::before { content: "\2713"; }
+.day.st-partial .g::before { content: "\00BD"; }
+.day.st-missed .g::before { content: "\2715"; }
 .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
 .dots i.on { background: var(--ink); }
 .day.st-full { background: var(--moss-soft); border-color: #a7c6ae; }
@@ -195,7 +200,12 @@ legend { font-size: 14px; color: var(--mute); padding: 0; margin-bottom: 6px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+.habit, .tick { min-width: 0; }
+.tick small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 420px) {
+  .board { padding-left: 8px; padding-right: 8px; }
+  .w-cal { padding: 12px; }
+  .dow, .grid { gap: 4px; }
   .cal-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; }
   .cal-head #goto-today { grid-column: 1 / -1; }
   .brand h1 { font-size: 24px; }
@@ -248,3 +258,5 @@ legend { font-size: 14px; color: var(--mute); padding: 0; margin-bottom: 6px; }
 .pace.behind .ps { color: var(--clay); }
 .pace .gmeta { grid-column: 1 / -1; }
 .board { padding-bottom: 16px; }
+.band-note { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--mute); text-align: center; }
+.band-note a { color: var(--ink); }

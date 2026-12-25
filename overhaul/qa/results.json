@@ -1,0 +1,998 @@
+{
+  "shots": 144,
+  "results": [
+    {
+      "id": "S-00",
+      "name": "Stats page with empty storage",
+      "steps": "Opened app/stats.html on a fresh profile",
+      "expected": "Empty-state message, no charts",
+      "actual": "empty visible=true; \"No habits yet. Add habits on the tracker, then come back to see your stats.\"",
+      "result": "PASS",
+      "shot": "001-stats-empty-state.png",
+      "page": "stats-empty"
+    },
+    {
+      "id": "F-01",
+      "name": "Empty dashboard",
+      "steps": "Opened app/index.html with empty storage",
+      "expected": "Each panel shows its empty message",
+      "actual": "{\"habits\":true,\"streak\":true,\"goals\":true,\"lottery\":true,\"mood\":true,\"facesHidden\":true,\"repeatsDailyChipsHidden\":true}",
+      "result": "PASS",
+      "shot": "002-empty-dashboard.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-02",
+      "name": "Add a daily habit",
+      "steps": "Typed \"Drink water\", Repeats=Daily, clicked Add habit (also \"Read 20 pages\", \"Journal\")",
+      "expected": "Habit appears in list labelled Daily; name field clears",
+      "actual": "list=[\"Drink water\",\"Read 20 pages\",\"Journal\"]; label=\"Daily\"; name cleared=true",
+      "result": "PASS",
+      "shot": "008-add-daily-journal-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-03",
+      "name": "Repeats select shows day chips (weekly)",
+      "steps": "Changed Repeats to Weekly",
+      "expected": "Day chips area appears with 7 Sun..Sat chips, all unpressed",
+      "actual": "{\"hidden\":false,\"legend\":\"Repeat on\",\"chips\":[\"Sun:false\",\"Mon:false\",\"Tue:false\",\"Wed:false\",\"Thu:false\",\"Fri:false\",\"Sat:false\"]}",
+      "result": "PASS",
+      "shot": "010-repeats-weekly-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-04",
+      "name": "Day chips toggle aria-pressed",
+      "steps": "Clicked Mon, Wed, Fri; clicked Wed again to untoggle, then again to re-pick",
+      "expected": "aria-pressed flips true/false/true",
+      "actual": "Mon=true, Wed off=false, Wed on=true",
+      "result": "PASS",
+      "shot": "012-toggle-chips-mon-wed-fri-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-05",
+      "name": "Add a weekly habit (pick days)",
+      "steps": "Name \"Gym\", Repeats=Weekly, Mon/Wed/Fri picked, Add habit",
+      "expected": "Label \"Mon Wed Fri\"; today is Thursday so row says Not scheduled and checkbox disabled; form resets to Daily",
+      "actual": "label=\"Not scheduled\" (row text: GymNot scheduled×); checkbox disabled=true; form reset to daily, chips hidden=true",
+      "result": "PASS",
+      "shot": "014-add-weekly-gym-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-06",
+      "name": "Repeats select shows date chips (monthly)",
+      "steps": "Changed Repeats to Monthly",
+      "expected": "Legend \"Dates of the month\" and 31 chips 1..31",
+      "actual": "{\"legend\":\"Dates of the month\",\"count\":31,\"hidden\":false}",
+      "result": "PASS",
+      "shot": "016-repeats-monthly-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-07",
+      "name": "Add a monthly habit (pick dates)",
+      "steps": "Picked dates 1 and 15, name \"Pay bills\", Add habit",
+      "expected": "Label \"Days 1, 15\"",
+      "actual": "label on row = \"Not scheduled\" (today is the 24th, so Not scheduled is expected)",
+      "result": "PASS",
+      "shot": "018-add-monthly-pay-bills-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-08",
+      "name": "Weekly habit with no days (error)",
+      "steps": "Repeats=Weekly, name \"Stretch\", no chips, Add habit",
+      "expected": "Error \"Pick at least one day of the week.\" and no habit added",
+      "actual": "msg=\"Pick at least one day of the week.\"; habit added=false",
+      "result": "PASS",
+      "shot": "020-error-weekly-no-days-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-09",
+      "name": "Monthly habit with no dates (error)",
+      "steps": "Repeats=Monthly, no date chips, Add habit",
+      "expected": "Error \"Pick at least one date.\"",
+      "actual": "msg=\"Pick at least one date.\"",
+      "result": "PASS",
+      "shot": "022-error-monthly-no-dates-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-10",
+      "name": "Empty name (error)",
+      "steps": "Repeats=Daily, empty name, Add habit",
+      "expected": "Error \"Give the habit a name.\" and focus in the name field",
+      "actual": "msg=\"Give the habit a name.\"; focus=hname",
+      "result": "PASS",
+      "shot": "024-error-empty-name-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-11",
+      "name": "Whitespace-only name (error)",
+      "steps": "Typed five spaces and Add habit",
+      "expected": "Same \"Give the habit a name.\" error",
+      "actual": "msg=\"Give the habit a name.\"",
+      "result": "PASS",
+      "shot": "026-error-whitespace-name-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-12",
+      "name": "Name maxlength",
+      "steps": "Typed 85 characters by keystroke into the name box",
+      "expected": "Field stops at 60 characters",
+      "actual": "length=60",
+      "result": "PASS",
+      "shot": "028-maxlength-type-70-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-13",
+      "name": "Add a habit at the 60 char limit",
+      "steps": "Submitted the 60-char name",
+      "expected": "Habit added with the full name, rendering without breaking the row",
+      "actual": "habit count=6; long row present=true",
+      "result": "PASS",
+      "shot": "030-add-long-name-habit-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-14",
+      "name": "Tick a habit in the Habits list",
+      "steps": "Ticked \"Drink water\" checkbox in the Habits list",
+      "expected": "Checkbox checked; today cell becomes partial (1 of 4 done); week strip updates",
+      "actual": "checked=true; today cell=\"day st-partial is-today is-sel\"; week today=\"wd st-partial\"",
+      "result": "PASS",
+      "shot": "032-tick-drink-water-list-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-15",
+      "name": "Untick a habit in the Habits list",
+      "steps": "Unticked \"Drink water\"",
+      "expected": "Checkbox clears; today cell returns to open (to do)",
+      "actual": "checked=false; today cell=\"day st-open is-today is-sel\"",
+      "result": "PASS",
+      "shot": "034-untick-drink-water-list-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-16",
+      "name": "Next up Tick button",
+      "steps": "Clicked Tick in Next up (first undone due habit)",
+      "expected": "Drink water becomes ticked; Next up moves to the next habit",
+      "actual": "Drink water ticked=true; Next up now: \"Read 20 pagesTick\"",
+      "result": "PASS",
+      "shot": "036-next-up-tick-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-17",
+      "name": "Lottery shows pool count before spinning",
+      "steps": "Viewed the lottery",
+      "expected": "Shows \"N left to pick from.\" and a Spin button",
+      "actual": "\"3 left to pick from.Spin\"",
+      "result": "PASS",
+      "shot": "036-next-up-tick-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-18",
+      "name": "Lottery Spin",
+      "steps": "Clicked Spin",
+      "expected": "Shows one habit name with Spin again and Tick buttons",
+      "actual": "picked=\"Long name test bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"; panel=\"Long name test bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbSpin againTick\"",
+      "result": "PASS",
+      "shot": "038-lottery-spin-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-19",
+      "name": "Lottery Spin again",
+      "steps": "Clicked Spin again",
+      "expected": "Picks a different habit from the pool when more than one is left",
+      "actual": "first=\"Long name test bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", second=\"Read 20 pages\"",
+      "result": "PASS",
+      "shot": "040-lottery-spin-again-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-20",
+      "name": "Lottery Tick",
+      "steps": "Clicked Tick on the picked habit",
+      "expected": "That habit is ticked and the lottery resets to a new pool count",
+      "actual": "\"Read 20 pages\" ticked=true; panel=\"2 left to pick from.Spin\"",
+      "result": "PASS",
+      "shot": "042-lottery-tick-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-21",
+      "name": "Tick in Today's focus list",
+      "steps": "Ticked one unchecked habit in Today's focus",
+      "expected": "Focus count drops by one",
+      "actual": "focus count=\"1 of 4 left\"",
+      "result": "PASS",
+      "shot": "044-focus-tick-remaining-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-22",
+      "name": "All done state (lottery and next up empty)",
+      "steps": "Ticked every remaining due habit",
+      "expected": "\"All done for today.\", \"Nothing left to spin.\", focus count \"0 of N left\"",
+      "actual": "next=\"All done for today.\"; lottery=\"Nothing left to spin.\"; focus=\"0 of 4 left\"",
+      "result": "PASS",
+      "shot": "046-focus-tick-last-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-23",
+      "name": "Calendar: click a day",
+      "steps": "Clicked the 20th",
+      "expected": "Day gets aria-pressed; Ticking for label changes to that date",
+      "actual": "aria-pressed=true; Ticking for \"Sun 20 Dec\"",
+      "result": "PASS",
+      "shot": "048-calendar-click-day-20-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-24",
+      "name": "Calendar: Today button",
+      "steps": "Clicked Today after selecting the 20th",
+      "expected": "Selection returns to today, label shows (today)",
+      "actual": "Ticking for \"Thu 24 Dec (today)\"",
+      "result": "PASS",
+      "shot": "050-calendar-today-button-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-25",
+      "name": "Calendar: previous month",
+      "steps": "Clicked the < button",
+      "expected": "Title shows the previous month",
+      "actual": "title=\"November 2026\"",
+      "result": "PASS",
+      "shot": "052-calendar-prev-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-26",
+      "name": "Calendar: next month",
+      "steps": "Clicked the > button",
+      "expected": "Title returns to the current month",
+      "actual": "title=\"December 2026\"",
+      "result": "PASS",
+      "shot": "054-calendar-next-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-27",
+      "name": "Calendar day states and legend",
+      "steps": "Read day classes and the legend",
+      "expected": "Today full (4 of 4 done); future days with no habits \"none\"; legend lists Full, Partial, Missed",
+      "actual": "today=\"day st-full is-today is-sel\"; tomorrow=\"day st-none\"; legend=[\"Full\",\"Partial\",\"Missed\"] (open and none states are not in the legend)",
+      "result": "PASS",
+      "shot": "054-calendar-next-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-28",
+      "name": "Mood check-in faces and Auto",
+      "steps": "Clicked each of the 5 faces, then Auto (all habits done today)",
+      "expected": "Each face shows its name with \"your pick\"; Auto returns to \"auto\" from completion (Great)",
+      "actual": "[\"😞Rough · your pick\",\"😕Meh · your pick\",\"😐Okay · your pick\",\"🙂Good · your pick\",\"😄Great · your pick\",\"😄Great · auto\"]",
+      "result": "PASS",
+      "shot": "066-mood-auto-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-29",
+      "name": "This week strip and caption",
+      "steps": "Viewed the week strip",
+      "expected": "7 days; today has aria-current; caption summarises states",
+      "actual": "7 days; caption=\"1 full · 2 upcoming\"; today=\"wd st-full / Thu: full\"",
+      "result": "PASS",
+      "shot": "066-mood-auto-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-30",
+      "name": "Streaks: best number and per-habit bars",
+      "steps": "Viewed streaks after ticking all due habits today",
+      "expected": "Each habit that is done today has streak 1; bars show",
+      "actual": "best=\"1day current best\"; rows=[\"Drink water1\",\"Read 20 pages1\",\"Journal1\",\"Gym0\",\"Pay bills0\",\"Long name test bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1\"]",
+      "result": "PASS",
+      "shot": "066-mood-auto-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-31",
+      "name": "Longest streak (trophy)",
+      "steps": "Viewed the trophy",
+      "expected": "Shows the longest streak; New record badge only when longest > 1 and current",
+      "actual": "\"1 dayDrink water\"",
+      "result": "PASS",
+      "shot": "066-mood-auto-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-32",
+      "name": "Monthly summary (best and worst)",
+      "steps": "Viewed the monthly summary",
+      "expected": "Completions, percent, Best and Worst habit",
+      "actual": "\"4 completions100% of 4 due daysBestDrink water, 100%WorstDrink water, 100%\"",
+      "result": "PASS",
+      "shot": "066-mood-auto-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-33",
+      "name": "Goal with empty name (error)",
+      "steps": "Clicked Add goal with no name",
+      "expected": "Error \"Name the goal.\" and focus on the name field",
+      "actual": "msg=\"Name the goal.\"; focus=gname",
+      "result": "PASS",
+      "shot": "068-goal-empty-name-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-34",
+      "name": "Goal target 0 (error)",
+      "steps": "Named goal, target 0, Add goal",
+      "expected": "Error \"Target must be a whole number, 1 or more.\"",
+      "actual": "msg=\"Name the goal.\" (browser native validation text: \"Value must be greater than or equal to 1.\")",
+      "result": "FAIL",
+      "shot": "070-goal-target-zero-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-35",
+      "name": "Add goal: scope All habits",
+      "steps": "Goal \"Any 10 check-ins\", scope All habits, target 10, no due date",
+      "expected": "Appears with All habits and count / 10; pace shows No deadline",
+      "actual": "goals=\"Any 10 check-ins×All habits · 4 / 10\"; pace=\"Any 10 check-insNo deadline4 of 10 done\"",
+      "result": "PASS",
+      "shot": "072-goal-any-10-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-36",
+      "name": "Add goal: specific habit and due date",
+      "steps": "Goal \"Read 3 times\", scope Read 20 pages, target 3, due in 2 days",
+      "expected": "Shows scope name, count / 3, due date; countdown ring \"2 days left\"; pace On track",
+      "actual": "goal rows contain Read 20 pages and x/3: true; ring has \"2 days left\": true; pace \"On track\": true",
+      "result": "PASS",
+      "shot": "074-goal-read-3-due-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-37",
+      "name": "Goal Complete state",
+      "steps": "Goal \"Drink once\", scope Drink water, target 1 (Drink water is ticked today)",
+      "expected": "Goal shows Complete, full bar, pace shows Complete",
+      "actual": "class=\"goal is-done\"; bar=100%; pace has Complete=false",
+      "result": "FAIL",
+      "shot": "076-goal-drink-once-complete-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-38",
+      "name": "Goal late state",
+      "steps": "Goal \"Late test\", target 50, due yesterday",
+      "expected": "Row gets the late class; ring says overdue; pace should read Behind",
+      "actual": "class=\"goal late\"; ring overdue=true; pace=\"Late testOn track4 of 50 done, 0% of time used\"",
+      "result": "FAIL",
+      "shot": "078-goal-late-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-39",
+      "name": "Pace list statuses",
+      "steps": "Viewed Pace vs goal",
+      "expected": "No deadline, On track, Behind, Complete all seen",
+      "actual": "statuses=[\"No deadline\",\"On track\",\"No deadline\",\"On track\"]",
+      "result": "FAIL",
+      "shot": "078-goal-late-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-40",
+      "name": "Countdown rings and progress bars",
+      "steps": "Viewed goal countdowns and goal bars",
+      "expected": "One ring per goal; bars match count / target",
+      "actual": "rings=4; bar widths=[\"40%\",\"33%\",\"100%\",\"8%\"]",
+      "result": "PASS",
+      "shot": "078-goal-late-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-41",
+      "name": "Goal delete, confirm dismissed",
+      "steps": "Clicked x on \"Any 10 check-ins\" and pressed Cancel",
+      "expected": "Goal is kept",
+      "actual": "still listed=true",
+      "result": "PASS",
+      "shot": "080-goal-delete-dismiss-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-42",
+      "name": "Goal delete, confirm accepted",
+      "steps": "Clicked x on \"Late test\" and pressed OK",
+      "expected": "Goal removed; rings and pace update",
+      "actual": "removed from list=true; removed from rings=true",
+      "result": "PASS",
+      "shot": "082-goal-delete-accept-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-43",
+      "name": "Habit delete, confirm dismissed",
+      "steps": "Clicked x on the long-name habit and pressed Cancel",
+      "expected": "Habit is kept",
+      "actual": "still listed=true",
+      "result": "PASS",
+      "shot": "084-habit-delete-dismiss-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-44",
+      "name": "Habit delete, confirm accepted",
+      "steps": "Clicked x on the long-name habit and pressed OK",
+      "expected": "Habit and its history removed",
+      "actual": "removed=true; dialog texts=[\"Delete \\\"Long name test bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"Delete \\\"Long name test bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"]",
+      "result": "PASS",
+      "shot": "086-habit-delete-accept-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-45",
+      "name": "Delete habit with a linked goal shows a warning",
+      "steps": "Clicked x on \"Read 20 pages\" (has goal \"Read 3 times\") and Cancel",
+      "expected": "Dialog warns about the linked goal; nothing deleted",
+      "actual": "dialog=\"Delete \"Read 20 pages\" and its history (and 1 linked goal)?\"; still listed=true",
+      "result": "PASS",
+      "shot": "088-habit-delete-linked-goal-dismiss-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-46",
+      "name": "Theme toggle switches to dark",
+      "steps": "Clicked the ◗ button",
+      "expected": "html gets class dark",
+      "actual": "dark class=true",
+      "result": "PASS",
+      "shot": "090-theme-toggle-dark-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-47",
+      "name": "Theme persists after reload",
+      "steps": "Reloaded the page in dark",
+      "expected": "Still dark",
+      "actual": "dark after reload=true",
+      "result": "PASS",
+      "shot": "092-reload-dark-persists-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-48",
+      "name": "Theme toggles back to light",
+      "steps": "Clicked ◗ again",
+      "expected": "No dark class",
+      "actual": "dark class=false",
+      "result": "PASS",
+      "shot": "094-theme-toggle-light-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-49",
+      "name": "Data persists after reload",
+      "steps": "Reloaded the dashboard",
+      "expected": "Habits, ticks, goals still there",
+      "actual": "habits=[\"Drink water\",\"Read 20 pages\",\"Journal\",\"Gym\",\"Pay bills\"]; Drink water ticked=true; goals has Read 3 times=true",
+      "result": "PASS",
+      "shot": "096-reload-data-after.png",
+      "page": "dashboard-desktop"
+    },
+    {
+      "id": "F-50",
+      "name": "Stats link opens stats page",
+      "steps": "Clicked the Stats link in the header",
+      "expected": "URL is stats.html and the page loads with data",
+      "actual": "url=stats.html; range=\"Tracking since Dec 24 · 1 day · 5 habits\"",
+      "result": "PASS",
+      "shot": "098-click-stats-link-after.png",
+      "page": "stats-desktop"
+    },
+    {
+      "id": "F-51",
+      "name": "Stats sections render",
+      "steps": "Viewed each stats card",
+      "expected": "Each card has a chart or table and no hidden content",
+      "actual": "tiles=4; c-consistency:1 c-rings:1 c-habits:5 c-heat:2 c-weekday:1 c-streaks:1 c-donut:1 c-monthly:1",
+      "result": "PASS",
+      "shot": "098-click-stats-link-after.png",
+      "page": "stats-desktop"
+    },
+    {
+      "id": "F-52",
+      "name": "Stats tooltip on hover",
+      "steps": "Hovered a consistency bar",
+      "expected": "Tooltip appears with the day text",
+      "actual": "tip hidden=false; text=\"Thu, Dec 24: 100% of due habits done, 100% full days\"",
+      "result": "PASS",
+      "shot": "100-stats-hover-bar-after.png",
+      "page": "stats-desktop"
+    },
+    {
+      "id": "F-53",
+      "name": "Stats data table toggle",
+      "steps": "Opened the Data table under Per habit",
+      "expected": "Table with habit rows shows",
+      "actual": "rows=5",
+      "result": "PASS",
+      "shot": "102-stats-data-table-after.png",
+      "page": "stats-desktop"
+    },
+    {
+      "id": "F-54",
+      "name": "Back navigation from stats",
+      "steps": "Pressed browser back",
+      "expected": "Returns to the dashboard with data intact",
+      "actual": "url=index.html; habits listed=5",
+      "result": "PASS",
+      "shot": "104-stats-back-nav-after.png",
+      "page": "stats-desktop"
+    },
+    {
+      "id": "F-55",
+      "name": "In-page way back from stats",
+      "steps": "Looked for a Back or tracker link on stats.html",
+      "expected": "A visible link back to the tracker",
+      "actual": "links=[\"Back to tracker -> index.html\",\"Open the tracker -> index.html\"]",
+      "result": "PASS",
+      "shot": "104-stats-back-nav-after.png",
+      "page": "stats-desktop"
+    },
+    {
+      "id": "F-56",
+      "name": "Keyboard Tab order and visible focus",
+      "steps": "Pressed Tab 8 times from the top of the page",
+      "expected": "Each stop is a control and shows a visible focus indicator",
+      "actual": "theme \"◐\" [focus-visible=true, outline=solid 3px rgb(214, 155, 45), shadow=false] | btn ghost \"Stats\" [focus-visible=true, outline=solid 3px rgb(214, 155, 45), shadow=false] | open-settings \"Settings\" [focus-visible=true, outline=solid 3px rgb(214, 155, 45), shadow=false] | hname [focus-visible=true, outline=solid 3px rgb(214, 155, 45), shadow=false] | htype \"Daily\n          \" [focus-visible=true, outline=solid 3px rgb(214, 155, 45), shadow=false] | btn primary \"Add habit\" [focus-visible=true, outline=solid 3px rgb(214, 155, 45), shadow=false] | INPUT [focus-visible=true, outline=solid 3px rgb(214, 155, 45), shadow=false] | icon \"×\" [focus-visible=true, outline=solid 3px rgb(214, 155, 45), shadow=false]",
+      "result": "PASS",
+      "shot": "121-keyboard-tab-8-after.png",
+      "page": "keyboard"
+    },
+    {
+      "id": "F-57",
+      "name": "Enter key submits the add-habit form",
+      "steps": "Focused the name field, typed \"Keyboard habit\", pressed Enter",
+      "expected": "Habit is added",
+      "actual": "listed=true",
+      "result": "PASS",
+      "shot": "123-keyboard-enter-add-habit-after.png",
+      "page": "keyboard"
+    },
+    {
+      "id": "F-58",
+      "name": "Phone: no horizontal overflow (dashboard)",
+      "steps": "Viewport 390x844, read scrollWidth vs clientWidth",
+      "expected": "scrollWidth equals clientWidth",
+      "actual": "scrollWidth=390, clientWidth=390",
+      "result": "PASS",
+      "shot": "124-phone-dashboard.png",
+      "page": "dashboard-phone"
+    },
+    {
+      "id": "F-59",
+      "name": "Phone: tap targets at least 44px (dashboard)",
+      "steps": "Measured every visible button, link, select, input and habit tick label",
+      "expected": "All at least 44 by 44 px",
+      "actual": "82 controls measured; 41 under 44px: input \"\" 22x22; input \"\" 22x22; input \"\" 22x22; input \"\" 22x22; input \"\" 22x22; input \"\" 22x22; button \"Tue 1 Dec, 0 of 0 done\" 42x56; button \"Wed 2 Dec, 0 of 0 done\" 42x56; button \"Thu 3 Dec, 0 of 0 done\" 42x56; button \"Fri 4 Dec, 0 of 0 done\" 42x56; button \"Sat 5 Dec, 0 of 0 done\" 42x56; button \"Sun 6 Dec, 0 of 0 done\" 42x56",
+      "result": "FAIL",
+      "shot": "124-phone-dashboard.png",
+      "page": "dashboard-phone"
+    },
+    {
+      "id": "F-60",
+      "name": "Phone: add and tick a habit",
+      "steps": "Added \"Phone habit\" and ticked it in Today's focus",
+      "expected": "Works at phone width",
+      "actual": "added and ticked=true",
+      "result": "PASS",
+      "shot": "128-phone-tick-focus-after.png",
+      "page": "dashboard-phone"
+    },
+    {
+      "id": "F-61",
+      "name": "Phone: stats page overflow and tap targets",
+      "steps": "Opened stats at 390x844",
+      "expected": "No horizontal overflow; tap targets 44px",
+      "actual": "scrollWidth=375, clientWidth=375; 1 small targets (a 122x38)",
+      "result": "FAIL",
+      "shot": "129-phone-dashboard-after-actions.png",
+      "page": "dashboard-phone"
+    },
+    {
+      "id": "TT-01",
+      "name": "Partial day on the calendar",
+      "steps": "Yesterday: Floss and Meditate not done, Walk ticked",
+      "expected": "Yesterday cell shows partial",
+      "actual": "class=\"day st-partial is-today is-sel\"; aria-label=\"Wed 23 Dec, 1 of 3 done\"",
+      "result": "PASS",
+      "shot": "137-tt-tick-walk-yesterday-after.png",
+      "page": "time-travel"
+    },
+    {
+      "id": "TT-02",
+      "name": "Missed day on the calendar",
+      "steps": "Two days ago Floss was due and not done",
+      "expected": "Two-days-ago cell is missed; today is open",
+      "actual": "two days ago=\"day st-missed\"; today=\"day st-open is-today is-sel\"",
+      "result": "PASS",
+      "shot": "139-tt-today-reload-after.png",
+      "page": "time-travel"
+    },
+    {
+      "id": "TT-03",
+      "name": "Missed yesterday panel",
+      "steps": "Viewed Missed yesterday",
+      "expected": "Lists Floss and Meditate with Log as done buttons; Walk not listed",
+      "actual": "\"FlossLog as doneMeditateLog as done\"",
+      "result": "PASS",
+      "shot": "139-tt-today-reload-after.png",
+      "page": "time-travel"
+    },
+    {
+      "id": "TT-04",
+      "name": "Log as done backfills yesterday",
+      "steps": "Clicked Log as done on Meditate",
+      "expected": "Meditate ticked for yesterday; yesterday cell still partial (Floss not done)",
+      "actual": "missed list=\"FlossLog as done\"; yesterday cell=\"day st-partial\"",
+      "result": "PASS",
+      "shot": "141-tt-backfill-meditate-after.png",
+      "page": "time-travel"
+    },
+    {
+      "id": "TT-05",
+      "name": "Backfilling the last missed habit",
+      "steps": "Clicked Log as done on Floss",
+      "expected": "Yesterday becomes full; Missed yesterday reads nothing missed",
+      "actual": "missed=\"Nothing missed yesterday.\"; yesterday=\"day st-full\"; aria=\"Wed 23 Dec, 3 of 3 done\"",
+      "result": "PASS",
+      "shot": "143-tt-backfill-floss-after.png",
+      "page": "time-travel"
+    },
+    {
+      "id": "TT-06",
+      "name": "Streak counts backfilled day",
+      "steps": "After backfilling yesterday (today not yet done)",
+      "expected": "Each habit streak 1, best 1 day, trophy 1 day",
+      "actual": "best=\"1day current best\"; rows=[\"Floss1\",\"Walk1\",\"Meditate1\"]; trophy=\"1 dayFloss\"",
+      "result": "PASS",
+      "shot": "143-tt-backfill-floss-after.png",
+      "page": "time-travel"
+    },
+    {
+      "id": "TT-07",
+      "name": "Stats reflects the back-dated history",
+      "steps": "Opened stats in the same profile",
+      "expected": "Stats show tracked days and missed day",
+      "actual": "range=\"Tracking since Dec 22 · 3 days · 3 habits\"; donut sum=\"3 days tracked: 1 followed, 0 partial, 2 missed.\"",
+      "result": "PASS",
+      "shot": "143-tt-backfill-floss-after.png",
+      "page": "time-travel"
+    }
+  ],
+  "consoleIssues": [],
+  "dialogs": [
+    {
+      "page": "dashboard-desktop",
+      "type": "confirm",
+      "message": "Delete goal \"Any 10 check-ins\"?",
+      "mode": "dismiss"
+    },
+    {
+      "page": "dashboard-desktop",
+      "type": "confirm",
+      "message": "Delete goal \"Late test\"?",
+      "mode": "accept"
+    },
+    {
+      "page": "dashboard-desktop",
+      "type": "confirm",
+      "message": "Delete \"Long name test bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\" and its history?",
+      "mode": "dismiss"
+    },
+    {
+      "page": "dashboard-desktop",
+      "type": "confirm",
+      "message": "Delete \"Long name test bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\" and its history?",
+      "mode": "accept"
+    },
+    {
+      "page": "dashboard-desktop",
+      "type": "confirm",
+      "message": "Delete \"Read 20 pages\" and its history (and 1 linked goal)?",
+      "mode": "dismiss"
+    }
+  ],
+  "measures": [
+    {
+      "page": "dashboard phone 390x844",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "total": 82,
+      "small": [
+        {
+          "tag": "input",
+          "label": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "input",
+          "label": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "input",
+          "label": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "input",
+          "label": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "input",
+          "label": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "input",
+          "label": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "label": "Tue 1 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Wed 2 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Thu 3 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Fri 4 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Sat 5 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Sun 6 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Mon 7 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Tue 8 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Wed 9 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Thu 10 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Fri 11 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Sat 12 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Sun 13 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Mon 14 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Tue 15 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Wed 16 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Thu 17 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Fri 18 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Sat 19 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 56
+        },
+        {
+          "tag": "button",
+          "label": "Sun 20 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 67
+        },
+        {
+          "tag": "button",
+          "label": "Mon 21 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 67
+        },
+        {
+          "tag": "button",
+          "label": "Tue 22 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 67
+        },
+        {
+          "tag": "button",
+          "label": "Wed 23 Dec, 0 of 0 done",
+          "w": 42,
+          "h": 67
+        },
+        {
+          "tag": "button",
+          "label": "Thu 24 Dec, 3 of 4 done",
+          "w": 42,
+          "h": 67
+        },
+        {
+          "tag": "button",
+          "label": "Fri 25 Dec, 0 of 5 done",
+          "w": 42,
+          "h": 67
+        },
+        {
+          "tag": "button",
+          "label": "Sat 26 Dec, 0 of 4 done",
+          "w": 42,
+          "h": 67
+        },
+        {
+          "tag": "button",
+          "label": "Sun 27 Dec, 0 of 4 done",
+          "w": 42,
+          "h": 67
+        },
+        {
+          "tag": "button",
+          "label": "Mon 28 Dec, 0 of 5 done",
+          "w": 42,
+          "h": 67
+        },
+        {
+          "tag": "button",
+          "label": "Tue 29 Dec, 0 of 4 done",
+          "w": 42,
+          "h": 67
+        },
+        {
+          "tag": "button",
+          "label": "Wed 30 Dec, 0 of 5 done",
+          "w": 42,
+          "h": 67
+        },
+        {
+          "tag": "button",
+          "label": "Thu 31 Dec, 0 of 4 done",
+          "w": 42,
+          "h": 67
+        },
+        {
+          "tag": "input",
+          "label": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "input",
+          "label": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "input",
+          "label": "",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "input",
+          "label": "",
+          "w": 22,
+          "h": 22
+        }
+      ]
+    },
+    {
+      "page": "stats phone 390x844",
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "total": 1,
+      "small": [
+        {
+          "tag": "a",
+          "label": "Back to tracker",
+          "w": 122,
+          "h": 38
+        }
+      ]
+    }
+  ]
+}

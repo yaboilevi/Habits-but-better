@@ -1,0 +1,56 @@
+[
+  {
+    "name": "pace: overdue goal reads Behind",
+    "ok": true,
+    "detail": "[\"Behind\",\"Complete\",\"Complete\"]"
+  },
+  {
+    "name": "pace: completed no-deadline goal reads Complete",
+    "ok": true,
+    "detail": "[\"Behind\",\"Complete\",\"Complete\"]"
+  },
+  {
+    "name": "calendar: full day has a glyph",
+    "ok": true,
+    "detail": "\"✓\""
+  },
+  {
+    "name": "goal target 0 shows app error",
+    "ok": true,
+    "detail": "Target must be a whole number, 1 or more."
+  },
+  {
+    "name": "settings: dialog lists Original + 6 themes",
+    "ok": true,
+    "detail": "cards=7"
+  },
+  {
+    "name": "settings: applying Swiss Grid changes --paper",
+    "ok": true,
+    "detail": "#f2f2f2"
+  },
+  {
+    "name": "settings: theme survives reload",
+    "ok": true,
+    "detail": "themes/swiss-grid.css"
+  },
+  {
+    "name": "settings: Original removes the theme",
+    "ok": true
+  },
+  {
+    "name": "phone: calendar day cells at least 44px wide",
+    "ok": true,
+    "detail": "min=44.1"
+  },
+  {
+    "name": "phone stats: back link at least 44px tall",
+    "ok": true,
+    "detail": "h=44"
+  },
+  {
+    "name": "no page errors",
+    "ok": true,
+    "detail": "none"
+  }
+]

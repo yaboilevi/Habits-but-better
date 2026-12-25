@@ -11,6 +11,7 @@
   })();
 </script>
 <link rel="stylesheet" href="stats.css">
+<script>try{var _t=JSON.parse(localStorage.getItem('habits-theme'));if(_t&&_t.file){['themes/stats-bridge.css',_t.file].forEach(function(f){var l=document.createElement('link');l.rel='stylesheet';l.href=f;document.head.appendChild(l)})}}catch(e){}</script>
 </head>
 <body>
 <header class="top">
@@ -91,9 +92,27 @@
       <div class="chart"></div>
       <p class="sum"></p>
     </section>
+    <section class="card wide" id="c-monthsum" aria-labelledby="h-monthsum">
+      <div class="ms-head">
+        <h2 id="h-monthsum">Monthly summary</h2>
+        <div class="ms-nav">
+          <button type="button" class="ms-btn" id="ms-prev" aria-label="Previous month">&lsaquo;</button>
+          <span id="ms-label" aria-live="polite"></span>
+          <button type="button" class="ms-btn" id="ms-next" aria-label="Next month">&rsaquo;</button>
+        </div>
+      </div>
+      <p class="desc">Completions, the share of due days completed, and your best and worst habit for the month.</p>
+      <div id="ms-body"></div>
+    </section>
   </div>
+  <section class="research" aria-labelledby="h-research">
+    <h2 id="h-research">Habit research</h2>
+    <p class="desc" id="research-intro"></p>
+    <div id="research" class="research-grid"></div>
+  </section>
 </main>
 <script src="data.js"></script>
+<script src="research.js"></script>
 <script src="stats.js"></script>
 </body>
 </html>
