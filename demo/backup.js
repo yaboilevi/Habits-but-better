@@ -46,7 +46,17 @@
       if (err) return { ok: false, error: err };
     }
     if (d.goals !== undefined && !Array.isArray(d.goals)) return { ok: false, error: 'the goals section is malformed' };
+    for (const g of d.goals || []) {
+      if (!isObj(g) || typeof g.id !== 'string' || !g.id || typeof g.name !== 'string') {
+        return { ok: false, error: 'a goal is malformed' };
+      }
+      if (!Number.isInteger(g.target) || g.target < 1) return { ok: false, error: 'a goal has an invalid target' };
+    }
     if (d.mood !== undefined && !isObj(d.mood)) return { ok: false, error: 'the mood section is malformed' };
+    for (const date in d.mood || {}) {
+      const v = d.mood[date];
+      if (!Number.isInteger(v) || v < 0 || v > 4) return { ok: false, error: 'a mood value is outside 0 to 4' };
+    }
     return {
       ok: true,
       data: {

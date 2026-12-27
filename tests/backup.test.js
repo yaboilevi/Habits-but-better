@@ -77,3 +77,16 @@ test('mergeBackup keeps existing mood on the same date', () => {
   const { merged } = mergeBackup(local, incoming);
   assert.deepEqual(merged.mood, { '2026-12-01': 2, '2026-12-02': 3 });
 });
+
+test('validateBackup rejects a mood value outside 0 to 4', () => {
+  const bad = { format: FMT, version: 1, data: { habits: { habits: [], log: {} }, mood: { '2026-12-01': 'great' } } };
+  assert.equal(validateBackup(bad).ok, false);
+  const bad2 = { format: FMT, version: 1, data: { habits: { habits: [], log: {} }, mood: { '2026-12-01': 9 } } };
+  assert.equal(validateBackup(bad2).ok, false);
+});
+
+test('validateBackup rejects a goal whose target is not a positive whole number', () => {
+  const bad = { format: FMT, version: 1, data: { habits: { habits: [], log: {} },
+    goals: [{ id: 'g1', name: 'G', habitId: null, target: 'ten', due: null, created: '2026-12-01' }] } };
+  assert.equal(validateBackup(bad).ok, false);
+});
