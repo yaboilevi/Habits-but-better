@@ -3,6 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Consistency, streaks and per-habit results for your habit tracker, plus the research behind it.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161512" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Habits, but better">
+<meta property="og:title" content="Stats: Habits, but better">
+<meta property="og:description" content="Consistency, streaks and per-habit results for your habit tracker.">
+<meta property="og:image" content="preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Habits, but better logo above a row of day marks: done, partial, missed and to do.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="preview.png">
 <title>Stats</title>
 <script>
   (function () {
@@ -11,6 +25,7 @@
   })();
 </script>
 <link rel="stylesheet" href="stats.css">
+<link rel="stylesheet" href="widgets.css">
 <script>try{var _t=JSON.parse(localStorage.getItem('habits-theme'));if(_t&&_t.file){['themes/stats-bridge.css',_t.file].forEach(function(f){var l=document.createElement('link');l.rel='stylesheet';l.href=f;document.head.appendChild(l)})}}catch(e){}</script>
 </head>
 <body>
@@ -19,7 +34,10 @@
     <h1>Stats</h1>
     <p class="sub" id="range">Loading</p>
   </div>
-  <a class="back" href="index.html">Back to tracker</a>
+  <nav class="top-links" aria-label="Pages">
+    <a class="back" href="index.html">Tracker</a>
+    <a class="back" href="research.html" target="_blank" rel="noopener">Research</a>
+  </nav>
 </header>
 <main>
   <section class="empty" id="empty" hidden>
@@ -105,14 +123,9 @@
       <div id="ms-body"></div>
     </section>
   </div>
-  <section class="research" aria-labelledby="h-research">
-    <h2 id="h-research">Habit research</h2>
-    <p class="desc" id="research-intro"></p>
-    <div id="research" class="research-grid"></div>
-  </section>
 </main>
 <script src="data.js"></script>
-<script src="research.js"></script>
+<script src="widgets.js"></script>
 <script src="stats.js"></script>
 </body>
 </html>

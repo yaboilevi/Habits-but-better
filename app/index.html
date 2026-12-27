@@ -3,9 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A calm habit tracker that saves everything on this device. Track daily, weekly and monthly habits, see your streaks, and check your pace against goals.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161512" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Habits, but better">
+<meta property="og:title" content="Habits, but better">
+<meta property="og:description" content="A calm habit tracker. Everything stays on your device.">
+<meta property="og:image" content="preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Habits, but better logo above a row of day marks: done, partial, missed and to do.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="preview.png">
 <title>Habits, but better</title>
 <link rel="stylesheet" href="dash.css">
 <link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="widgets.css">
 <script src="../js/theme.js"></script>
 <script>try{var _t=JSON.parse(localStorage.getItem('habits-theme'));if(_t&&_t.file){var _l=document.createElement('link');_l.rel='stylesheet';_l.id='theme-css';_l.href=_t.file;document.head.appendChild(_l)}}catch(e){}</script>
 </head>
@@ -18,6 +33,7 @@
   <div class="top-actions">
     <button class="btn ghost theme-btn" id="theme" type="button" aria-label="Toggle dark mode">&#9680;</button>
     <a class="btn ghost" href="stats.html">Stats</a>
+    <a class="btn ghost" href="research.html" target="_blank" rel="noopener">Research</a>
     <button class="btn ghost" id="open-settings" type="button" aria-haspopup="dialog">Settings</button>
   </div>
 </header>
@@ -142,6 +158,7 @@
 </section>
 
 <script src="data.js"></script>
+<script src="widgets.js"></script>
 <script src="dash.js"></script>
 <script src="themes/themes.js"></script>
 <script src="settings.js"></script>

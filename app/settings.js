@@ -27,6 +27,13 @@
 
   function esc(t) { return String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
 
+  function widgetItems() {
+    if (!window.Widgets) return '';
+    return window.Widgets.list().map(w =>
+      '<li><label><input type="checkbox" data-widget-id="' + esc(w.id) + '"' + (w.shown ? ' checked' : '') + '>' +
+      esc(w.name) + '</label></li>').join('');
+  }
+
   function buildDialog() {
     const themes = Array.isArray(window.THEME_LIST) ? window.THEME_LIST : [];
     const cur = readStored();
@@ -53,9 +60,16 @@
       '<section class="settings-sec" aria-labelledby="settings-themes"><h3 id="settings-themes">Themes</h3>' +
       '<p class="settings-help">' + (themes.length ? themes.length + ' saved to review. Your choice is kept on this device.' : 'No themes saved yet.') + '</p>' +
       '<ul class="theme-list">' + cards + '</ul></section>' +
+      '<section class="settings-sec" aria-labelledby="settings-widgets"><h3 id="settings-widgets">Edit widgets</h3>' +
+      '<p class="settings-help">Tick a widget to show it on the tracker. Unticked widgets are hidden, not deleted.</p>' +
+      '<ul class="widget-list">' + widgetItems() + '</ul></section>' +
       '</div>';
     document.body.appendChild(dlg);
 
+    dlg.addEventListener('change', e => {
+      const cb = e.target.closest('input[data-widget-id]');
+      if (cb && window.Widgets) window.Widgets.setShown(cb.dataset.widgetId, cb.checked);
+    });
     dlg.addEventListener('click', e => {
       if (e.target === dlg || e.target.hasAttribute('data-close')) { dlg.close(); return; }
       const b = e.target.closest('[data-theme-id]');

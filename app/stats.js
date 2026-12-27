@@ -371,29 +371,6 @@
   $('#ms-prev').addEventListener('click', () => shiftMonth(-1));
   $('#ms-next').addEventListener('click', () => shiftMonth(1));
 
-  // ---------- habit research widgets ----------
-  function renderResearch() {
-    const R0 = window.RESEARCH;
-    if (!R0) return;
-    $('#research-intro').textContent = R0.intro;
-    const cite = txt => txt.split(/(\[\d+\])/).map(p => /^\[\d+\]$/.test(p)
-      ? '<sup class="cite">' + p.slice(1, -1) + '</sup>' : esc(p)).join('');
-    const sectionW = s => '<details class="card rw" id="rw-' + s.id + '"><summary><span class="rw-t">' + esc(s.title) +
-      '</span><span class="rw-s">' + esc(s.summary) + '</span></summary><ul class="rw-list">' +
-      s.points.map(p => '<li>' + cite(p) + '</li>').join('') + '</ul></details>';
-    const EV = e => e.indexOf('Guideline') === 0 ? 'guideline' : e.indexOf('Trial') === 0 ? 'trial' : 'practical';
-    const habitW = g => '<details class="card rw" id="rw-habits-' + g.id + '"><summary><span class="rw-t">' + esc(g.title) +
-      ' habits</span><span class="rw-s">' + esc(g.summary) + '</span></summary><ul class="rw-habits">' +
-      g.habits.map(h => '<li><div class="rw-hn">' + esc(h.name) + ' <span class="ev ev-' + EV(h.evidence) + '">' + esc(h.evidence) + '</span></div>' +
-        '<div class="rw-meta">' + esc(h.schedule) + '</div><div class="rw-note">' + cite(h.note) + '</div></li>').join('') +
-      '</ul></details>';
-    const srcW = '<details class="card rw" id="rw-sources"><summary><span class="rw-t">Sources</span><span class="rw-s">' +
-      R0.sources.length + ' numbered references</span></summary><ol class="rw-src">' +
-      R0.sources.map(s => '<li value="' + s.n + '">' + esc(s.text) + (s.url ? ' <a href="' + esc(s.url) + '" target="_blank" rel="noopener">link</a>' : '') + '</li>').join('') +
-      '</ol></details>';
-    $('#research').innerHTML = R0.sections.map(sectionW).join('') + R0.habitGroups.map(habitW).join('') + srcW;
-  }
-
   // ---------- orchestration ----------
   function render() {
     load();
@@ -423,6 +400,5 @@
 
   let timer;
   window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(render, 150); });
-  renderResearch();
   render();
 })();
