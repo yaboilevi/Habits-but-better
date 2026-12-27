@@ -1,0 +1,8 @@
+/* Maps the dashboard theme variables onto the Stats page names. Loaded only when a theme is active. */
+:root, :root.dark {
+  --bg: var(--paper);
+  --panel: var(--card);
+  --text: var(--ink);
+  --muted: var(--mute);
+  --border: var(--line);
+}

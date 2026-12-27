@@ -1,0 +1,38 @@
+/* Retro Terminal: late-80s amber on near-black, monospace throughout. Light variant is a green-paper terminal. */
+:root {
+  --paper: #eef4ea; --card: #f8fbf5; --ink: #0f2a12; --mute: #3e5a3a; --line: #5f7d58;
+  --moss: #7a4a00; --moss-soft: #e4f0c9; --ochre: #7a5600; --ochre-soft: #f5e2a0;
+  --clay: #a32a1a; --clay-soft: #f6d3cb; --field: #ffffff; --r: 2px;
+  --full: #d4ebc6; --full-line: #2f6b2a; --partial: #f5e2a0; --partial-line: #7a5600;
+  --missed: #f6d3cb; --missed-line: #a32a1a; --font-num: Consolas, "Cascadia Mono", ui-monospace, monospace;
+}
+html.dark {
+  --paper: #0b0f0b; --card: #101a12; --ink: #b8f5b0; --mute: #8fc487; --line: #5f8a58;
+  --moss: #ffb000; --moss-soft: #1f4d22; --ochre: #ffb000; --ochre-soft: #5a4a00;
+  --clay: #ff6f59; --clay-soft: #5a2222; --field: #0c140e; --r: 2px;
+  --full: #1f4d22; --full-line: #7cd66f; --partial: #5a4a00; --partial-line: #ffb000;
+  --missed: #5a2222; --missed-line: #ff6f59;
+}
+body, h1, h2, .btn, .chip, input, select, .day, .wdot, .big, .big-s {
+  font-family: Consolas, "Cascadia Mono", ui-monospace, monospace;
+}
+h1, h2 { font-weight: 700; }
+.btn, .chip, .day, input, select, .face { border-radius: 0; }
+.w { box-shadow: none; }
+/* status glyphs become bracketed text */
+.wd.st-full .wdot::before { content: "[X]"; }
+.wd.st-partial .wdot::before { content: "[/]"; }
+.wd.st-missed .wdot::before { content: "[!]"; }
+.wd.st-open .wdot::before, .wd.st-upcoming .wdot::before, .wd.st-none .wdot::before { content: "[ ]"; }
+.wdot { font-size: 0; width: auto; min-width: 0; border-radius: 0; padding: 0; border: 0; white-space: nowrap; }
+.wdot::before { font-size: 11px; font-weight: 700; white-space: nowrap; letter-spacing: -.04em; }
+.day.st-full, html.dark .day.st-full { background: var(--full); border-color: var(--full-line); }
+.day.st-partial, html.dark .day.st-partial { background: var(--partial); border-color: var(--partial-line); }
+.day.st-missed, html.dark .day.st-missed { background: var(--missed); border-color: var(--missed-line); }
+.day.st-full .g::before, .day.st-partial .g::before, .day.st-missed .g::before { font-size: 12px; font-weight: 700; line-height: 1; color: var(--ink); }
+.day.st-full .g::before { content: "[X]"; }
+.day.st-partial .g::before { content: "[/]"; }
+.day.st-missed .g::before { content: "[!]"; }
+.k-full { background: var(--full); }
+.k-partial { background: var(--partial); }
+.k-missed { background: var(--missed); }

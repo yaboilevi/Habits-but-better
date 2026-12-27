@@ -1,0 +1,26 @@
+/* Soft Pastel: sorbet and lavender, friendly and gentle, no streak pressure. Dark variant is a deep plum. */
+:root {
+  --paper: #f6f1fb; --card: #ffffff; --ink: #2b2540; --mute: #5d5676; --line: #8a82a0;
+  --moss: #6d4fb5; --moss-soft: #ebe3f9; --ochre: #8a6410; --ochre-soft: #fdeab5;
+  --clay: #a3324f; --clay-soft: #f9cfd9; --field: #fdfbff; --r: 20px;
+  --full: #c9f0dc; --full-line: #3f7a58; --partial: #fdeab5; --partial-line: #8a6410;
+  --missed: #f9cfd9; --missed-line: #a3324f; --shadow: 0 6px 18px rgba(109,79,181,.12);
+}
+html.dark {
+  --paper: #1e1a2b; --card: #2a2540; --ink: #f0ecfb; --mute: #c3bcd9; --line: #7f77a0;
+  --moss: #b9a3ff; --moss-soft: #3a3160; --ochre: #f0cf7a; --ochre-soft: #4d4220;
+  --clay: #ff9db5; --clay-soft: #5a2c40; --field: #221d35; --r: 20px;
+  --full: #2f5a48; --full-line: #7fd3a8; --partial: #4d4220; --partial-line: #f0cf7a;
+  --missed: #5a2c40; --missed-line: #ff9db5; --shadow: 0 6px 18px rgba(0,0,0,.35);
+}
+body { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+h1, h2 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 600; }
+.w { box-shadow: var(--shadow); }
+.chip, .btn { border-radius: 999px; }
+.wdot { background: var(--moss-soft); }
+.day.st-full, html.dark .day.st-full { background: var(--full); border-color: var(--full-line); }
+.day.st-partial, html.dark .day.st-partial { background: var(--partial); border-color: var(--partial-line); }
+.day.st-missed, html.dark .day.st-missed { background: var(--missed); border-color: var(--missed-line); }
+.k-full { background: var(--full); }
+.k-partial { background: var(--partial); }
+.k-missed { background: var(--missed); }

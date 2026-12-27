@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="demo.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo: Research</title>
+<meta name="description" content="The habit research behind the tracker, with the studies cited and starter habits built from them.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161512" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Habits, but better">
+<meta property="og:title" content="Research: Habits, but better">
+<meta property="og:description" content="The habit research behind the tracker, with the studies cited.">
+<meta property="og:image" content="preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Habits, but better logo above a row of day marks: done, partial, missed and to do.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="preview.png">
+<script>
+  (function () {
+    var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.classList.toggle('dark', t === 'dark');
+  })();
+</script>
+<link rel="stylesheet" href="stats.css">
+<script>try{var _t=JSON.parse(localStorage.getItem('habits-theme'));if(_t&&_t.file){['themes/stats-bridge.css',_t.file].forEach(function(f){var l=document.createElement('link');l.rel='stylesheet';l.href=f;document.head.appendChild(l)})}}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Research</h1>
+    <p class="sub">The studies behind the tracker, and the starter habits built from them.</p>
+  </div>
+  <nav class="top-links" aria-label="Pages">
+    <a class="back" href="index.html">Tracker</a>
+    <a class="back" href="stats.html">Stats</a>
+  </nav>
+</header>
+<main>
+  <section class="research" aria-labelledby="h-research">
+    <h2 id="h-research">Habit research</h2>
+    <p class="desc" id="research-intro"></p>
+    <div id="research" class="research-grid"></div>
+  </section>
+</main>
+<script src="research.js"></script>
+<script>
+  (function () {
+    'use strict';
+    const $ = s => document.querySelector(s);
+    const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const R0 = window.RESEARCH;
+    if (!R0) return;
+    $('#research-intro').textContent = R0.intro;
+    const cite = txt => txt.split(/(\[\d+\])/).map(p => /^\[\d+\]$/.test(p)
+      ? '<sup class="cite">' + p.slice(1, -1) + '</sup>' : esc(p)).join('');
+    const sectionW = s => '<details class="card rw" id="rw-' + s.id + '"><summary><span class="rw-t">' + esc(s.title) +
+      '</span><span class="rw-s">' + esc(s.summary) + '</span></summary><ul class="rw-list">' +
+      s.points.map(p => '<li>' + cite(p) + '</li>').join('') + '</ul></details>';
+    const EV = e => e.indexOf('Guideline') === 0 ? 'guideline' : e.indexOf('Trial') === 0 ? 'trial' : 'practical';
+    const habitW = g => '<details class="card rw" id="rw-habits-' + g.id + '"><summary><span class="rw-t">' + esc(g.title) +
+      ' habits</span><span class="rw-s">' + esc(g.summary) + '</span></summary><ul class="rw-habits">' +
+      g.habits.map(h => '<li><div class="rw-hn">' + esc(h.name) + ' <span class="ev ev-' + EV(h.evidence) + '">' + esc(h.evidence) + '</span></div>' +
+        '<div class="rw-meta">' + esc(h.schedule) + '</div><div class="rw-note">' + cite(h.note) + '</div></li>').join('') +
+      '</ul></details>';
+    const srcW = '<details class="card rw" id="rw-sources"><summary><span class="rw-t">Sources</span><span class="rw-s">' +
+      R0.sources.length + ' numbered references</span></summary><ol class="rw-src">' +
+      R0.sources.map(s => '<li value="' + s.n + '">' + esc(s.text) + (s.url ? ' <a href="' + esc(s.url) + '" target="_blank" rel="noopener">link</a>' : '') + '</li>').join('') +
+      '</ol></details>';
+    $('#research').innerHTML = R0.sections.map(sectionW).join('') + R0.habitGroups.map(habitW).join('') + srcW;
+  })();
+</script>
+</body>
+</html>
