@@ -1,0 +1,29 @@
+/* Swiss Grid: flat, bold, precise. Heavy card rules, uppercase headings, red accent. Dark variant is near-black with the same rules. */
+:root {
+  --paper: #f2f2f2; --card: #ffffff; --ink: #111111; --mute: #4a4a4a; --line: #6e6e6e;
+  --moss: #d7261e; --moss-soft: #b9dcc0; --ochre: #8a5a00; --ochre-soft: #ffe08a;
+  --clay: #b3150f; --clay-soft: #f5b5ae; --field: #ffffff; --r: 4px;
+  --full: #b9dcc0; --full-line: #1d6b2a; --partial: #ffe08a; --partial-line: #8a5a00;
+  --missed: #f5b5ae; --missed-line: #b3150f;
+}
+html.dark {
+  --paper: #0d0d0d; --card: #1a1a1a; --ink: #f5f5f5; --mute: #bdbdbd; --line: #8c8c8c;
+  --moss: #ff6b63; --moss-soft: #17361f; --ochre: #ffd24d; --ochre-soft: #4d3d00;
+  --clay: #ff8a80; --clay-soft: #4a1d1a; --field: #111111; --r: 4px;
+  --full: #17361f; --full-line: #6fcf85; --partial: #4d3d00; --partial-line: #ffd24d;
+  --missed: #4a1d1a; --missed-line: #ff8a80;
+}
+body { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, Arial, sans-serif; }
+h1, h2 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, Arial, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.w { border: 2px solid var(--ink); box-shadow: none; }
+.btn, .chip, .day, input, select, .face { border-radius: 2px; }
+.btn.primary { border-width: 2px; }
+/* a faint 12-column grid on the board background */
+.board { background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.04) 0 1px, transparent 1px calc(100% / 12)); }
+.day.st-full, html.dark .day.st-full { background: var(--full); border-color: var(--full-line); }
+.day.st-partial, html.dark .day.st-partial { background: var(--partial); border-color: var(--partial-line); }
+.day.st-missed, html.dark .day.st-missed { background: var(--missed); border-color: var(--missed-line); }
+.k-full { background: var(--full); }
+.k-partial { background: var(--partial); }
+.k-missed { background: var(--missed); }
+.big { font-weight: 700; font-size: 72px; }

@@ -1,0 +1,29 @@
+/* OLED Mono: true black, one mint accent, numbers set in a monospace face. Light variant keeps the mono numbers. */
+:root {
+  --paper: #f4f4f6; --card: #ffffff; --ink: #0b0b0d; --mute: #4a4a55; --line: #6b6b76;
+  --moss: #00714f; --moss-soft: #d2f5e6; --ochre: #7a5200; --ochre-soft: #fbeccc;
+  --clay: #b3261e; --clay-soft: #f9d6d2; --field: #ffffff; --r: 12px;
+  --full: #d2f5e6; --full-line: #00714f; --partial: #fbeccc; --partial-line: #7a5200;
+  --missed: #f9d6d2; --missed-line: #b3261e; --font-num: Consolas, "Cascadia Mono", ui-monospace, monospace;
+}
+html.dark {
+  --paper: #000000; --card: #0c0c0e; --ink: #f5f5f5; --mute: #a8a8b0; --line: #6e6e78;
+  --moss: #7cf3c8; --moss-soft: #1f5a3a; --ochre: #ffd166; --ochre-soft: #6a5300;
+  --clay: #ff8a80; --clay-soft: #6b2424; --field: #050507; --r: 12px;
+  --full: #1f5a3a; --full-line: #7cf3c8; --partial: #6a5300; --partial-line: #ffd166;
+  --missed: #6b2424; --missed-line: #ff8a80;
+}
+body { font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
+.w { box-shadow: none; }
+.day .n, .wdot, .big, .big-s, #streak-list b, .kpi, .bar, .habit small, .tick small {
+  font-family: var(--font-num); font-variant-numeric: tabular-nums;
+}
+.big, .big-s { color: var(--moss); font-weight: 600; }
+/* a 2px mint ring with offset for keyboard focus */
+:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
+.day.st-full, html.dark .day.st-full { background: var(--full); border-color: var(--full-line); }
+.day.st-partial, html.dark .day.st-partial { background: var(--partial); border-color: var(--partial-line); }
+.day.st-missed, html.dark .day.st-missed { background: var(--missed); border-color: var(--missed-line); }
+.k-full { background: var(--full); }
+.k-partial { background: var(--partial); }
+.k-missed { background: var(--missed); }

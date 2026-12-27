@@ -1,0 +1,9 @@
+/* Minimize buttons and hidden widgets. Shared by the tracker and the stats page. */
+.w-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.w-head h2 { margin: 0; min-width: 0; }
+.w-min { min-height: 36px; padding: 0 12px; font-size: 14px; flex: none; }
+.is-min .w-body { display: none; }
+.is-min > .w-head, .is-min > .cal-head { margin-bottom: 0; }
+.widget-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; }
+.widget-list label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; color: var(--ink); }
+.widget-list input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; flex: none; accent-color: var(--moss); }

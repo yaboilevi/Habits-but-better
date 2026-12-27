@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="demo.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A calm habit tracker that saves everything on this device. Track daily, weekly and monthly habits, see your streaks, and check your pace against goals.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161512" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Habits, but better">
+<meta property="og:title" content="Habits, but better">
+<meta property="og:description" content="A calm habit tracker. Everything stays on your device.">
+<meta property="og:image" content="preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Habits, but better logo above a row of day marks: done, partial, missed and to do.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="preview.png">
+<title>Demo: Habits, but better</title>
+<link rel="stylesheet" href="dash.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="widgets.css">
+<script src="js/theme.js"></script>
+<script>try{var _t=JSON.parse(localStorage.getItem('habits-theme'));if(_t&&_t.file){var _l=document.createElement('link');_l.rel='stylesheet';_l.id='theme-css';_l.href=_t.file;document.head.appendChild(_l)}}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Habits<span>, but better</span></h1>
+    <p id="today-line"></p>
+  </div>
+  <div class="top-actions">
+    <button class="btn ghost theme-btn" id="theme" type="button" aria-label="Toggle dark mode">&#9680;</button>
+    <a class="btn ghost" href="stats.html">Stats</a>
+    <a class="btn ghost" href="research.html" target="_blank" rel="noopener">Research</a>
+    <button class="btn ghost" id="open-settings" type="button" aria-haspopup="dialog">Settings</button>
+  </div>
+</header>
+
+<main class="board">
+  <section class="w w-habits" aria-labelledby="h-habits">
+    <h2 id="h-habits">Habits</h2>
+    <form id="habit-form" class="stack">
+      <label>Name
+        <input id="hname" maxlength="60" placeholder="Read 20 pages" autocomplete="off">
+      </label>
+      <label>Repeats
+        <select id="htype">
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+        </select>
+      </label>
+      <fieldset id="hdays-wrap" hidden>
+        <legend id="hdays-legend">Repeat on</legend>
+        <div id="hdays" class="chips"></div>
+      </fieldset>
+      <p class="msg" id="hmsg" role="alert"></p>
+      <button class="btn primary" type="submit">Add habit</button>
+    </form>
+
+    <div class="sub">Ticking for <strong id="sel-label"></strong></div>
+    <ul id="habit-list" class="list"></ul>
+  </section>
+
+  <section class="w w-cal" aria-labelledby="cal-title">
+    <div class="cal-head">
+      <button class="btn ghost icon-btn" id="prev" aria-label="Previous month">&lsaquo;</button>
+      <h2 id="cal-title" aria-live="polite"></h2>
+      <button class="btn ghost icon-btn" id="next" aria-label="Next month">&rsaquo;</button>
+      <button class="btn ghost" id="goto-today">Today</button>
+    </div>
+    <div class="dow" aria-hidden="true">
+      <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <ul class="legend">
+      <li><i class="k-full"></i>Full</li>
+      <li><i class="k-partial"></i>Partial</li>
+      <li><i class="k-missed"></i>Missed</li>
+    </ul>
+  </section>
+
+  <section class="w w-streak" aria-labelledby="h-streak">
+    <h2 id="h-streak">Streaks</h2>
+    <div class="best" id="best"></div>
+    <ul id="streak-list" class="list"></ul>
+  </section>
+
+  <section class="w w-goals" aria-labelledby="h-goals">
+    <h2 id="h-goals">Goals</h2>
+    <ul id="goal-list" class="list"></ul>
+    <form id="goal-form" class="stack goal-form" novalidate>
+      <label>Goal
+        <input id="gname" maxlength="60" placeholder="Read 12 times this month" autocomplete="off">
+      </label>
+      <label>Counts toward
+        <select id="gscope"></select>
+      </label>
+      <div class="row2">
+        <label>Target
+          <input id="gtarget" type="number" min="1" step="1" value="10">
+        </label>
+        <label>Due (optional)
+          <input id="gdue" type="date">
+        </label>
+      </div>
+      <p class="msg" id="gmsg" role="alert"></p>
+      <button class="btn primary" type="submit">Add goal</button>
+    </form>
+  </section>
+</main>
+
+<section class="band" aria-label="Today and extras">
+  <section class="w wx" aria-labelledby="t-focus">
+    <h2 id="t-focus">Today's focus</h2>
+    <p class="kpi" id="focus-count"></p>
+    <ul id="focus-list" class="list"></ul>
+  </section>
+  <section class="w wx" aria-labelledby="t-next">
+    <h2 id="t-next">Next up</h2>
+    <div id="next-up"></div>
+  </section>
+  <section class="w wx" aria-labelledby="t-lot">
+    <h2 id="t-lot">Habit lottery</h2>
+    <div id="lottery"></div>
+  </section>
+  <section class="w wx" aria-labelledby="t-week">
+    <h2 id="t-week">This week</h2>
+    <ol class="week" id="week-strip"></ol>
+    <p class="gmeta" id="week-caption"></p>
+    <p class="gmeta">✓ full · ½ partial · ✕ missed · • to do · dotted = upcoming</p>
+  </section>
+  <section class="w wx" aria-labelledby="t-mood">
+    <h2 id="t-mood">Mood check-in</h2>
+    <p id="mood-now"></p>
+    <div class="faces" id="faces"></div>
+  </section>
+  <section class="w wx" aria-labelledby="t-missed">
+    <h2 id="t-missed">Missed yesterday</h2>
+    <p class="sub">Backfill for <strong id="missed-date"></strong>. Marks that day as done.</p>
+    <ul id="missed" class="list"></ul>
+  </section>
+  <section class="w wx" aria-labelledby="t-trophy">
+    <h2 id="t-trophy">Longest streak</h2>
+    <div id="trophy"></div>
+  </section>
+  <section class="w wx" aria-labelledby="t-rings">
+    <h2 id="t-rings">Goal countdowns</h2>
+    <div id="rings" class="rings"></div>
+  </section>
+  <section class="w wx" aria-labelledby="t-pace">
+    <h2 id="t-pace">Pace vs goal</h2>
+    <ul id="pace" class="list"></ul>
+  </section>
+  <p class="band-note">Monthly summary and habit research are on the <a href="stats.html">Stats</a> page.</p>
+</section>
+
+<script src="data.js"></script>
+<script src="widgets.js"></script>
+<script src="dash.js"></script>
+<script src="themes/themes.js"></script>
+<script src="backup.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

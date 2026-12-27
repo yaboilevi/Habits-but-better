@@ -1,0 +1,26 @@
+/* Paper & Ink: warm ruled notebook, iron-gall ink. Dark variant keeps the paper feel in a lamp-lit tone. */
+:root {
+  --paper: #efe9dc; --card: #fbf8f0; --ink: #1f1d18; --mute: #5c5649; --line: #8a806c;
+  --moss: #2f5d46; --moss-soft: #cfe3d3; --ochre: #8a6512; --ochre-soft: #f3dfa6;
+  --clay: #9a3f2a; --clay-soft: #f0cbbf; --field: #fffdf7; --r: 14px;
+  --full: #cfe3d3; --full-line: #3b6b4e; --partial: #f3dfa6; --partial-line: #8a6512;
+  --missed: #f0cbbf; --missed-line: #9a3f2a; --shadow-edge: 0 2px 0 var(--line);
+}
+html.dark {
+  --paper: #1c1a16; --card: #26231d; --ink: #ece5d3; --mute: #b9b09a; --line: #8d8470;
+  --moss: #9cc7a8; --moss-soft: #2b4636; --ochre: #e0b050; --ochre-soft: #5a4620;
+  --clay: #e8a08a; --clay-soft: #5c3428; --field: #1f1c17; --r: 14px;
+  --full: #2b4636; --full-line: #7fb391; --partial: #5a4620; --partial-line: #e0b050;
+  --missed: #5c3428; --missed-line: #e8a08a; --shadow-edge: 0 2px 0 #0d0c0a;
+}
+body { font-family: system-ui, "Segoe UI", sans-serif; }
+h1, h2 { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+.w { box-shadow: var(--shadow-edge); border-left: 3px solid var(--clay); }
+.habit, .goal, .pace, #streak-list li { border-bottom-style: solid; }
+/* tiles: fill and border carry the state; glyph gives the non-colour cue */
+.day.st-full, html.dark .day.st-full { background: var(--full); border-color: var(--full-line); }
+.day.st-partial, html.dark .day.st-partial { background: var(--partial); border-color: var(--partial-line); }
+.day.st-missed, html.dark .day.st-missed { background: var(--missed); border-color: var(--missed-line); }
+.k-full { background: var(--full); }
+.k-partial { background: var(--partial); }
+.k-missed { background: var(--missed); }

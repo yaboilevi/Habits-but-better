@@ -116,6 +116,7 @@
   const saveM = v => localStorage.setItem(MOOD_KEY, JSON.stringify(v));
   let M = loadM();
   let lottery = null;
+  let lotSpinning = false;
   const dueOn = s => dayHabits(S, s);
   const undoneOn = s => dueOn(s).filter(h => !done(S, h, s));
   const dayDiff = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
@@ -138,13 +139,54 @@
   }
 
   function renderLottery() {
-    const T = today(), und = undoneOn(T), box = $('#lottery');
-    if (!und.length) { box.innerHTML = '<p class="empty">Nothing left to spin.</p>'; return; }
+    if (lotSpinning) return;
+    const T = today(), und = undoneOn(T), due = dueOn(T), box = $('#lottery');
+    if (!due.length) { box.innerHTML = '<p class="empty">Nothing left to spin.</p>'; return; }
     const cur = und.find(h => h.id === lottery);
-    box.innerHTML = cur
-      ? '<p class="nx"><strong>' + esc(cur.name) + '</strong></p><div class="row-btns"><button type="button" class="btn ghost" data-spin>Spin again</button>' +
-        '<button type="button" class="btn primary" data-lot-tick="' + cur.id + '">Tick</button></div>'
-      : '<p class="empty">' + und.length + ' left to pick from.</p><button type="button" class="btn primary" data-spin>Spin</button>';
+    if (cur) {
+      box.innerHTML = '<p class="nx"><strong>' + esc(cur.name) + '</strong></p><div class="row-btns"><button type="button" class="btn ghost" data-spin>Spin again</button>' +
+        '<button type="button" class="btn primary" data-lot-tick="' + cur.id + '">Tick</button></div>';
+    } else if (!und.length) {
+      box.innerHTML = '<p class="empty">Nothing left to spin.</p><button type="button" class="btn primary" data-spin>Spin</button>';
+    } else {
+      box.innerHTML = '<p class="empty">' + und.length + ' left to pick from.</p><button type="button" class="btn primary" data-spin>Spin</button>';
+    }
+  }
+
+  // Spin lasts at least 5 seconds and slows down on an ease-out curve.
+  // One habit left: it always lands on that habit.
+  // None left: it flashes the day's habits and a blank, and lands on blank.
+  function spinLottery() {
+    const T = today(), und = undoneOn(T), due = dueOn(T), box = $('#lottery');
+    if (!due.length || lotSpinning) return;
+    let result = '';
+    if (und.length === 1) result = und[0].id;
+    else if (und.length > 1) {
+      const pool = und.filter(h => h.id !== lottery), src = pool.length ? pool : und;
+      result = src[Math.floor(Math.random() * src.length)].id;
+    }
+    const frames = und.length ? und.map(h => h.name) : due.map(h => h.name).concat(['']);
+    const restoreFocus = !!box.querySelector('button:focus');
+    lotSpinning = true;
+    box.setAttribute('aria-busy', 'true');
+    box.innerHTML = '<p class="nx"><strong id="lot-text"></strong></p><button type="button" class="btn ghost" disabled>Spinning</button>';
+    const text = $('#lot-text');
+    const start = performance.now(), DUR = 5000;
+    let i = 0;
+    const step = () => {
+      const p = Math.min(1, (performance.now() - start) / DUR);
+      if (p >= 1) {
+        lotSpinning = false;
+        box.removeAttribute('aria-busy');
+        lottery = result || null;
+        renderLottery();
+        if (restoreFocus) { const b = box.querySelector('[data-spin]'); if (b) b.focus(); }
+        return;
+      }
+      text.textContent = frames[i++ % frames.length] || '\u00a0';
+      setTimeout(step, 60 + 340 * (1 - Math.pow(1 - p, 3)));
+    };
+    step();
   }
 
   function renderWeek() {
@@ -306,14 +348,7 @@
     if (b.dataset.next) return mark(b.dataset.next, T);
     if (b.dataset.lotTick) return mark(b.dataset.lotTick, T);
     if (b.dataset.backfill) return mark(b.dataset.backfill, add(T, -1));
-    if (b.hasAttribute('data-spin')) {
-      const und = undoneOn(T);
-      if (und.length) {
-        const pool = und.length > 1 ? und.filter(h => h.id !== lottery) : und;
-        lottery = pool[Math.floor(Math.random() * pool.length)].id;
-      }
-      return render();
-    }
+    if (b.hasAttribute('data-spin')) return spinLottery();
     if (b.dataset.mood !== undefined) {
       if (b.dataset.mood === 'auto') delete M[T]; else M[T] = Number(b.dataset.mood);
       saveM(M);
