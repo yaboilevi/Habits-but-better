@@ -14,7 +14,7 @@ if (portableDir) {
   } catch (err) { /* keep default */ }
 }
 
-function createWindow() {
+function createWindow(file = 'index.html') {
   const win = new BrowserWindow({
     width: 1200,
     height: 860,
@@ -28,9 +28,19 @@ function createWindow() {
       sandbox: true
     }
   });
-  win.loadFile(path.join(__dirname, 'www', 'index.html'));
-  // Keep the app on local files; open anything else in the system browser.
-  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
+  win.loadFile(path.join(__dirname, 'www', file));
+  // Local app pages (for example Research, which opens with target="_blank") open in a new app window.
+  // Anything else opens in the system browser.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('file://')) {
+      const local = url.split(/[?#]/)[0];
+      const page = decodeURIComponent(path.basename(local));
+      createWindow(page);
+    } else {
+      shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
   win.webContents.on('will-navigate', (e, url) => {
     if (!url.startsWith('file://')) { e.preventDefault(); shell.openExternal(url); }
   });

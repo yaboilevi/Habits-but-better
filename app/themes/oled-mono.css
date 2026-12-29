@@ -2,12 +2,12 @@
 :root {
   --paper: #f4f4f6; --card: #ffffff; --ink: #0b0b0d; --mute: #4a4a55; --line: #6b6b76;
   --moss: #00714f; --moss-soft: #d2f5e6; --ochre: #7a5200; --ochre-soft: #fbeccc;
-  --clay: #b3261e; --clay-soft: #f9d6d2; --field: #ffffff; --r: 12px;
+  --clay: #b3261e; --clay-soft: #f9d6d2; --field: #ffffff; --r: 12px; --on-ochre: var(--card);
   --full: #d2f5e6; --full-line: #00714f; --partial: #fbeccc; --partial-line: #7a5200;
   --missed: #f9d6d2; --missed-line: #b3261e; --font-num: Consolas, "Cascadia Mono", ui-monospace, monospace;
 }
 html.dark {
-  --paper: #000000; --card: #0c0c0e; --ink: #f5f5f5; --mute: #a8a8b0; --line: #6e6e78;
+  --paper: #000000; --card: #0c0c0e; --ink: #f5f5f5; --mute: #ccccd0; --line: #6e6e78;
   --moss: #7cf3c8; --moss-soft: #1f5a3a; --ochre: #ffd166; --ochre-soft: #6a5300;
   --clay: #ff8a80; --clay-soft: #6b2424; --field: #050507; --r: 12px;
   --full: #1f5a3a; --full-line: #7cf3c8; --partial: #6a5300; --partial-line: #ffd166;

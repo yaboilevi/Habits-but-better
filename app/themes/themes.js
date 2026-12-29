@@ -7,5 +7,6 @@ window.THEME_LIST = [
   { id: 'warm-earth-dark', name: 'Warm Earth', mood: 'A lamp-lit study. Warm browns and amber.', file: 'themes/warm-earth-dark.css', swatch: ['#1a1612', '#241f19', '#e0a458'], notes: 'Dark by default; today gets a soft amber ring.' },
   { id: 'soft-pastel', name: 'Soft Pastel', mood: 'Sorbet and lavender. Friendly, no streak pressure.', file: 'themes/soft-pastel.css', swatch: ['#f6f1fb', '#ffffff', '#6d4fb5'], notes: 'Pill chips, 20px cards, lavender tint.' },
   { id: 'oled-mono', name: 'OLED Mono', mood: 'True black, one mint accent, watch-face numbers.', file: 'themes/oled-mono.css', swatch: ['#000000', '#0c0c0e', '#7cf3c8'], notes: 'Dark by default; monospace numbers, borders only.' },
-  { id: 'retro-terminal', name: 'Retro Terminal', mood: 'Late-80s terminal. Amber on near-black.', file: 'themes/retro-terminal.css', swatch: ['#0b0f0b', '#101a12', '#ffb000'], notes: 'Monospace throughout; bracketed status glyphs.' }
+  { id: 'retro-terminal', name: 'Retro Terminal', mood: 'Late-80s terminal. Amber on near-black.', file: 'themes/retro-terminal.css', swatch: ['#0b0f0b', '#101a12', '#ffb000'], notes: 'Monospace throughout; bracketed status glyphs.' },
+  { id: 'high-contrast', name: 'High Contrast', mood: 'Black on white, or white on black. Every pair at least 7:1.', file: 'themes/high-contrast.css', swatch: ['#ffffff', '#000000', '#00501f'], notes: 'Light or dark to match your system; 2px rules and a solid focus ring.' }
 ];

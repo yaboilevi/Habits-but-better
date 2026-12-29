@@ -2,12 +2,12 @@
 :root {
   --paper: #efe9dc; --card: #fbf8f0; --ink: #1f1d18; --mute: #5c5649; --line: #8a806c;
   --moss: #2f5d46; --moss-soft: #cfe3d3; --ochre: #8a6512; --ochre-soft: #f3dfa6;
-  --clay: #9a3f2a; --clay-soft: #f0cbbf; --field: #fffdf7; --r: 14px;
+  --clay: #983e2a; --clay-soft: #f0cbbf; --field: #fffdf7; --r: 14px; --on-ochre: var(--card);
   --full: #cfe3d3; --full-line: #3b6b4e; --partial: #f3dfa6; --partial-line: #8a6512;
   --missed: #f0cbbf; --missed-line: #9a3f2a; --shadow-edge: 0 2px 0 var(--line);
 }
 html.dark {
-  --paper: #1c1a16; --card: #26231d; --ink: #ece5d3; --mute: #b9b09a; --line: #8d8470;
+  --paper: #1c1a16; --card: #26231d; --ink: #ece5d3; --mute: #c1b9a5; --line: #8d8470;
   --moss: #9cc7a8; --moss-soft: #2b4636; --ochre: #e0b050; --ochre-soft: #5a4620;
   --clay: #e8a08a; --clay-soft: #5c3428; --field: #1f1c17; --r: 14px;
   --full: #2b4636; --full-line: #7fb391; --partial: #5a4620; --partial-line: #e0b050;

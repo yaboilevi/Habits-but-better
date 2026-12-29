@@ -1,0 +1,26 @@
+/* High Contrast: pure black on white (light) and white on black (dark), saturated status tiles, 2px rules.
+   Every text and status pair is at least 7:1 (WCAG AAA). Light and dark both follow the system or the header toggle. */
+:root {
+  --paper: #ffffff; --card: #ffffff; --ink: #000000; --mute: #2b2b2b; --line: #595959;
+  --moss: #00501f; --moss-soft: #b8f2c8; --ochre: #6b4500; --ochre-soft: #ffd966;
+  --clay: #9c1c10; --clay-soft: #ffb8b0; --field: #ffffff; --r: 6px; --on-ochre: var(--card);
+  --full: #b8f2c8; --full-line: #00501f; --partial: #ffd966; --partial-line: #6b4500;
+  --missed: #ffb8b0; --missed-line: #9c1c10;
+}
+html.dark {
+  --paper: #000000; --card: #000000; --ink: #ffffff; --mute: #d6d6d6; --line: #9a9a9a;
+  --moss: #7dffb0; --moss-soft: #003d1a; --ochre: #ffd84d; --ochre-soft: #4a3500;
+  --clay: #ff9d94; --clay-soft: #4a0d08; --field: #000000; --r: 6px;
+  --full: #003d1a; --full-line: #7dffb0; --partial: #4a3500; --partial-line: #ffd84d;
+  --missed: #4a0d08; --missed-line: #ff9d94;
+}
+body { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+/* two-pixel rules and a solid focus ring, so edges never depend on colour */
+section, .day, input, select, button { border-width: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.day.st-full, html.dark .day.st-full { background: var(--full); border-color: var(--full-line); }
+.day.st-partial, html.dark .day.st-partial { background: var(--partial); border-color: var(--partial-line); }
+.day.st-missed, html.dark .day.st-missed { background: var(--missed); border-color: var(--missed-line); }
+.k-full { background: var(--full); }
+.k-partial { background: var(--partial); }
+.k-missed { background: var(--missed); }

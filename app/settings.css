@@ -17,6 +17,8 @@
 .settings-sec { padding: 16px 20px 20px; overflow-y: auto; }
 .settings-sec h3 { font-family: Georgia, "Iowan Old Style", serif; font-size: 18px; margin: 0 0 4px; font-weight: 600; }
 .settings-help { margin: 0 0 12px; font-size: 14px; color: var(--mute); }
+.theme-mode { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.theme-mode [aria-pressed="true"] { border-color: var(--moss); box-shadow: inset 0 0 0 1px var(--moss); }
 .theme-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .theme-card {
   display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center;
@@ -37,4 +39,14 @@
 @media (min-width: 600px) {
   .theme-card { grid-template-columns: 1fr auto auto; }
   .theme-card .btn { grid-column: auto; justify-self: end; }
+}
+
+/* Colour overrides for the theme in use (Settings > Themes). */
+.colour-custom { margin-top: 14px; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; }
+.colour-title { margin: 0 0 10px; font-size: 15px; }
+.colour-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 12px; }
+.colour-grid label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; color: var(--ink); }
+.colour-grid input[type="color"] {
+  width: 56px; min-width: 56px; min-height: 44px; height: 44px; flex: none; margin: 0; padding: 4px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--field); cursor: pointer;
 }

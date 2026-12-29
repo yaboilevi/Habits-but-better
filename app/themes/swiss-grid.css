@@ -2,7 +2,7 @@
 :root {
   --paper: #f2f2f2; --card: #ffffff; --ink: #111111; --mute: #4a4a4a; --line: #6e6e6e;
   --moss: #d7261e; --moss-soft: #b9dcc0; --ochre: #8a5a00; --ochre-soft: #ffe08a;
-  --clay: #b3150f; --clay-soft: #f5b5ae; --field: #ffffff; --r: 4px;
+  --clay: #a4130e; --clay-soft: #f5b5ae; --field: #ffffff; --r: 4px; --on-ochre: var(--card);
   --full: #b9dcc0; --full-line: #1d6b2a; --partial: #ffe08a; --partial-line: #8a5a00;
   --missed: #f5b5ae; --missed-line: #b3150f;
 }

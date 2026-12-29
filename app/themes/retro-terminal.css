@@ -2,15 +2,15 @@
 :root {
   --paper: #eef4ea; --card: #f8fbf5; --ink: #0f2a12; --mute: #3e5a3a; --line: #5f7d58;
   --moss: #7a4a00; --moss-soft: #e4f0c9; --ochre: #7a5600; --ochre-soft: #f5e2a0;
-  --clay: #a32a1a; --clay-soft: #f6d3cb; --field: #ffffff; --r: 2px;
+  --clay: #a32a1a; --clay-soft: #f6d3cb; --field: #ffffff; --r: 2px; --on-ochre: var(--card);
   --full: #d4ebc6; --full-line: #2f6b2a; --partial: #f5e2a0; --partial-line: #7a5600;
   --missed: #f6d3cb; --missed-line: #a32a1a; --font-num: Consolas, "Cascadia Mono", ui-monospace, monospace;
 }
 html.dark {
   --paper: #0b0f0b; --card: #101a12; --ink: #b8f5b0; --mute: #8fc487; --line: #5f8a58;
-  --moss: #ffb000; --moss-soft: #1f4d22; --ochre: #ffb000; --ochre-soft: #5a4a00;
+  --moss: #ffb000; --moss-soft: #1f4d22; --ochre: #5fd3ff; --ochre-soft: #0d3340;
   --clay: #ff6f59; --clay-soft: #5a2222; --field: #0c140e; --r: 2px;
-  --full: #1f4d22; --full-line: #7cd66f; --partial: #5a4a00; --partial-line: #ffb000;
+  --full: #1f4d22; --full-line: #7cd66f; --partial: #0d3340; --partial-line: #5fd3ff;
   --missed: #5a2222; --missed-line: #ff6f59;
 }
 body, h1, h2, .btn, .chip, input, select, .day, .wdot, .big, .big-s {
