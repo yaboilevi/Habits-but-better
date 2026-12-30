@@ -138,6 +138,91 @@
     saveLayout(items);
   }
 
+  // ---- Drag to rearrange (edit mode only) ----
+  // Press and hold a widget (about 220 ms, or move a few pixels) to pick it up. Drag it over another widget in the
+  // same group and let go to take that widget's place. Themes style the pick-up with .is-lifted and the drop with
+  // .is-dropping (see the drag hooks in widgets.css). Keyboard users still have the Up and Down buttons.
+  const HOLD_MS = 220, MOVE_PX = 6, INTERACTIVE = 'button, a, input, select, textarea, label, .w-tools, .w-min';
+  let drag = null;
+
+  function widgetAt(x, y, self, group) {
+    let hit = null;
+    document.querySelectorAll('section.w').forEach(s => {
+      if (s === self || s.hidden || !group.includes(keyOf(s))) return;
+      const r = s.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) hit = s;
+    });
+    return hit;
+  }
+
+  function lift() {
+    if (!drag || drag.lifted) return;
+    drag.lifted = true;
+    clearTimeout(drag.timer);
+    drag.sec.classList.add('is-lifted');
+    drag.sec.style.zIndex = '60';
+    document.body.classList.add('is-dragging-widget');
+    try { drag.sec.setPointerCapture(drag.pid); } catch (e) { /* capture is a nicety */ }
+  }
+
+  function endDrag() {
+    const d = drag;
+    drag = null;
+    if (!d) return;
+    clearTimeout(d.timer);
+    if (!d.lifted) return; // a plain press: nothing to do
+    const sec = d.sec;
+    sec.classList.remove('is-lifted');
+    sec.style.translate = '';
+    sec.style.zIndex = '';
+    document.body.classList.remove('is-dragging-widget');
+    if (d.target) d.target.classList.remove('is-drop-target');
+    if (d.over) {
+      const items = loadLayout(), from = items.findIndex(x => x.id === d.id), to = items.findIndex(x => x.id === d.over);
+      if (from >= 0 && to >= 0 && from !== to) {
+        const [moved] = items.splice(from, 1);
+        items.splice(to, 0, moved);
+        saveLayout(items);
+        const msg = document.getElementById('layout-msg');
+        if (msg) msg.textContent = 'Moved ' + nameOf(sec) + '.';
+      }
+    }
+    // Every drop plays the theme's drop animation, whether or not the widget changed place.
+    sec.classList.add('is-dropping');
+    const done = () => sec.classList.remove('is-dropping');
+    sec.addEventListener('animationend', done, { once: true });
+    setTimeout(done, 1500);
+  }
+
+  document.addEventListener('pointerdown', e => {
+    if (!document.body.classList.contains('is-editing') || e.button !== 0) return;
+    if (e.target.closest(INTERACTIVE)) return;
+    const sec = e.target.closest('section.w');
+    if (!sec || sec.hidden) return;
+    const id = keyOf(sec);
+    drag = { sec, id, group: groupOf(id), pid: e.pointerId, x0: e.clientX, y0: e.clientY, lifted: false, timer: null, over: null, target: null };
+    drag.timer = setTimeout(lift, HOLD_MS);
+  });
+
+  document.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (!drag.lifted) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > MOVE_PX) lift();
+      return;
+    }
+    drag.sec.style.translate = (e.clientX - drag.x0) + 'px ' + (e.clientY - drag.y0) + 'px';
+    const hit = widgetAt(e.clientX, e.clientY, drag.sec, drag.group);
+    if (hit !== drag.target) {
+      if (drag.target) drag.target.classList.remove('is-drop-target');
+      if (hit) hit.classList.add('is-drop-target');
+      drag.target = hit;
+      drag.over = hit ? keyOf(hit) : null;
+    }
+  });
+
+  document.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pid) endDrag(); });
+  document.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.pid) endDrag(); });
+
   window.Widgets = {
     list() {
       const shown = {};

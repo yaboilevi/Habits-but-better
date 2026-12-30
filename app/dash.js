@@ -339,11 +339,6 @@
     renderPace();
   }
 
-  // The theme button is a toggle, so it reports its state with aria-pressed.
-  const syncThemeBtn = () => $('#theme').setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark')));
-  $('#theme').addEventListener('click', () => { toggleTheme(); syncThemeBtn(); });
-  syncThemeBtn();
-
   // Calendar
   $('#grid').addEventListener('click', e => {
     const b = e.target.closest('button[data-date]');

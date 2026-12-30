@@ -1,26 +1,247 @@
-/* High Contrast: pure black on white (light) and white on black (dark), saturated status tiles, 2px rules.
-   Every text and status pair is at least 7:1 (WCAG AAA). Light and dark both follow the system or the header toggle. */
+/* Road Signs: high contrast as roadside signage. Black text on hazard yellow for headings and the title
+   sign, heavy black borders, hard offset shadows on buttons that sink when pressed, black-filled squares for
+   done, yellow for partial, and a dashed box for missed. Every text pair is at least 7:1. Light is white and
+   black with yellow signs; dark is black and white with yellow signs. */
 :root {
-  --paper: #ffffff; --card: #ffffff; --ink: #000000; --mute: #2b2b2b; --line: #595959;
-  --moss: #00501f; --moss-soft: #b8f2c8; --ochre: #6b4500; --ochre-soft: #ffd966;
-  --clay: #9c1c10; --clay-soft: #ffb8b0; --field: #ffffff; --r: 6px; --on-ochre: var(--card);
-  --full: #b8f2c8; --full-line: #00501f; --partial: #ffd966; --partial-line: #6b4500;
-  --missed: #ffb8b0; --missed-line: #9c1c10;
+  --paper: #ffffff; --card: #ffffff; --field: #ffffff; --ink: #000000; --mute: #262626; --line: #000000;
+  --moss: #003d17; --moss-soft: #d7f0dd; --ochre: #ffd400; --ochre-soft: #fff3a6;
+  --clay: #7a0000; --clay-soft: #ffd9d9; --r: 0px; --on-ochre: #000000;
+  --sign: #ffd400; --on-sign: #000000; --hair: 3px;
+  --bold: "Arial Black", Impact, Arial, sans-serif;
 }
 html.dark {
-  --paper: #000000; --card: #000000; --ink: #ffffff; --mute: #d6d6d6; --line: #9a9a9a;
-  --moss: #7dffb0; --moss-soft: #003d1a; --ochre: #ffd84d; --ochre-soft: #4a3500;
-  --clay: #ff9d94; --clay-soft: #4a0d08; --field: #000000; --r: 6px;
-  --full: #003d1a; --full-line: #7dffb0; --partial: #4a3500; --partial-line: #ffd84d;
-  --missed: #4a0d08; --missed-line: #ff9d94;
+  --paper: #1e1e1e; --card: #2a2a2a; --field: #2a2a2a; --ink: #ffffff; --mute: #e6e6e6; --line: #ffffff;
+  --moss: #ffd400; --moss-soft: #2b2400; --ochre: #ffd400; --ochre-soft: #3a3000;
+  --clay: #ff8f8f; --clay-soft: #3a0000; --on-ochre: #000000; --on-moss: #000000;
 }
-body { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
-/* two-pixel rules and a solid focus ring, so edges never depend on colour */
-section, .day, input, select, button { border-width: 2px; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.day.st-full, html.dark .day.st-full { background: var(--full); border-color: var(--full-line); }
-.day.st-partial, html.dark .day.st-partial { background: var(--partial); border-color: var(--partial-line); }
-.day.st-missed, html.dark .day.st-missed { background: var(--missed); border-color: var(--missed-line); }
-.k-full { background: var(--full); }
-.k-partial { background: var(--partial); }
-.k-missed { background: var(--missed); }
+
+/* page */
+body { font: 16px/1.5 Arial, Helvetica, sans-serif; background: var(--paper); color: var(--ink); }
+h1, h2 { font-family: var(--bold); }
+:focus-visible { outline: 4px solid #000; box-shadow: 0 0 0 7px var(--sign); outline-offset: 0; }
+html.dark :focus-visible { outline-color: #fff; }
+
+/* title sign: yellow board, black border, black heavy capitals */
+.top {
+  display: block; background: var(--sign); color: var(--on-sign);
+  margin: 12px clamp(8px, 2vw, 24px) 0; padding: 14px clamp(12px, 2.5vw, 26px);
+  border: 4px solid #000; box-shadow: inset 0 0 0 4px var(--sign), inset 0 0 0 7px #000;
+}
+.brand::before {
+  content: "CAUTION \2022 HABITS AHEAD"; display: block; font: 900 12px var(--bold); letter-spacing: .18em; margin-bottom: 4px;
+}
+.brand h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1; text-transform: uppercase; letter-spacing: .01em; color: #000; }
+.brand h1 span { color: #000; text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 6px; }
+.brand p { margin: 8px 0 0; font: 900 13px var(--bold); text-transform: uppercase; letter-spacing: .08em; color: #000; }
+
+/* buttons: solid blocks with a hard shadow that sinks when pressed; yellow on hover */
+.btn {
+  min-height: 46px; min-width: 46px; padding: 0 16px;
+  border: 3px solid var(--line); border-radius: 0;
+  background: var(--card); color: var(--ink);
+  font: 900 14px/1 var(--bold); text-transform: uppercase; letter-spacing: .04em;
+  box-shadow: 4px 4px 0 var(--line); transform: none;
+}
+.btn:hover { background: var(--ochre); color: #000; border-color: #000; box-shadow: 4px 4px 0 #000; }
+.btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #000; }
+/* dark page: a black hover edge disappears into the black background, so the edge stays white there */
+html.dark .btn:hover, html.dark .btn.primary:hover, html.dark .btn.ghost:hover, html.dark .btn.fab-toggle:hover {
+  border-color: var(--line); box-shadow: 4px 4px 0 var(--line);
+}
+.btn:disabled, .btn:disabled:hover { opacity: .45; background: var(--card); color: var(--ink); border-color: var(--line); box-shadow: none; transform: none; }
+.btn.primary, html.dark .btn.primary { background: var(--line); color: var(--card); border-color: var(--line); }
+.btn.primary:hover { background: var(--ochre); color: #000; border-color: #000; }
+html.dark .btn.primary:hover { color: #000; }
+.btn.ghost { border-style: dashed; box-shadow: none; }
+.btn.ghost:hover { box-shadow: 4px 4px 0 #000; }
+.btn.icon-btn { font-size: 22px; padding: 0; }
+
+/* FAB: a black block with a yellow edge */
+.btn.fab-toggle {
+  width: 58px; height: 58px; min-width: 58px; font-size: 30px;
+  background: var(--line); color: var(--card); border: 3px solid var(--line); box-shadow: 4px 4px 0 var(--ochre);
+}
+.btn.fab-toggle:hover { background: var(--ochre); color: #000; border-color: #000; box-shadow: 4px 4px 0 #000; }
+.fab-item { background: var(--card); }
+.fab-scrim { background: color-mix(in srgb, var(--paper) 70%, transparent); }
+
+/* fields: heavy boxes */
+input, select {
+  min-height: 46px; border: 3px solid var(--line); border-radius: 0;
+  background: var(--field); color: var(--ink); font: 17px Arial, sans-serif;
+}
+label, legend { font: 900 13px var(--bold); text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
+.msg { color: var(--clay); font-weight: 900; }
+.empty, .sub, .gmeta, .streak-rule, .band-note { color: var(--mute); }
+
+/* chips and faces: square, black when on */
+.chip { border: 3px solid var(--line); border-radius: 0; background: var(--field); color: var(--ink); font: 900 13px var(--bold); text-transform: uppercase; }
+.chip[aria-pressed="true"], html.dark .chip[aria-pressed="true"] {
+  background: var(--line); color: var(--card); border-color: var(--line); box-shadow: none;
+}
+.face { border: 3px solid var(--line); border-radius: 0; background: var(--field); }
+.face:hover { background: var(--ochre); color: #000; }
+.face[aria-pressed="true"] { background: var(--ochre); color: #000; box-shadow: inset 0 -6px 0 #000; outline: 3px solid var(--line); outline-offset: 2px; }
+
+/* cards: 3px black frames with a hard shadow; the title is a yellow sign */
+.w {
+  background: var(--card); border: 3px solid var(--line); border-radius: 0;
+  box-shadow: 6px 6px 0 var(--line); padding: 18px; min-width: 0;
+}
+.w h2 {
+  display: inline-block; background: var(--sign); color: #000; border: 3px solid #000;
+  font: 900 18px/1.1 var(--bold); text-transform: uppercase; letter-spacing: .03em;
+  padding: 4px 10px; margin: 0 0 14px; max-width: 100%;
+}
+/* widget cards wrap the sign in .w-head: keep the sign at its full width and drop Minimize below it when the card is narrow */
+.w-head { flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+.w-head h2 { min-width: auto; margin: 0 0 14px; }
+.w-head .w-min { flex: none; margin-left: auto; }
+.w-cal { padding: 18px; }
+.cal-head h2 { font: 900 26px/1.1 var(--bold); text-transform: uppercase; border: 3px solid #000; background: var(--sign); color: #000; padding: 4px 12px; }
+
+/* calendar: solid squares for done, a yellow block for partial, a dashed box for missed */
+.dow span { font: 900 12px var(--bold); text-transform: uppercase; color: var(--ink); letter-spacing: .06em; }
+.day {
+  min-height: 84px; border: 2px solid var(--line); border-radius: 0; background: var(--field); color: var(--ink); box-shadow: none;
+}
+.day:hover { background: var(--ochre-soft); }
+.day .n { font: 900 19px var(--bold); }
+.day.st-full { background: var(--line); color: var(--card); }
+.day.st-full .n, .day.st-full .g { color: var(--card); }
+.day.st-partial { background: var(--ochre); color: #000; }
+.day.st-partial .n, .day.st-partial .g { color: #000; }
+.day.st-missed { background: var(--field); border: 3px dashed var(--clay); }
+.day.st-missed .g { color: var(--clay); }
+.day.st-none .n { color: var(--mute); }
+.day.is-today { outline: 3px solid var(--line); outline-offset: 2px; }
+.day.is-sel { outline: 3px solid var(--sign); outline-offset: 3px; box-shadow: 0 0 0 3px var(--line); }
+.day.is-sel:focus-visible { outline-color: var(--line); }
+.legend { border-top: 3px solid var(--line); font: 900 12px var(--bold); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
+.legend i { border-radius: 0; box-shadow: inset 0 0 0 2px var(--line); }
+
+/* habits: rows with heavy rules */
+.habit { border-bottom: 2px solid var(--line); }
+.tick input { border-radius: 0; width: 22px; height: 22px; accent-color: var(--line); }
+.tick .hn { font-weight: 700; }
+.habit.off .hn { color: var(--mute); }
+
+/* streaks: a black sign with the number */
+.big { font: 900 96px/.88 var(--bold); color: var(--ink); letter-spacing: -.02em; }
+.best span:last-child { font: 900 13px var(--bold); text-transform: uppercase; letter-spacing: .04em; }
+#streak-list li { border-bottom: 2px solid var(--line); }
+#streak-list b { font: 900 20px var(--bold); }
+.bar { height: 18px; border: 3px solid var(--line); border-radius: 0; background: var(--field); }
+.bar i {
+  border-radius: 0; background: repeating-linear-gradient(-45deg, var(--line) 0 8px, var(--ochre) 8px 16px);
+}
+
+/* goals */
+.goal { border-bottom: 2px solid var(--line); }
+.goal-top strong { font-weight: 900; text-transform: uppercase; }
+.goal.is-done .bar i { background: repeating-linear-gradient(-45deg, var(--line) 0 8px, var(--moss-soft) 8px 16px); }
+.goal-form { border-top: 3px solid var(--line); }
+.gmeta { font: 700 12px Arial, sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+.goal.late .gmeta { color: var(--clay); font-weight: 900; }
+
+/* extras band */
+.h2sub { font: 900 12px var(--bold); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
+.nx { font: 900 18px var(--bold); text-transform: uppercase; margin: 0 0 10px; }
+.big-s { font: 900 50px/.95 var(--bold); color: var(--ink); margin: 0; }
+.big-s span { font: 900 14px var(--bold); text-transform: uppercase; color: var(--ink); }
+.badge {
+  background: var(--sign); color: #000; border: 3px solid #000; border-radius: 0; box-shadow: 3px 3px 0 #000;
+  transform: none; font: 900 13px var(--bold); text-transform: uppercase; letter-spacing: .04em; padding: 4px 10px;
+}
+.kv dt { font: 900 12px var(--bold); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
+.rt { stroke: var(--mute); }
+.rf { stroke: var(--line); stroke-linecap: butt; }
+.pace { border-bottom: 2px solid var(--line); }
+.pace .ps { font: 900 20px var(--bold); }
+.pace.behind .ps { color: var(--clay); }
+.band-note a { color: var(--ink); font-weight: 900; text-decoration-thickness: 3px; }
+
+/* week strip: square signs */
+.wd { font: 900 12px var(--bold); text-transform: uppercase; color: var(--ink); }
+.wdot { width: 36px; height: 36px; border-radius: 0; border: 3px solid var(--line); background: var(--field); font: 900 16px var(--bold); }
+.wd.st-full .wdot { background: var(--line); color: var(--card); }
+.wd.st-partial .wdot { background: var(--ochre); color: #000; border-color: var(--line); }
+.wd.st-missed .wdot { background: var(--field); border: 3px dashed var(--clay); color: var(--clay); }
+.wd.st-open .wdot { border-style: dashed; }
+.wd.st-upcoming .wdot { border-style: dotted; }
+.wd[aria-current="date"] .wl { color: var(--ink); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+
+/* mobile tabs: a yellow strip */
+.skip-link { border: 3px solid #000; background: var(--sign); color: #000; border-radius: 0; font-weight: 900; }
+.app-tabs { background: var(--sign); border-top: 4px solid #000; }
+.app-tabs a { font: 900 14px var(--bold); text-transform: uppercase; color: #000; border-radius: 0; }
+.app-tabs a[aria-current="page"] { background: #000; color: var(--sign); }
+html .app-tabs a:focus-visible, html.dark .app-tabs a:focus-visible { outline-color: #000; }
+
+/* Motion: hovering lifts the block and grows its hard shadow; pressing pushes it flat into the sign.
+   Anything that opens pixelates in in stepped blocks. */
+:root { --enter: road-pixel; --enter-dur: 380ms; --enter-ease: steps(5, end); }
+@keyframes road-pixel {
+  0% { opacity: 0; clip-path: inset(50% 50% 50% 50%); }
+  25% { opacity: 1; clip-path: inset(30% 30% 30% 30%); }
+  50% { opacity: 1; clip-path: inset(15% 15% 15% 15%); }
+  75% { opacity: 1; clip-path: inset(5% 5% 5% 5%); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--line); }
+.btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--line); transition-duration: 50ms; }
+.chip:hover, .face:hover, .icon:hover, .day:hover { transform: translate(-1px, -1px); }
+
+/* dark page: buttons light up to a slightly lighter gray instead of yellow */
+html.dark .btn:hover, html.dark .btn.primary:hover, html.dark .btn.ghost:hover, html.dark .btn.fab-toggle:hover, html.dark .face:hover {
+  background: #3d3d3d; color: #ffffff;
+}
+.chip:active, .face:active, .icon:active, .day:active { transform: translate(2px, 2px); }
+
+/* narrow phones: the month sign wraps instead of truncating; day cells reach the 44px tap size */
+@media (max-width: 420px) {
+  .cal-head h2 { font-size: 20px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .dow, .grid { gap: 3px; }
+  .day { min-width: 44px; }
+}
+
+/* Drag: pick-up and put-down */
+:root { --drop-dur: 620ms; --drop-ease: steps(4, end); }
+/* pick-up: the sign comes off its post; a hard black shadow and a quick shake, then it holds tilted */
+.w.is-lifted {
+  animation: road-lift 260ms steps(4, end) both;
+  box-shadow: 12px 12px 0 #000; opacity: 1;
+}
+@keyframes road-lift {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2deg); }
+  75% { transform: rotate(-1deg); }
+  100% { transform: rotate(-0.5deg); }
+}
+/* put-down: the sign bolts back on with a stepped drop, two small bounces, then a yellow flash on the border */
+.w.is-dropping {
+  animation: road-bolt var(--drop-dur) var(--drop-ease) both;
+}
+@keyframes road-bolt {
+  0% { transform: translateY(-40px) rotate(-0.5deg); box-shadow: 12px 12px 0 #000; border-color: var(--line); }
+  30% { transform: translateY(0) rotate(0deg); box-shadow: 6px 6px 0 var(--line); border-color: var(--sign); }
+  45% { transform: translateY(-8px); border-color: var(--sign); }
+  60% { transform: translateY(0); border-color: var(--sign); }
+  72% { transform: translateY(-3px); border-color: var(--sign); }
+  85% { transform: translateY(0); border-color: var(--sign); }
+  100% { transform: translateY(0); box-shadow: 6px 6px 0 var(--line); border-color: var(--line); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w.is-lifted, .w.is-dropping { animation: none; }
+}
+
+/* Desktop sidebar (601px and up): a yellow road-sign column with black blocks. */
+@media (min-width: 601px) {
+  .sidebar { background: var(--sign); color: var(--on-sign); border-right: 4px solid #000; }
+  .sidebar .fab-item, .sidebar .back {
+    border: 3px solid #000; border-radius: 0; background: var(--card); color: #000; box-shadow: 4px 4px 0 #000;
+    font: 900 14px/1.2 var(--bold); text-transform: uppercase; letter-spacing: .04em; padding: 10px 14px;
+  }
+  .sidebar .fab-item:hover, .sidebar .back:hover { background: #000; color: var(--sign); border-color: #000; }
+}

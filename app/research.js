@@ -8,7 +8,7 @@ window.RESEARCH = {
       title: 'How habits form and what breaks them',
       summary: 'Timing, misses, and what makes a habit automatic.',
       points: [
-        'Automaticity rises along a curve that levels off. In Lally et al. (2010) the time to reach it varied widely, from 18 to 254 days. The "66 days" figure is an average and should not be used as a target [1][2].',
+        'Automaticity rises along a curve that levels off. In Lally et al. (2010) the time to reach it varied widely between people. The "66 days" figure is a median estimate from the study, and the model projected 18 to 254 days for different people. Do not use 66 as a fixed target [1][2].',
         'Missing one opportunity did not materially change the formation curve in Lally et al. (2010) [1]. Repeated misses had a cumulative effect and lowered the maximum automaticity reached [3].',
         'Breaking an existing habit needs more effortful strategies than forming a new one [3].',
         'Habits are learned links between a context and a response. Repetition in a stable context builds them, and the cued response then fires without a goal mediating it [4].',
@@ -34,11 +34,11 @@ window.RESEARCH = {
       summary: 'Why a broken streak can hurt, and what helps people recover.',
       points: [
         'Logged intact streaks raised later engagement more than logged broken streaks, across seven studies. The effect was stronger when people blamed themselves for the break and weaker when the streak could be repaired [23].',
-        'The authors advise against highlighting broken streaks and suggest offering repair options [23].',
+        'The authors suggest apps might avoid focusing on broken streaks, but say more research is needed [23].',
         'Dieters in a field study (8-day intake tracking) did not overeat after a diet violation. This contrasts with lab studies [24].',
-        'Supporting streaks: for some people a broken streak hardened resolve. This is practitioner opinion [25].',
-        'Against heavy streak pressure: a 2026 design review warns that prompts and streak pressure create fatigue. This is practitioner opinion [27].',
-        'A vendor analysis of 859 streak designs argues that missing one day has little effect on whether a habit sticks. This is a vendor analysis, not peer-reviewed [26].'
+        'Supporting streaks: some people report that a broken streak hardened their resolve. This is practitioner opinion and has not been checked against the original source [25].',
+        'Against heavy streak pressure: a 2026 design review warns that prompts and streak pressure can create fatigue. This is practitioner opinion and has not been checked [27].',
+        'A vendor analysis of 859 streak designs discusses loss aversion in streak design. It is not peer-reviewed, and it does not show that a missed day has little effect on habit formation [26].'
       ]
     },
     {
@@ -51,7 +51,7 @@ window.RESEARCH = {
         'Screen cutoff before bed: Hale & Guan 2015 systematic review [17]. Moderate; observational, mostly children and adolescents. Most of 67 studies linked screen use to worse sleep.',
         'Mindfulness or meditation: Goyal et al. 2014 meta-analysis [18]. Moderate for anxiety, small for depression, little evidence for sleep, weight, or substance use. Anxiety effect 0.38 at 8 weeks and 0.22 at 3 to 6 months.',
         'Social contact: Holt-Lunstad et al. 2010 meta-analysis [19]. Strong for mortality (observational). Odds ratio 1.50 for stronger relationships; 148 studies, 308,849 participants.',
-        'Expressive writing: Frattaroli 2006 [20] and Smyth 1998 [21]. Small effect. Frattaroli: average r = .075 across 146 studies. Smyth: d = 0.47 across healthy-sample studies.',
+        'Expressive writing: Frattaroli 2006 [20] and Smyth 1998 [21]. Small effect. Frattaroli: average r = .075. Smyth: d = 0.47 across healthy-sample studies.',
         'Spaced practice: Cepeda et al. 2006 review [22]. Strong in lab studies (verbal recall). Distributed practice beat massed practice.',
         'Adults are the population for the WHO and CDC figures. Screen-time evidence is mainly for children and adolescents.'
       ]
@@ -80,7 +80,7 @@ window.RESEARCH = {
       habits: [
         { name: 'Same bedtime and wake time', schedule: 'Daily', evidence: 'Guideline [16]', note: 'CDC asks for the same times on weekends too. Anchor to a fixed wake time.' },
         { name: 'Sleep at least 7 hours', schedule: 'Daily', evidence: 'Guideline [16]', note: 'For adults. Track as a yes or no.' },
-        { name: 'Screens off before bed', schedule: 'Daily', evidence: 'Trial evidence [17]', note: 'The studies give no cutoff time. Pick one and say so in the habit name.' }
+        { name: 'Screens off before bed', schedule: 'Daily', evidence: 'Observational [17]', note: 'The studies give no cutoff time. Pick one and say so in the habit name.' }
       ]
     },
     {
@@ -88,7 +88,7 @@ window.RESEARCH = {
       habits: [
         { name: '30 minutes of movement', schedule: 'Weekly on Mon, Tue, Wed, Thu, Fri', evidence: 'Guideline [15]', note: '150 minutes a week spread over five days. The split is our arithmetic. Attach to an existing event [10].' },
         { name: 'Strength training', schedule: 'Weekly on Mon, Thu', evidence: 'Guideline [15]', note: 'WHO: muscle strengthening on 2 or more days a week.' },
-        { name: 'Exercise session', schedule: 'Weekly on Mon, Tue, Thu, Sat', evidence: 'Trial evidence [11]', note: 'About four sessions a week for six weeks was the minimum to form the habit [11].' }
+        { name: 'Exercise session', schedule: 'Weekly on Mon, Tue, Thu, Sat', evidence: 'Observational [11]', note: 'About four sessions a week for six weeks was the minimum to form the habit [11].' }
       ]
     },
     {
@@ -126,7 +126,7 @@ window.RESEARCH = {
     {
       id: 'social', title: 'Social', summary: 'Contact with other people.',
       habits: [
-        { name: 'Call one person', schedule: 'Weekly on Sat', evidence: 'Trial evidence [19]', note: 'The link is to relationships in general (observational). The day is our choice.' },
+        { name: 'Call one person', schedule: 'Weekly on Sat', evidence: 'Observational [19]', note: 'The link is to relationships in general (observational). The day is our choice.' },
         { name: 'See a friend in person', schedule: 'Monthly on days 1 and 15', evidence: 'Practical suggestion', note: 'Frequency is our choice. [19] is background only.' },
         { name: 'Send a thank-you message', schedule: 'Daily', evidence: 'Practical suggestion', note: 'No direct evidence in the sources.' }
       ]
@@ -135,7 +135,7 @@ window.RESEARCH = {
       id: 'planning', title: 'Planning', summary: 'If-then plans and simple logs.',
       habits: [
         { name: 'Write an if-then plan', schedule: 'Daily', evidence: 'Trial evidence [8], [9]', note: 'Form: "If it is 7am, then I walk." Later narrower meta-analyses found smaller effects than d = 0.65.' },
-        { name: 'Log habits each evening', schedule: 'Daily', evidence: 'Trial evidence [12]', note: 'Evidence is weak. Keep it to a tick, not analysis.' },
+        { name: 'Log habits each evening', schedule: 'Daily', evidence: 'Weak evidence [12]', note: 'The evidence comes from weight-loss self-monitoring, so it is a weak fit. Keep it to a tick, not analysis.' },
         { name: 'After brushing teeth, floss', schedule: 'Daily', evidence: 'Practical suggestion', note: 'Habit stacking is practitioner framing [28]; no controlled trial.' }
       ]
     }
@@ -148,12 +148,12 @@ window.RESEARCH = {
     { n: 5, text: 'Ouellette, J. A., & Wood, W. (1998). Habit and intention in everyday life. Psychological Bulletin, 124(1), 54–74.', url: 'https://dornsife.usc.edu/wendy-wood/wp-content/uploads/sites/183/2023/10/Ouellette.Wood_.1998_Habit_and_intention_in_everyday_life.pdf' },
     { n: 6, text: 'Hagger, M. S., et al. (2023). Effects of habit and intention on behavior: Meta-analysis and test of key moderators. Motivation Science, 9(2), 73–94. DOI 10.1037/mot0000294.', url: 'https://jyx.jyu.fi/handle/123456789/93397' },
     { n: 7, text: 'Gardner, B. (2015). A review and analysis of the use of \u2018habit\u2019 in understanding, predicting and influencing health-related behaviour. Health Psychology Review, 9(3), 277–295.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4566897' },
-    { n: 8, text: 'Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. American Psychologist, 54, 493–503. DOI 10.1037/0003-066X.54.7.493.' },
+    { n: 8, text: 'Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. American Psychologist, 54, 493–503. DOI 10.1037/0003-066X.54.7.493.', url: 'https://doi.org/10.1037/0003-066X.54.7.493' },
     { n: 9, text: 'Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. Advances in Experimental Social Psychology, 38, 69–119.', url: 'https://kops.uni-konstanz.de/entities/publication/2e749bfb-8533-437c-8203-7e788c910c5f' },
     { n: 10, text: 'Stawarz, K., Cox, A. L., & Blandford, A. (2015). Beyond self-tracking and reminders: designing smartphone apps that support habit formation. CHI 2015.', url: 'https://discovery.ucl.ac.uk/id/eprint/1468224/' },
     { n: 11, text: 'Kaushal, N., & Rhodes, R. E. (2015). Exercise habit formation in new gym members: a longitudinal study. Journal of Behavioral Medicine, 38(4), 652–663.', url: 'https://pubmed.ncbi.nlm.nih.gov/25851609/' },
     { n: 12, text: 'Burke, L. E., Wang, J., & Sevick, M. A. (2011). Self-monitoring in weight loss: a systematic review of the literature. Journal of the American Dietetic Association, 111(1), 92–102. DOI 10.1016/j.jada.2010.10.008.', url: 'https://pubmed.ncbi.nlm.nih.gov/21185970/' },
-    { n: 13, text: 'Gardner, B., & Lally, P. (2022/2023). Habit and habitual behaviour. Health Psychology Review, 17(3), 490–496. DOI 10.1080/17437199.2022.2105249. The year differs by source.' },
+    { n: 13, text: 'Gardner, B., & Lally, P. (2022/2023). Habit and habitual behaviour. Health Psychology Review, 17(3), 490–496. DOI 10.1080/17437199.2022.2105249. The year differs by source.', url: 'https://doi.org/10.1080/17437199.2022.2105249' },
     { n: 14, text: 'Gardner, B., Rebar, A., & Lally, P. (2022). How does habit form? Guidelines for tracking real-world habit formation. Cogent Psychology, 9(1), 2041277. DOI 10.1080/23311908.2022.2041277.', url: 'https://discovery.ucl.ac.uk/10144814/1/23311908.2022.pdf' },
     { n: 15, text: 'Bull, F. C., et al. (2020). World Health Organization 2020 guidelines on physical activity and sedentary behaviour. British Journal of Sports Medicine, 54(24), 1451–1462.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/' },
     { n: 16, text: 'Centers for Disease Control and Prevention. Sleep tip sheet and \u201cAbout Sleep\u201d pages (undated).', url: 'https://www.cdc.gov/sleep/about/index.html' },

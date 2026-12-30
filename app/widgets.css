@@ -9,7 +9,8 @@
 .widget-list input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; flex: none; accent-color: var(--moss); }
 
 /* Dashboard layout: custom order and sizes (only once the layout differs from the default). */
-.board.is-custom > .w { grid-area: auto; }
+/* A custom order lets the other widgets flow in order; the calendar keeps its named area so it stays on top. */
+.board.is-custom > .w:not(.w-cal) { grid-area: auto; }
 .band > .band-note { order: 999; }
 @media (min-width: 600px) {
   .w.sz-wide { grid-column: span 2; }
@@ -35,6 +36,16 @@
   }
   .app-tabs a[aria-current="page"] { background: var(--moss-soft, var(--line)); font-weight: 600; }
 }
+
+/* Drag to rearrange (edit mode). Theme files style the moment itself: .is-lifted for the pick-up and
+   .is-dropping for the put-down, using the --drop-dur and --drop-ease variables. The defaults here are plain. */
+body.is-editing .w { cursor: grab; touch-action: none; user-select: none; position: relative; }
+body.is-dragging-widget, body.is-dragging-widget * { cursor: grabbing !important; user-select: none !important; }
+.w.is-lifted { box-shadow: 0 18px 28px -14px rgba(0, 0, 0, .45); opacity: .96; }
+.w.is-drop-target { outline: 3px dashed var(--ink); outline-offset: 5px; }
+.w.is-dropping { animation: wd-settle var(--drop-dur, 260ms) var(--drop-ease, ease-out); }
+@keyframes wd-settle { from { transform: scale(1.03); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .w.is-dropping { animation: none; } }
 
 /* mobile: touch and safe area */
 @media (max-width: 600px) {

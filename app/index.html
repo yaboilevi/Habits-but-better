@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="dash.css">
 <link rel="stylesheet" href="settings.css">
 <link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="sidebar.css">
 <script src="../js/theme.js"></script>
 <script>try{var _t=JSON.parse(localStorage.getItem('habits-theme'));if(_t&&_t.file){var _l=document.createElement('link');_l.rel='stylesheet';_l.id='theme-css';_l.href=_t.file;document.head.appendChild(_l)}}catch(e){}</script>
 </head>
@@ -35,12 +36,11 @@
 </header>
 <p class="sr-only" id="layout-msg" role="status"></p>
 
-<div class="fab" id="fab">
+<div class="fab sidebar" id="fab">
   <div class="fab-scrim" id="fab-scrim" hidden></div>
   <ul class="fab-items" id="fab-items" hidden>
     <li><a class="btn ghost fab-item" href="stats.html">Stats</a></li>
     <li><a class="btn ghost fab-item" href="research.html" target="_blank" rel="noopener">Research<span class="sr-only"> (opens in a new tab)</span></a></li>
-    <li><button class="btn ghost fab-item" id="theme" type="button" aria-pressed="false">Dark mode</button></li>
     <li><button class="btn ghost fab-item" id="open-settings" type="button" aria-haspopup="dialog">Settings</button></li>
     <li><button class="btn ghost fab-item" id="edit-layout" type="button" aria-pressed="false">Customize widgets</button></li>
     <li><button class="btn ghost fab-item" id="reset-layout" type="button" hidden>Reset layout</button></li>

@@ -1,0 +1,26 @@
+/* Desktop sidebar: on screens wider than 600px, the page links and page actions run down the left edge
+   as one vertical column. Phones keep the + menu and the bottom tabs. Each theme file styles
+   .sidebar and its items in its own "Desktop sidebar" block at the end of the file. */
+@media (min-width: 601px) {
+  :root { --side-w: 228px; }
+  body { padding-left: var(--side-w); }
+  .sidebar {
+    position: fixed; top: 0; bottom: 0; left: 0; right: auto; z-index: 20;
+    width: var(--side-w); margin: 0; padding: 24px 14px;
+    display: flex; flex-direction: column; flex-wrap: nowrap; gap: 8px; overflow-y: auto;
+    background: var(--card, var(--panel)); color: var(--ink, var(--text));
+    border-right: 1px solid var(--line, var(--border));
+  }
+  .sidebar .fab-item, .sidebar .back {
+    display: flex; align-items: center; justify-content: flex-start; width: 100%;
+    min-height: 44px; margin: 0; text-align: left; white-space: normal;
+    color: var(--ink, var(--text)); border-color: var(--ink, var(--text));
+  }
+  /* The + button and its scrim are phone-only; the menu items stay open. */
+  .sidebar > .fab-toggle, .sidebar > .fab-scrim { display: none !important; }
+  .sidebar .fab-items { display: grid; gap: 8px; width: 100%; justify-items: stretch; }
+  .sidebar .fab-items[hidden] { display: grid !important; }
+  .sidebar .fab-items li { display: block; }
+  .sidebar .fab-items li:has(> [hidden]) { display: none; }
+  .sidebar .fab-items:not([hidden]) > li { animation: none; }
+}
