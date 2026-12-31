@@ -1,1 +1,401 @@
-/* placeholder */
+/* Washi Scrapbook: motion from a craft table. Stickers lift at one edge and get pressed flat, washi tape is laid and
+   peeled, paper squares flutter and dog-ear, lettering is brushed on, scissors run along the row you may delete, and a
+   hole punch throws its dots when something is done. Hooks (is-new, is-ticked, is-changed...) are in app/motion.js. */
+@property --washi-cut { syntax: "<angle>"; inherits: false; initial-value: 0deg; }   /* how far round the dashed line is cut */
+@property --washi-land { syntax: "<number>"; inherits: true; initial-value: 1; }     /* lottery slip: 0 in the air, 1 on the table */
+@property --washi-open { syntax: "<number>"; inherits: true; initial-value: 1; }     /* Settings: 0 closed album, 1 open */
+
+/* stickers */
+@keyframes washi-slap {
+  0% { opacity: 0; transform: translateY(-22px) rotate(var(--washi-tilt, -12deg)) scale(1.25); }
+  55% { opacity: 1; transform: translateY(2px) rotate(2deg) scale(.94, .9); }
+  78% { transform: rotate(-1deg) scale(1.03); }
+}
+@keyframes washi-stamp {
+  0% { opacity: 0; scale: 2.6; rotate: -38deg; }
+  50% { opacity: 1; scale: .78; rotate: 6deg; }
+  75% { scale: 1.15; rotate: -3deg; }
+}
+@keyframes washi-stuck { 0% { scale: 1.3; rotate: -10deg; } 50% { scale: .86; rotate: 4deg; } 75% { scale: 1.06; } }
+@keyframes washi-unstick { 0% { scale: 1; } 35% { scale: 1.3; rotate: 22deg; translate: 3px -5px; } 70% { scale: .92; rotate: -6deg; } }
+@keyframes washi-wiggle { 25% { rotate: -9deg; } 50% { rotate: 7deg; } 75% { rotate: -3deg; } }
+@keyframes washi-rustle { 20% { translate: -5px 0; rotate: -.8deg; } 45% { translate: 4px 0; rotate: .6deg; } 70% { translate: -2px 0; rotate: -.3deg; } }
+/* tape */
+@keyframes washi-tape { 0% { opacity: 0; clip-path: inset(-4px 100% -4px 0); translate: 0 -9px; } 30% { opacity: 1; } 70% { clip-path: inset(-4px -4px -4px 0); translate: 0 -5px; } 85% { translate: 0 1px; } 100% { clip-path: inset(-4px -4px -4px 0); translate: 0 0; } }
+@keyframes washi-strip { 0% { opacity: .95; clip-path: inset(0 100% 0 0); } 45% { opacity: .95; clip-path: inset(0); } 65% { opacity: .95; } 100% { opacity: 0; clip-path: inset(0); } }
+@keyframes washi-strip-off { 0% { opacity: .9; clip-path: inset(-20px 0 -20px 0); transform: none; } 100% { opacity: 0; clip-path: inset(-20px 80% -20px 0); transform: translateY(-12px) rotate(-4deg); } }
+@keyframes washi-peel { to { transform: translate(-16px, -24px) rotate(-28deg) scale(.94); opacity: .6; clip-path: polygon(0 0, 100% 0, 100% 58%, 84% 100%, 0 100%); filter: drop-shadow(0 8px 6px rgba(90, 60, 120, .3)); } }
+@keyframes washi-restick {
+  0% { transform: translate(-16px, -24px) rotate(-28deg) scale(.94); opacity: .6; clip-path: polygon(0 0, 100% 0, 100% 58%, 84% 100%, 0 100%); }
+  45% { transform: translate(-10px, -16px) rotate(-16deg); clip-path: polygon(0 0, 100% 0, 100% 100%, 84% 100%, 0 100%); }
+  70% { transform: translate(1px, 2px) rotate(-2deg) scale(1.06, .86); opacity: 1; }
+}
+@keyframes washi-unroll { from { clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
+@keyframes washi-grow { from { width: var(--was, 0%); } }
+@keyframes washi-pattern { 0%, 45% { opacity: 1; } 100% { opacity: 0; } }
+/* paper */
+@keyframes washi-drop { 0% { opacity: 0; translate: 0 -30px; rotate: var(--washi-tilt, -3deg); scale: 1.04; } 60% { opacity: 1; translate: 0 3px; rotate: .4deg; scale: .995; } }
+@keyframes washi-flutter {
+  0% { opacity: 0; transform: translate(var(--washi-from, 70px), -34px) rotate(var(--washi-spin, 28deg)) rotateX(60deg); }
+  60% { opacity: 1; transform: translate(calc(var(--washi-from, 70px) * -.06), 3px) rotate(-2deg) rotateX(0deg); }
+}
+@keyframes washi-flip { 0% { transform: perspective(400px) rotateX(-95deg); } 60% { transform: perspective(400px) rotateX(16deg); } 82% { transform: perspective(400px) rotateX(-6deg); } }
+@keyframes washi-unfold { 0% { opacity: 0; transform: perspective(900px) rotateX(-55deg); } 65% { opacity: 1; transform: perspective(900px) rotateX(5deg); } }
+@keyframes washi-foldup { 0% { transform: perspective(700px) rotateX(38deg); } 60% { transform: perspective(700px) rotateX(-9deg); } }
+@keyframes washi-press { 0% { scale: .9; outline-offset: 14px; } 45% { scale: 1.05; outline-offset: 0; } 100% { outline-offset: 3px; } }
+@keyframes washi-slip-in { from { opacity: 0; translate: -46px 0; rotate: -5deg; } }
+@keyframes washi-shuffle { 0% { transform: translateY(-9px) rotate(-3.5deg) rotateX(50deg); } 50% { transform: none; } 100% { transform: translateY(9px) rotate(3deg) rotateX(-50deg); } }
+@keyframes washi-lift { to { box-shadow: 0 8px 0 var(--line), 0 30px 34px -14px rgba(90, 60, 120, .5); } }
+@keyframes washi-sway { from { rotate: -1.1deg; } to { rotate: 1.3deg; } }
+@keyframes washi-putdown { 0% { rotate: 1.2deg; scale: 1.02; box-shadow: 0 8px 0 var(--line), 0 30px 34px -14px rgba(90, 60, 120, .5); } 50% { rotate: -.5deg; scale: .99; } 75% { rotate: .2deg; scale: 1.003; } }
+@keyframes washi-album { 0% { opacity: 0; transform: perspective(1400px) rotateY(-70deg) rotate(-3deg); } 60% { opacity: 1; transform: perspective(1400px) rotateY(7deg); } }
+@keyframes washi-pages { from { --washi-open: 0; } to { --washi-open: 1; } }
+@keyframes washi-dim { from { opacity: 0; } }
+/* brush, scissors, hole punch */
+@keyframes washi-write { from { clip-path: inset(-20% 100% -30% -3%); } to { clip-path: inset(-20% -6% -30% -3%); } }
+@keyframes washi-brush { from { stroke-dasharray: 0 400; } }
+@keyframes washi-snip { 0%, 49% { mask-image: var(--washi-open-blades); } 50%, 100% { mask-image: var(--washi-shut-blades); } }
+@keyframes washi-punch {
+  0% { opacity: 1; box-shadow: var(--washi-bits-in); }
+  45% { opacity: 1; box-shadow: var(--washi-bits-up); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  100% { opacity: 0; box-shadow: var(--washi-bits-down); }
+}
+@keyframes washi-dot { 0% { opacity: 0; transform: translateY(-26px) scale(.4); } 60% { opacity: 1; transform: translateY(2px) scale(1.5, .8); } }
+@keyframes washi-bit { 0% { opacity: 0; transform: scale(0) rotate(-120deg); } 65% { opacity: 1; transform: scale(1.35) rotate(12deg); } }
+@keyframes washi-stand { 0% { transform: scaleY(0); } 65% { transform: scaleY(1.12) skewX(-3deg); } }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-theme="soft-pastel"] {
+    &:root { --enter: washi-slap; --enter-dur: 380ms; --enter-ease: ease-out; }
+    --washi-spring: cubic-bezier(.3, 1.9, .5, 1);
+    --washi-tape: repeating-linear-gradient(45deg, var(--tape-a) 0 8px, var(--tape-b) 8px 16px);
+    --washi-open-blades: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='6' cy='5' r='3'/%3E%3Ccircle cx='6' cy='19' r='3'/%3E%3Cpath d='M21 4L8 17M21 20L8 7'/%3E%3C/svg%3E");
+    --washi-shut-blades: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='6' cy='8' r='3'/%3E%3Ccircle cx='6' cy='16' r='3'/%3E%3Cpath d='M22 11L9 14.5M22 13L9 9.5'/%3E%3C/svg%3E");
+    --washi-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M4 7C40 2 80 10 122 5S180 5 196 4' stroke-width='5'/%3E%3Cpath d='M30 10C80 7 120 11 176 8' stroke-width='1.6'/%3E%3C/svg%3E");
+    --washi-bits-in: 0 0 0 var(--clay), 0 0 0 var(--ochre), 0 0 0 var(--moss), 0 0 0 var(--clay), 0 0 0 var(--moss), 0 0 0 var(--ochre), 0 0 0 var(--clay), 0 0 0 var(--moss), 0 0 0 var(--ochre);
+    --washi-bits-up: -24px -20px 0 var(--clay), -13px -31px 0 -1px var(--ochre), 2px -37px 0 var(--moss), 16px -31px 0 -1px var(--clay), 29px -22px 0 var(--moss), 40px -9px 0 -1px var(--ochre), -31px -5px 0 -1px var(--clay), 24px -8px 0 var(--moss), -8px -17px 0 var(--ochre);
+    --washi-bits-down: -34px 16px 0 var(--clay), -19px 9px 0 -1px var(--ochre), 3px 13px 0 var(--moss), 24px 9px 0 -1px var(--clay), 41px 15px 0 var(--moss), 55px 22px 0 -1px var(--ochre), -44px 24px 0 -1px var(--clay), 34px 25px 0 var(--moss), -11px 22px 0 var(--ochre);
+
+    /* ---------- buttons are stickers: the right edge lifts off the sheet, a press flattens it and a cut line pops out ---------- */
+    & .btn { position: relative; transform-origin: 0 50%; transition: transform .32s var(--washi-spring), box-shadow .2s, background-color .18s, background-size .32s ease-out, color .18s, border-color .18s; }
+    & .btn:not(:disabled):is(:hover, :focus-visible) { transform: perspective(520px) rotateY(-9deg) rotate(-1deg); }
+    & .btn:not(:disabled):hover { box-shadow: 0 3px 0 var(--line), 12px 14px 16px -8px rgba(90, 60, 120, .45); }
+    & .stack > .btn { transform-origin: 50% 50%; }
+    & .stack > .btn:not(:disabled):is(:hover, :focus-visible) { transform: perspective(700px) rotateY(-6deg) rotate(-.6deg); }
+    & .btn:not(:disabled):active { transform: scale(.95); box-shadow: 0 1px 0 var(--line); transition-duration: 70ms; }
+    & .btn::after { /* light along the curled edge */
+      content: ""; position: absolute; inset: 0 0 0 auto; width: min(30px, 30%); border-radius: 0 999px 999px 0; pointer-events: none;
+      background: linear-gradient(100deg, transparent 20%, rgba(70, 40, 100, .16) 48%, rgba(255, 255, 255, .6) 66%, transparent 96%); opacity: 0; transition: opacity .2s;
+    }
+    & .btn:not(:disabled, .icon-btn):hover::after { opacity: 1; }
+    & .btn:not(:disabled):active::after { opacity: 0; transition: none; }
+    & .btn::before {
+      content: ""; position: absolute; inset: -3px; border: 2px dashed var(--moss); border-radius: 999px; pointer-events: none;
+      opacity: 0; scale: 1.1 1.4; transition: opacity .35s, scale .35s ease-out;
+    }
+    & .btn:not(:disabled):active::before { opacity: .9; scale: 1; transition: none; }
+
+    /* dashed buttons: the scissors line is traced round the edge */
+    & .btn.ghost:not(.fab-item)::before {
+      inset: -2px; opacity: 1; scale: 1; --washi-cut: 0deg;
+      mask: conic-gradient(from -90deg, #000 var(--washi-cut), transparent 0); transition: --washi-cut .2s, scale .3s ease-out;
+    }
+    & .btn.ghost:not(.fab-item, :disabled):is(:hover, :focus-visible)::before { --washi-cut: 360deg; transition: --washi-cut .5s ease-out, scale .3s ease-out; }
+    & .btn.ghost:not(.fab-item, :disabled):active::before { --washi-cut: 360deg; scale: 1.06 1.16; transition: scale .07s; }
+
+    /* main buttons and the page links: a strip of washi is laid across */
+    & .btn.primary:not(:disabled) {
+      background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink) 15%, transparent) 0 8px, transparent 8px 16px);
+      background-size: 0% 100%; background-repeat: no-repeat;
+    }
+    & .btn.primary:not(:disabled):is(:hover, :focus-visible) { background-size: 100% 100%; }
+    & :is(.fab-item, .back) {
+      background-image: var(--washi-tape); background-size: 0% 100%; background-repeat: no-repeat; transform-origin: 0 50%;
+      transition: transform .32s var(--washi-spring), background-size .32s ease-out, background-color .18s, box-shadow .2s;
+    }
+    & :is(.sidebar .fab-item, .sidebar .back, .back):is(:hover, :focus-visible) { background-image: var(--washi-tape); background-size: 100% 100%; background-repeat: no-repeat; transform: translateX(5px) rotate(-1.5deg); }
+    & :is(.sidebar .fab-item, .sidebar .back, .back):active { transform: translateX(2px) scale(.96); transition-duration: 70ms; }
+
+    /* arrows: a page about to turn that way */
+    & :is(#prev, #ms-prev) { transform-origin: 100% 50%; }
+    & :is(#next, #ms-next) { transform-origin: 0 50%; }
+    & .ms-btn { transition: transform .32s var(--washi-spring), background-color .18s; }
+    & :is(#prev, #ms-prev):not(:disabled):is(:hover, :focus-visible) { transform: perspective(130px) rotateY(24deg) translateX(-3px); }
+    & :is(#next, #ms-next):not(:disabled):is(:hover, :focus-visible) { transform: perspective(130px) rotateY(-24deg) translateX(3px); }
+    & .ms-btn:not(:disabled):hover { background-color: var(--ochre-soft); }
+    & :is(#prev, #next, .ms-btn):not(:disabled):active { transform: scale(.88); transition-duration: 70ms; }
+    /* Minimize folds the card up like a note */
+    & .w-min:not(:disabled):is(:hover, :focus-visible) { transform: perspective(260px) rotateX(20deg); }
+    & .w-min:not(:disabled):active { transform: perspective(260px) rotateX(50deg) scale(.95); }
+    & .w-body { transform-origin: 50% 0; animation: washi-unfold .42s ease-out backwards; }
+    & .is-min > :is(.w-head, .cal-head) { transform-origin: 50% 0; animation: washi-foldup .34s ease-out; }
+
+    /* the round + sticker and the phone menu */
+    & .btn.fab-toggle { transform-origin: 50% 50%; }
+    & .btn.fab-toggle:is(:hover, :focus-visible) { transform: perspective(200px) rotateY(-16deg) rotate(-10deg) scale(1.06); }
+    & .btn.fab-toggle:active { transform: scale(.86); }
+    & .fab-toggle > span { transition: transform .4s var(--washi-spring); }
+    & .fab-toggle:hover > span { transform: rotate(90deg); }
+    & .fab-toggle[aria-expanded="true"] > span { transform: rotate(225deg); }
+    & .stack > .btn:not(:disabled):active { transform: scale(.95); }
+    @media (max-width: 600px) { /* full width here: lift it from the middle so it stays inside the card */
+      & .cal-head #goto-today { transform-origin: 50% 50%; }
+      & .cal-head #goto-today:is(:hover, :focus-visible) { transform: perspective(900px) rotateY(-4deg); }
+      & .cal-head #goto-today:active { transform: scale(.96); }
+    }
+    & .fab-items > li:nth-child(even) { --washi-tilt: 14deg; }
+    & .app-tabs a { transition: transform .3s var(--washi-spring), background-color .18s; }
+    & .app-tabs a:hover { transform: translateY(-3px) rotate(-1.5deg); }
+    & .app-tabs a:active { transform: translateY(2px) scale(.93); transition-duration: 70ms; }
+    & .skip-link { transition: top .3s var(--washi-spring); }
+
+    /* ---------- deleting: scissors run along the foot of the row ---------- */
+    & :is(.habit, .goal) {
+      position: relative;
+      background: repeating-linear-gradient(90deg, var(--clay) 0 7px, transparent 7px 12px) 0 100% / 0% 2px no-repeat;
+    }
+    & :is(.habit, .goal):has(.icon:is(:hover, :focus-visible)) { background-size: 100% 2px; transition: background-size .5s linear; }
+    & :is(.habit, .goal):has(.icon)::after {
+      content: ""; position: absolute; z-index: 1; left: -4px; bottom: -10px; width: 20px; height: 20px; pointer-events: none; opacity: 0;
+      background: var(--clay); mask: var(--washi-open-blades) center / contain no-repeat;
+    }
+    & :is(.habit, .goal):has(.icon:is(:hover, :focus-visible))::after { opacity: 1; left: calc(100% - 16px); transition: left .5s linear; animation: washi-snip .2s infinite; }
+    & .icon { transition: transform .3s var(--washi-spring), color .18s, border-color .18s; }
+    & .icon:is(:hover, :focus-visible) { color: var(--clay); animation: washi-wiggle .4s ease-out; }
+    & .icon:active { transform: scale(.8) rotate(12deg); }
+
+    /* ---------- fields: tape unrolls along the foot, and a piece is pressed over the corner while you write ---------- */
+    & :is(input:not([type="checkbox"], [type="color"], [type="file"]), select) {
+      background-image: var(--washi-tape); background-position: 0 100%; background-repeat: no-repeat; background-size: 0% 5px;
+      transition: background-size .35s ease-out, border-color .18s;
+    }
+    & :is(input:not([type="checkbox"], [type="color"], [type="file"]), select):hover { background-size: 26% 5px; }
+    & :is(input:not([type="checkbox"], [type="color"], [type="file"]), select):focus { background-size: 100% 5px; }
+    & .stack label { position: relative; }
+    & .stack label::after {
+      content: ""; position: absolute; right: 16px; bottom: 37px; width: 46px; height: 15px; pointer-events: none;
+      background: var(--washi-tape); border-radius: 2px; opacity: 0; transform: translate(9px, -13px) rotate(26deg) scale(1.15);
+      transition: opacity .16s, transform .3s var(--washi-spring);
+    }
+    & .stack label:focus-within::after { opacity: 1; transform: rotate(5deg); }
+    & input[type="color"] { transition: transform .3s var(--washi-spring); }
+    & input[type="color"]:hover { transform: rotate(-6deg) scale(1.08); }
+    & input[type="color"]:active { transform: scale(.88); }
+    & .msg:not(:empty) { transform-origin: 0 50%; animation: washi-slap .36s ease-out; --washi-tilt: -5deg; }
+    & #habit-form:has(#hmsg:not(:empty)) #hname, & #goal-form:has(#gmsg:not(:empty)) #gname { animation: washi-rustle .36s ease-out; }
+
+    /* tick boxes are dot stickers */
+    & input[type="checkbox"] { transition: transform .28s var(--washi-spring); }
+    & label:hover > input[type="checkbox"]:not(:disabled) { transform: rotate(-10deg) scale(1.2); }
+    & label:active > input[type="checkbox"]:not(:disabled) { transform: scale(.75); transition-duration: 70ms; }
+    & .widget-list input:focus { animation: washi-unstick .3s ease-out; }
+    & .widget-list input:checked:focus { animation: washi-stuck .34s ease-out; }
+
+    /* day chips: laid out one by one; a picked one is pressed down */
+    & .chip { transition: transform .28s var(--washi-spring), background-color .18s, color .18s, border-color .18s; }
+    & .chip:hover { transform: rotate(-6deg) scale(1.08); }
+    & .chip:nth-child(even):hover { transform: rotate(6deg) scale(1.08); }
+    & .chip:active { transform: scale(.85); transition-duration: 70ms; }
+    & #hdays-wrap:not([hidden]) .chip { animation: washi-slap .34s ease-out backwards; }
+    & #hdays-wrap:not([hidden]) .chip:nth-child(even) { --washi-tilt: 14deg; }
+    & #hdays-wrap:not([hidden]) .chip[aria-pressed="true"] { animation: washi-slap .34s ease-out backwards, washi-stuck .32s ease-out; animation-delay: 0s; }
+
+    /* ---------- rows: tape is laid over what you finished and peeled off what you undo ---------- */
+    & :is(.habit, .goal, #streak-list li):is(.is-new, .is-ticked, .is-unticked) { position: relative; isolation: isolate; }
+    & :is(.is-new, .is-ticked, .is-unticked)::before {
+      content: ""; position: absolute; z-index: -1; inset: 5px -4px; border-radius: 2px; pointer-events: none; opacity: 0;
+      background: var(--washi-tape); transform-origin: 0 50%; animation: washi-strip .75s ease-out;
+    }
+    & .is-unticked::before { animation: washi-strip-off .42s ease-in; }
+    & .is-new { transform-origin: 0 50%; animation: washi-slap .42s ease-out; --washi-tilt: -4deg; }
+    & .is-ticked input { animation: washi-stamp .36s ease-out; }
+    & .is-unticked input { animation: washi-unstick .32s ease-out; }
+    & .tick { position: relative; }
+    & .is-ticked .tick::after, & .goal.is-done:has(.bar > .is-changed) .goal-top::after, & #trophy:has(.badge):has(.big-s.is-changed)::after, & #lottery::after {
+      content: ""; position: absolute; z-index: 2; left: 7px; top: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; pointer-events: none; opacity: 0;
+    }
+    & .is-ticked .tick::after { animation: washi-punch .7s .1s ease-out; }
+    & .goal-top, & #trophy, & #lottery { position: relative; }
+    & .goal.is-done:has(.bar > .is-changed) .goal-top::after { left: 50%; animation: washi-punch .8s .25s ease-out; }
+    & #trophy:has(.badge):has(.big-s.is-changed)::after { left: 40px; top: 24px; animation: washi-punch .8s .15s ease-out; }
+
+    /* ---------- calendar: paper squares ---------- */
+    & .day { position: relative; transition: transform .3s var(--washi-spring), box-shadow .18s, background-color .18s; }
+    & .day:hover { transform: translateY(-3px) rotate(-2.5deg); }
+    & .day:nth-child(even):hover { transform: translateY(-3px) rotate(2.5deg); }
+    & .day:active { transform: scale(.9); transition-duration: 70ms; }
+    & .day::after { /* the corner folds up; the outer half is the card showing underneath */
+      content: ""; position: absolute; right: -1px; bottom: -3px; width: 26px; height: 26px; border-radius: 9px 0 0 0; pointer-events: none;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--ink) 10%, var(--card)) 22%, var(--card) 40%, color-mix(in srgb, var(--ink) 16%, var(--card)) 49%, var(--card) 50%);
+      box-shadow: -2px -2px 4px rgba(70, 40, 100, .2); opacity: 0; scale: 0; transform-origin: 100% 100%; transition: scale .25s ease-out, opacity .1s .15s;
+    }
+    & .day:is(:hover, :focus-visible)::after { opacity: 1; scale: 1; transition: scale .3s var(--washi-spring), opacity .05s; }
+    & .day:active::after { scale: .3; }
+    & .day.is-picked { animation: washi-press .36s ease-out; }
+    & .day.is-changed { animation: washi-flip .46s ease-out; }
+    & .day.is-changed .g { animation: washi-stamp .4s .16s ease-out backwards; }
+    & .day.is-changed .dots { animation: washi-dot .3s .2s ease-out backwards; }
+    /* a turned month blows the old squares off the table and new ones flutter in */
+    & #grid:is(.turn-next, .turn-prev) .day { animation: washi-flutter .36s ease-out backwards; animation-delay: calc(var(--washi-c, 0) * 26ms); }
+    & #grid:is(.turn-next, .turn-prev) { overflow: clip; overflow-clip-margin: 12px; }
+    & #grid.turn-prev { --washi-from: -70px; --washi-spin: -28deg; }
+    & #grid.turn-next > :nth-child(7n + 2), & #grid.turn-prev > :nth-child(7n + 6) { --washi-c: 1; }
+    & #grid.turn-next > :nth-child(7n + 3), & #grid.turn-prev > :nth-child(7n + 5) { --washi-c: 2; }
+    & #grid > :nth-child(7n + 4) { --washi-c: 3; }
+    & #grid.turn-next > :nth-child(7n + 5), & #grid.turn-prev > :nth-child(7n + 3) { --washi-c: 4; }
+    & #grid.turn-next > :nth-child(7n + 6), & #grid.turn-prev > :nth-child(7n + 2) { --washi-c: 5; }
+    & #grid.turn-next > :nth-child(7n), & #grid.turn-prev > :nth-child(7n + 1) { --washi-c: 6; }
+    & .w-cal:has(.turn-next, .turn-prev) #cal-title { animation: washi-write .5s ease-out; }
+
+    /* ---------- headings: a brush stroke under the title while you are on the card ---------- */
+    & :is(section.w, section.card) h2 { position: relative; }
+    & :is(section.w, section.card) h2::after {
+      content: ""; position: absolute; left: -2px; right: -6px; bottom: -6px; height: 9px; pointer-events: none;
+      background: var(--ochre); opacity: .6; mask: var(--washi-stroke) 0 0 / 100% 100% no-repeat; clip-path: inset(0 100% 0 0); transition: clip-path .2s;
+    }
+    & #cal-title::after { left: calc(50% - 138px); right: calc(50% - 138px); bottom: 0; }
+    & :is(section.w, section.card):hover h2::after { clip-path: inset(0); transition: clip-path .45s cubic-bezier(.3, .6, .3, 1); }
+    & .brand h1 span { transition: transform .45s var(--washi-spring); }
+    & .brand h1:hover span { transform: rotate(3deg) translateY(-3px); }
+    & .band-note a, & main p > a, & .empty > a, & .rw-src a {
+      background: linear-gradient(var(--ochre-soft), var(--ochre-soft)) 0 88% / 0% 45% no-repeat; transition: background-size .3s ease-out;
+    }
+    & .band-note a:is(:hover, :focus-visible), & main p > a:is(:hover, :focus-visible), & .empty > a:is(:hover, :focus-visible), & .rw-src a:is(:hover, :focus-visible) { background-size: 100% 45%; }
+
+    /* ---------- cards: the tape loosens under the pointer, more so while you rearrange ---------- */
+    & .w { transition: scale .28s var(--washi-spring); }
+    & .w::before { transition: transform .32s var(--washi-spring), filter .25s; }
+    & .w:hover::before { transform: translateY(-3px) rotate(-7deg) skewX(-6deg); filter: drop-shadow(0 5px 3px rgba(90, 60, 120, .25)); }
+    & .is-editing .w::before { transform: translateY(-5px) rotate(-11deg) skewX(-8deg); filter: drop-shadow(0 6px 4px rgba(90, 60, 120, .3)); }
+    & .w-tools .btn { animation: washi-slap .34s ease-out backwards; }
+    & .w-tools { animation: washi-dim .2s ease-out; }
+    & .w-tools .btn:nth-child(2) { animation-delay: 40ms; --washi-tilt: 12deg; }
+    & .w-tools .btn:nth-child(3) { animation-delay: 80ms; }
+    & .w-tools .btn:nth-child(4) { animation-delay: 120ms; --washi-tilt: 12deg; }
+    /* carried by its top edge, the card swings; put down, it is pressed flat and taped again */
+    & .w.is-lifted { transform-origin: 50% 0; animation: washi-lift .24s ease-out forwards, washi-sway .7s ease-in-out infinite alternate; }
+    & .w.is-lifted::before { animation: washi-peel .26s ease-out forwards; }
+    & .w.is-dropping { animation: washi-putdown var(--drop-dur) ease-out; }
+    & .w.is-dropping::before { animation: washi-restick var(--drop-dur) ease-out; }
+    & .w.is-drop-target { scale: .97; }
+
+    /* ---------- streaks, week, mood, trophy, goals ---------- */
+    & :is(.big, .big-s).is-changed { animation: washi-slap .42s ease-out; }
+    & .best .big { display: inline-block; }
+    & #focus-count.is-changed { animation: washi-write .4s ease-out; }
+    & .bar > i { position: relative; }
+    & .bar > i.is-changed { animation: washi-grow .5s cubic-bezier(.3, 1.3, .5, 1); }
+    & .bar > i.is-changed::after { content: ""; position: absolute; inset: 0; background: var(--washi-tape); opacity: 0; animation: washi-pattern .9s ease-out; }
+    & .wdot { transition: transform .3s var(--washi-spring); }
+    & .wd:hover .wdot { transform: rotate(-12deg) scale(1.12); }
+    & .wd.is-changed .wdot { animation: washi-stamp .42s ease-out; }
+    & .face { transition: transform .3s var(--washi-spring), background-color .18s, box-shadow .18s; }
+    & .face:hover { transform: rotate(-12deg) scale(1.2); }
+    & .face:nth-child(even):hover { transform: rotate(12deg) scale(1.2); }
+    & .face:active { transform: scale(.8); transition-duration: 70ms; }
+    & #faces:not([hidden]) .face { animation: none; }
+    & #mood-now.is-changed ~ #faces:not([hidden]) .face[aria-pressed="true"] { animation: washi-stuck .4s ease-out; animation-delay: 0s; }
+    & .mood-big { display: inline-block; }
+    & #mood-now.is-changed .mood-big { animation: washi-stamp .4s ease-out; }
+    & .badge { transition: rotate .3s var(--washi-spring), scale .3s var(--washi-spring); }
+    & .badge:hover { rotate: 7deg; scale: 1.1; }
+    & #trophy:has(.big-s.is-changed) .badge { animation: washi-stamp .42s .15s ease-out backwards; }
+    & .ring svg { transition: rotate .4s var(--washi-spring), scale .4s var(--washi-spring); }
+    & .ring:hover svg { rotate: -8deg; scale: 1.06; }
+    & .pace .ps { transition: rotate .3s var(--washi-spring); }
+    & .pace:hover .ps { rotate: -3deg; }
+
+    /* lottery: slips are shuffled in the air; the winner is slapped on the table with a handful of punched dots */
+    & #lottery { transition: --washi-land .5s var(--washi-spring); }
+    & #lottery .nx { scale: calc(1.5 - .5 * var(--washi-land)); rotate: calc((1 - var(--washi-land)) * -9deg); transform-origin: 0 50%; }
+    & #lottery[aria-busy] { --washi-land: 0; transition: none; }
+    & #lottery[aria-busy] .nx { scale: 1; rotate: 0deg; animation: washi-shuffle .22s linear infinite alternate; }
+    & #lottery::after { left: 60px; top: 14px; box-shadow: var(--washi-bits-down); transition: box-shadow .7s cubic-bezier(.1, .8, .3, 1), opacity .7s ease-in; }
+    & #lottery[aria-busy]::after { opacity: 1; box-shadow: none; transition: none; }
+
+    /* ---------- Settings opens like an album ---------- */
+    & #settings-dialog[open] { transform-origin: 0 50%; animation: washi-album .46s ease-out, washi-pages .6s cubic-bezier(.3, 1.4, .5, 1); }
+    & #settings-dialog[open]::backdrop { animation: washi-dim .25s ease-out; }
+    & .theme-card { translate: 0 calc((1 - var(--washi-open)) * 34px); rotate: calc((1 - var(--washi-open)) * -3deg); transition: transform .3s var(--washi-spring); }
+    & .theme-card:nth-child(even) { rotate: calc((1 - var(--washi-open)) * 3deg); }
+    & .theme-card:nth-child(n + 3) { translate: 0 calc((1 - var(--washi-open)) * 80px); }
+    & .theme-card:hover { transform: translateY(-3px); }
+    & .swatch i { transition: transform .35s var(--washi-spring); }
+    & .theme-card:hover .swatch i:nth-child(odd) { transform: translateY(-4px) rotate(-14deg); }
+    & .theme-card:hover .swatch i:nth-child(even) { transform: translateY(3px) rotate(12deg); }
+
+    /* ---------- Stats and Research ---------- */
+    & .tile { transition: transform .35s var(--washi-spring), box-shadow .25s; }
+    & .tile:hover { transform: translateY(-4px) rotate(-1.6deg); box-shadow: var(--shade); }
+    & .tile:nth-child(even):hover { transform: translateY(-4px) rotate(1.6deg); }
+    & .card { position: relative; }
+    & .card::before { /* a strip is pressed over the top edge of the card you are reading */
+      content: ""; position: absolute; z-index: 1; top: -11px; left: calc(50% - 48px); width: 96px; height: 22px; border-radius: 2px; pointer-events: none;
+      background: var(--washi-tape); opacity: 0; transform: translate(-14px, -16px) rotate(-22deg); transition: opacity .18s, transform .32s var(--washi-spring);
+    }
+    & .card:is(:hover, :focus-within)::before { opacity: .9; transform: rotate(-3deg); }
+    & rect.bar { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .3s var(--washi-spring); }
+    & rect.bar:is(:has(+ .hit:hover), :has(+ .dot + .hit:hover), :has(+ .hit:focus), :has(+ .dot + .hit:focus)) { transform: scale(1.3, 1.06) rotate(-3deg); }
+    & .dot { transform-box: fill-box; transform-origin: center; transition: transform .3s var(--washi-spring); }
+    & .dot:is(:has(+ .hit:hover), :has(+ .hit:focus)) { transform: translateY(-4px) scale(1.7); }
+    & rect.hm { transform-box: fill-box; transform-origin: center; transition: transform .28s var(--washi-spring); }
+    & rect.hm:hover { transform: scale(1.5) rotate(-12deg); }
+    & .seg { transition: stroke-width .3s var(--washi-spring); }
+    & .donut .seg:is(:hover, :focus) { stroke-width: 31; }
+    & .rv { transition: stroke-width .3s var(--washi-spring); }
+    & .ring:is(:hover, :focus) .rv { stroke-width: 14; }
+    & .htrack { transition: transform .3s var(--washi-spring); }
+    & .hrow:hover .htrack { transform: rotate(-.6deg) scaleY(1.35); }
+    & .tip:not([hidden]) { animation: washi-slap .26s ease-out; --washi-tilt: -7deg; }
+    & #ms-body > * { animation: washi-slip-in .34s ease-out backwards; }
+    & #ms-body > :nth-child(2) { animation-delay: 50ms; }
+    & #ms-body > :nth-child(3) { animation-delay: 100ms; }
+    & details[open] > :not(summary) { transform-origin: 50% 0; animation: washi-unfold .42s ease-out; }
+    & .rw > summary::after { transition: rotate .4s var(--washi-spring), scale .3s var(--washi-spring); }
+    & .rw > summary:hover::after { rotate: 90deg; scale: 1.4; }
+    & .rw[open] > summary::after { rotate: 180deg; }
+    & .rw .rw-t { justify-self: start; background: linear-gradient(var(--ochre-soft), var(--ochre-soft)) 0 88% / 0% 45% no-repeat; transition: background-size .32s ease-out; }
+    & .rw > summary:is(:hover, :focus-visible) .rw-t { background-size: 100% 45%; }
+
+    /* ---------- once per page: cards are dropped on the table, then taped, lettering is brushed on, charts are stuck up ---------- */
+    &[data-arriving] {
+      & .top h1 { animation: washi-write .8s ease-out; }
+      & .brand::before { animation: washi-write .7s .35s ease-out backwards; }
+      & .top :is(.brand p, .sub) { animation: washi-dim .4s .4s ease-out backwards; }
+      & :is(section.w, .card, .tile) { animation: washi-drop .44s ease-out backwards; animation-delay: calc(var(--washi-n, 0) * 45ms); }
+      & :is(section.w, .card, .tile):nth-child(even) { --washi-tilt: 3deg; }
+      & :is(section.w, .card, .tile):nth-child(2) { --washi-n: 1; }
+      & :is(section.w, .card, .tile):nth-child(3) { --washi-n: 2; }
+      & :is(section.w, .card, .tile):nth-child(4) { --washi-n: 3; }
+      & :is(section.w, .card, .tile):nth-child(n + 5) { --washi-n: 4; }
+      & section.w::before { animation: washi-tape .42s ease-out backwards; animation-delay: calc(.3s + var(--washi-n, 0) * 60ms); }
+      & .wd .wdot { animation: washi-stamp .36s .5s ease-out backwards; }
+      & .wd:nth-child(even) .wdot { animation-delay: .6s; }
+      & .badge { animation: washi-stamp .45s .7s ease-out backwards; }
+      & .theme-badge { animation: washi-stamp .4s .1s ease-out backwards; }
+      & :is(.bar > i, .hfill) { animation: washi-unroll .7s .4s ease-out backwards; }
+      & :is(.rf, .rv, .seg) { animation: washi-brush .8s .35s ease-out backwards; }
+      & rect.bar { animation: washi-stand .45s .4s ease-out backwards; }
+      & rect.bar:nth-of-type(4n + 1) { animation-delay: .5s; }
+      & rect.bar:nth-of-type(3n) { animation-delay: .6s; }
+      & .dot { animation: washi-dot .4s .8s ease-out backwards; }
+      & .dot:nth-of-type(3n) { animation-delay: .9s; }
+      & .dot:nth-of-type(3n + 1) { animation-delay: 1s; }
+      & rect.hm { animation: washi-bit .4s .4s ease-out backwards; }
+      & rect.hm:nth-of-type(3n + 1) { animation-delay: .55s; }
+      & rect.hm:nth-of-type(5n + 2) { animation-delay: .7s; }
+      & rect.hm:nth-of-type(7n + 3) { animation-delay: .85s; }
+      & .app-tabs a[aria-current="page"] { animation: washi-stuck .4s .2s ease-out; }
+      @media (max-width: 600px) {
+        & :is(section.w, .card, .tile):nth-child(n) { --washi-tilt: .3deg; }
+        & :is(.board, .band, main) { overflow-x: clip; }
+      }
+      @media (min-width: 601px) {
+        & .sidebar :is(li, .back) { animation: washi-slip-in .4s ease-out backwards; }
+        & .sidebar :is(li, .back):nth-child(2) { animation-delay: 60ms; }
+        & .sidebar :is(li, .back):nth-child(3) { animation-delay: 120ms; }
+        & .sidebar :is(li, .back):nth-child(n + 4) { animation-delay: 180ms; }
+      }
+    }
+  }
+}
