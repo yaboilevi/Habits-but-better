@@ -1,1 +1,392 @@
-/* placeholder */
+/* Morning Ledger: motion. Screen only, and only when the system does not ask for reduced motion.
+   A print shop: halftone ink, plates out of register, red pencil, a fountain pen, folded broadsheets, rubber stamps.
+   Hooks (is-new, is-ticked, is-changed...) are explained in app/motion.js. */
+@property --ledger-dot { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ledger-roll { syntax: "<percentage>"; inherits: false; initial-value: -30%; }
+@property --ledger-arc { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+/* 1 while the lottery spins, then drops to 0: the result is stamped down by it, however often the box is redrawn */
+@property --ledger-land { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* type and ink */
+@keyframes ledger-register { from { text-shadow: -9px -2px 0 var(--clay), 9px 2px 0 var(--moss); } 55% { text-shadow: 2px 1px 0 var(--clay), -2px -1px 0 var(--moss); } to { text-shadow: 0 0 0 transparent, 0 0 0 transparent; } }
+@keyframes ledger-typeset { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px -12px -12px -12px); } }
+@keyframes ledger-typeset-prev { from { clip-path: inset(-12px -12px -12px 100%); } to { clip-path: inset(-12px -12px -12px -12px); } }
+@keyframes ledger-unroll { from { clip-path: inset(-8px -60px 100% -60px); } to { clip-path: inset(-8px -60px -8px -60px); } }
+@keyframes ledger-sort { 0% { transform: translateY(-9px) rotate(-3deg); opacity: 0; } 60% { transform: translateY(2px); opacity: 1; } }
+@keyframes ledger-slug { 0% { transform: translateY(-9px); } 55% { transform: translateY(2px); } }
+@keyframes ledger-inked { 0% { transform: scale(1.22) rotate(-6deg); } 45% { transform: scale(0.9) rotate(1deg); } 70% { transform: scale(1.04); } }
+@keyframes ledger-numeral { 0% { transform: translateY(-34%) scaleY(1.25); clip-path: inset(60% -20px -10px -20px); } 60% { transform: translateY(4%); clip-path: inset(-20px -20px -20px -20px); } 100% { transform: none; clip-path: inset(-20px -20px -20px -20px); } }
+@keyframes ledger-stamped { 0% { transform: scale(1.7) rotate(-9deg); opacity: 0; } 55% { transform: scale(0.96) rotate(-1.5deg); opacity: 1; } 75% { transform: scale(1.015) rotate(0.5deg); } }
+@keyframes ledger-slam { 0% { transform: scale(3.4) rotate(-24deg); opacity: 0; } 50% { transform: scale(0.85) rotate(3deg); opacity: 1; } 72% { transform: scale(1.12); } }
+@keyframes ledger-splat { 0%, 40% { opacity: 0; box-shadow: 0 0 0 0 var(--ledger-wet); } 45% { opacity: 1; box-shadow: 0 0 0 1px var(--ledger-wet); } 100% { opacity: 0; box-shadow: 0 0 0 10px var(--ledger-wet); } }
+@keyframes ledger-wet { from, 25% { background-color: var(--moss-soft); } }
+@keyframes ledger-highlight { 0% { background-size: 0 100%; } 40%, 65% { background-size: 100% 100%; background-position: 0 0; } 66% { background-position: 100% 0; } 100% { background-size: 0 100%; background-position: 100% 0; } }
+
+/* pencil, pen, eraser */
+@keyframes ledger-draw { from { clip-path: inset(-6px 100% -6px 0); } to { clip-path: inset(-6px 0 -6px 0); } }
+@keyframes ledger-rule { from { transform: scaleX(0); } }
+@keyframes ledger-margin { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes ledger-circle { 0% { --ledger-arc: 0deg; opacity: 1; } 22% { --ledger-arc: 400deg; } 80% { opacity: 1; } 100% { --ledger-arc: 400deg; opacity: 0; } }
+@keyframes ledger-tick { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 28%, 65% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+@keyframes ledger-nib { 0% { offset-distance: 0%; transform: rotate(135deg); opacity: 1; } 30% { transform: rotate(122deg); } 60% { transform: rotate(142deg); } 80% { opacity: 1; } 100% { offset-distance: 50%; transform: rotate(130deg); opacity: 0; } }
+@keyframes ledger-wrong { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
+@keyframes ledger-rub { 25% { transform: translateX(-3px) rotate(-1.5deg); } 75% { transform: translateX(3px) rotate(1.5deg); } }
+@keyframes ledger-crumbs { from { transform: none; opacity: 1; } to { transform: translateY(20px); opacity: 0; } }
+
+/* sheets, rollers and halftone */
+@keyframes ledger-sheet { 0% { transform: translate(-90px, -50px) rotate(-7deg); opacity: 0; } 25% { opacity: 1; } 65% { transform: translate(4px, 3px) rotate(0.9deg); opacity: 1; } }
+@keyframes ledger-dealt { 0% { transform: translate(-34px, -26px) rotate(-3deg); opacity: 0; } 30% { opacity: 1; } 65% { transform: translate(2px, 2px) rotate(0.4deg); opacity: 1; } }
+@keyframes ledger-slip { 0% { transform: translateX(38px) rotate(var(--ledger-tilt, 4deg)); opacity: 0; } 60% { transform: translateX(-3px); opacity: 1; } }
+@keyframes ledger-halftone { from { --ledger-dot: 0; } to { --ledger-dot: 1; } }
+@keyframes ledger-tape { from { clip-path: inset(-6px 100% -6px 0); transform: translateX(24px); } to { clip-path: inset(-6px -6px -6px 0); transform: none; } }
+@keyframes ledger-fold-shut { 0% { transform: perspective(500px) rotateX(-48deg); } 60% { transform: perspective(500px) rotateX(10deg); } }
+@keyframes ledger-open-next { from { transform: translateX(-45%) scaleX(0) skewY(calc(var(--ledger-lean) * 24deg)); opacity: 0.45; } }
+@keyframes ledger-open-prev { from { transform: translateX(45%) scaleX(0) skewY(calc(var(--ledger-lean) * 24deg)); opacity: 0.45; } }
+@keyframes ledger-pull { from { clip-path: inset(-8px -8px 100% -8px); } to { clip-path: inset(-8px -8px -8px -8px); } }
+@keyframes ledger-roller { from { transform: translateY(-100%); opacity: 1; } 90% { opacity: 1; } to { transform: none; opacity: 0; } }
+@keyframes ledger-target { from { outline-offset: 16px; } }
+
+/* the rotary press (lottery) */
+@keyframes ledger-web { to { background-position-x: 24px; } }
+@keyframes ledger-shake { 0% { text-shadow: -3px -1px 0 var(--margin), 3px 1px 0 var(--rule); transform: translateY(-2px); } 50% { text-shadow: 2px 1px 0 var(--margin), -2px -1px 0 var(--rule); transform: translateY(2px) skewX(-3deg); } 100% { text-shadow: -3px -1px 0 var(--margin), 3px 1px 0 var(--rule); transform: translateY(-2px); } }
+
+/* bars and charts */
+@keyframes ledger-bleed { from { clip-path: inset(0 100% 0 0); } 60% { clip-path: inset(0 12% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ledger-inch { 0% { width: var(--was, 0%); background-color: var(--clay); } 60% { background-color: var(--clay); } }
+@keyframes ledger-ring { from { stroke-dasharray: 0 227; } }
+@keyframes ledger-ring-100 { from { stroke-dasharray: 0 100; } }
+@keyframes ledger-column { 0% { transform: scaleY(0); } 70% { transform: scaleY(1.03); } }
+@keyframes ledger-blot { 0% { transform: scale(0); } 60% { transform: scale(2); } }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-theme="paper-and-ink"] {
+    --ledger-spring: linear(0, 0.5 12%, 1.14 28%, 1.07 38%, 0.96 53%, 1.015 72%, 1);
+
+    /* red pencil runs along the top edge as you read down the page */
+    & body::before { content: ""; position: fixed; top: 0; left: var(--side-w, 0px); right: 0; z-index: 12; height: 6px; background: var(--clay); transform: scaleX(0); transform-origin: left; pointer-events: none; animation: ledger-margin linear both; animation-timeline: scroll(root); }
+    @supports not (animation-timeline: scroll(root)) { & body::before { display: none; } }
+
+    /* ---------- masthead and headlines ---------- */
+    & h1:hover { animation: ledger-register 0.5s ease-out; }
+    &[data-arriving] h1 { animation: ledger-register 0.8s ease-out; }
+    &[data-arriving] .top::after { animation: ledger-rule 0.7s ease-out; }
+    &[data-arriving] :is(#today-line, .top .sub) { animation: ledger-typeset 0.5s 0.15s steps(16) backwards; }
+    &[data-arriving] :is(.w, .card, .research) h2 { animation: ledger-typeset 0.42s 0.2s steps(12) backwards, ledger-register 0.7s 0.2s ease-out backwards; }
+
+    /* ---------- buttons: the press ---------- */
+    & :is(.btn, .chip, .face, .icon, .day, .ms-btn, .back, .app-tabs a) { position: relative; isolation: isolate; transition: background-color 0.12s, color 0.12s, border-color 0.12s, box-shadow 0.2s, text-shadow 0.2s, transform 0.45s var(--ledger-spring); }
+
+    /* halftone: rows of dots that shrink going up, spreading on hover. The pale band is the ink roller (filled buttons only). */
+    & :is(.btn, .chip, .face, .day, .ms-btn, .back, .app-tabs a)::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; border-radius: inherit;
+      --ledger-ink: color-mix(in srgb, currentColor 24%, transparent);
+      background:
+        linear-gradient(105deg, transparent calc(var(--ledger-roll) - 22%), color-mix(in srgb, currentColor 34%, transparent) var(--ledger-roll), transparent calc(var(--ledger-roll) + 5%)),
+        radial-gradient(circle, var(--ledger-ink) calc(3.1px * var(--ledger-dot)), transparent calc(3.1px * var(--ledger-dot) + 0.5px)) 0 100% / 6px 6px repeat-x,
+        radial-gradient(circle, var(--ledger-ink) calc(2.5px * var(--ledger-dot)), transparent calc(2.5px * var(--ledger-dot) + 0.5px)) 3px calc(100% - 5px) / 6px 6px repeat-x,
+        radial-gradient(circle, var(--ledger-ink) calc(1.9px * var(--ledger-dot)), transparent calc(1.9px * var(--ledger-dot) + 0.5px)) 0 calc(100% - 10px) / 6px 6px repeat-x,
+        radial-gradient(circle, var(--ledger-ink) calc(1.3px * var(--ledger-dot)), transparent calc(1.3px * var(--ledger-dot) + 0.5px)) 3px calc(100% - 15px) / 6px 6px repeat-x,
+        radial-gradient(circle, var(--ledger-ink) calc(0.8px * var(--ledger-dot)), transparent calc(0.8px * var(--ledger-dot) + 0.5px)) 0 calc(100% - 20px) / 6px 6px repeat-x;
+      transition: --ledger-dot 0.3s ease-out, --ledger-roll 0.55s ease-out, opacity 0.3s;
+    }
+    & :is(.btn, .chip, .face, .day, .ms-btn, .back, .app-tabs a):not(:disabled):is(:hover, :focus-visible)::before { --ledger-dot: 1; opacity: 1; }
+    & .btn.primary:not(:disabled):is(:hover, :focus-visible)::before { --ledger-roll: 130%; }
+
+    /* hover: the red and blue plates slip out of register. Press: they snap together, and ink squeezes out on release. */
+    & :is(.btn:not(.ghost, .fab-toggle), .chip, .face, .ms-btn):not(:disabled, [aria-pressed="true"]):hover { box-shadow: -2px -2px 0 var(--clay), 2px 2px 0 var(--moss); }
+    & :is(.btn:not(.ghost, .fab-toggle), .chip, .face, .ms-btn):not(:disabled, [aria-pressed="true"]):active { box-shadow: 0 0 0 var(--clay), 0 0 0 var(--moss); }
+    & :is(.btn, .chip, .face, .ms-btn, .back):not(:disabled):active { transform: scale(0.95); transition-duration: 0.05s; }
+    & :is(.btn.primary, .chip, .face, .ms-btn, .day)::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; box-shadow: 0 0 0 11px transparent; transition: box-shadow 0.5s ease-out; }
+    & :is(.btn.primary, .chip, .face, .ms-btn, .day):not(:disabled):active::after { box-shadow: 0 0 0 1px var(--moss); transition-duration: 0s; }
+    /* filled buttons are rubber stamps: they go down crooked */
+    & .btn.primary:not(:disabled):active { transform: scale(0.92) rotate(-2.2deg); }
+
+    /* quiet buttons: the letters slip out of register and a red pencil line is drawn under them */
+    & .btn.ghost:not(:disabled):hover { box-shadow: none; text-shadow: -1.5px -0.5px 0 var(--margin), 1.5px 0.5px 0 var(--rule); }
+    & .btn.ghost:not(:disabled):active { box-shadow: none; text-shadow: none; }
+    & :is(.btn.ghost, .back, .app-tabs a)::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: -3px; height: 7px; border-bottom: 3px solid var(--clay); border-radius: 0 0 60% 40% / 0 0 100% 100%; transform: rotate(-0.6deg); clip-path: inset(-6px 100% -6px 0); pointer-events: none; transition: clip-path 0.3s ease-out; }
+    & :is(.btn.ghost:not(:disabled), .back, .app-tabs a):is(:hover, :focus-visible)::after { clip-path: inset(-6px 0 -6px 0); }
+
+    /* sidebar links: a printer's hand points at the one you are on */
+    @media (min-width: 601px) {
+      & .sidebar :is(.fab-item, .back) { transition: color 0.12s, text-shadow 0.2s, padding 0s, transform 0.45s var(--ledger-spring); }
+      & .sidebar :is(.fab-item, .back)::before { content: "\261c" / ""; inset: 50% 4px auto auto; background: none; color: var(--clay); font: 24px/1 "Segoe UI Symbol", var(--serif); letter-spacing: 0; transform: translate(-14px, -50%); transition: transform 0.35s var(--ledger-spring), opacity 0.12s; }
+      & .sidebar :is(.fab-item, .back):is(:hover, :focus-visible)::before { transform: translate(0, -50%); opacity: 1; }
+      & .sidebar .fab-item:not(:disabled):hover, & .sidebar .back:hover { transform: none; text-shadow: -1.5px -0.5px 0 var(--margin), 1.5px 0.5px 0 var(--rule); }
+      & .sidebar .fab-item:not(:disabled):active, & .sidebar .back:active { transform: translateX(4px) scale(0.98); }
+      & .sidebar :is(.fab-item, .back)::after { left: 0; right: 0; }
+      &[data-arriving] .sidebar :is(.fab-items > li, .back) { animation: ledger-typeset 0.32s steps(8) backwards; }
+      &[data-arriving] .sidebar :is(.fab-items > li, .back):nth-child(2) { animation-delay: 0.07s; }
+      &[data-arriving] .sidebar .fab-items > li:nth-child(n + 3) { animation-delay: 0.14s; }
+    }
+
+    /* delete: red pencil scribbles over it, then the eraser: it rubs, and crumbs fall on release */
+    & .icon::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: repeating-linear-gradient(-62deg, color-mix(in srgb, var(--clay) 34%, transparent) 0 2px, transparent 2px 6px); clip-path: inset(0 100% 0 0); transition: clip-path 0.32s steps(9); }
+    & .icon:is(:hover, :focus-visible) { color: var(--clay); border-color: var(--clay); transform: none; }
+    & .icon:is(:hover, :focus-visible)::before { clip-path: inset(0 0 0 0); }
+    & .icon:active { animation: ledger-rub 0.16s linear infinite; }
+    & .icon::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 3px; height: 3px; pointer-events: none; color: var(--clay); opacity: 0; transform: translateY(20px); box-shadow: -16px 3px, -11px 0, -5px 6px, 6px 1px, 12px 5px, 17px 2px; transition: transform 0.6s ease-in, opacity 0.6s ease-in; }
+    & .icon:active::after { opacity: 1; transform: none; transition-duration: 0s; }
+
+    /* month arrows: the corner of the page lifts on their own side, and the button leans the way it turns */
+    & #prev:hover, & #ms-prev:hover { transform: translateX(-3px); }
+    & #next:hover, & #ms-next:not(:disabled):hover { transform: translateX(3px); }
+    & #prev:active, & #ms-prev:active { transform: translateX(-8px) skewY(5deg) scaleX(0.86); }
+    & #next:active, & #ms-next:not(:disabled):active { transform: translateX(8px) skewY(-5deg) scaleX(0.86); }
+    & :is(#prev, #next)::before { --ledger-ear: 135deg; opacity: 1; inset: 0 0 auto auto; width: 16px; height: 16px; background: linear-gradient(var(--ledger-ear), var(--rule) 47%, var(--ink) 48% 54%, var(--paper) 55%) no-repeat; transform: scale(0); transform-origin: 100% 0; transition: transform 0.35s var(--ledger-spring); }
+    & #next::before { --ledger-ear: 45deg; }
+    & #prev::before { --ledger-ear: 315deg; inset: 0 auto auto 0; transform-origin: 0 0; }
+    & :is(#prev, #next):is(:hover, :focus-visible)::before { transform: none; }
+
+    /* red pencil: a hand-drawn ring (Today button, today, the day just picked) */
+    & #goto-today::after, & .day .n::before, & .day .n::after {
+      border: 2.5px solid var(--clay); border-radius: 47% 53% 56% 44% / 58% 46% 54% 42%; transform: rotate(-5deg);
+      mask-image: conic-gradient(from 215deg, #000 var(--ledger-arc), transparent calc(var(--ledger-arc) + 1deg));
+    }
+    & #goto-today::after { inset: 3px 5px; height: auto; clip-path: none; transition: --ledger-arc 0.45s ease-out; }
+    & #goto-today:is(:hover, :focus-visible)::after { --ledger-arc: 361deg; clip-path: none; }
+
+    /* Minimize folds the sheet along its headline; opening it unrolls the column */
+    & .w-min { transform-origin: 50% 0; }
+    & .w-min:not(:disabled):hover { transform: perspective(300px) rotateX(-22deg); }
+    & .w-min[aria-expanded="false"]:not(:disabled):hover { transform: perspective(300px) rotateX(18deg); }
+    & .w-min:not(:disabled):active { transform: perspective(300px) rotateX(-62deg); }
+    & .is-min > :is(.w-head, .cal-head, .ms-head) { transform-origin: 50% 0; animation: ledger-fold-shut 0.36s ease-out; }
+    & .w-body { animation: ledger-unroll 0.38s ease-out backwards; }
+
+    /* phone: the + button and its slips of paper, over a halftone screen */
+    & .fab-toggle > span { transition: transform 0.45s var(--ledger-spring); }
+    & .btn.fab-toggle:hover { transform: none; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--clay); }
+    & .btn.fab-toggle:active { transform: scale(0.9) rotate(-5deg); box-shadow: 0 0 0 1px var(--paper), 0 0 0 2px var(--clay); }
+    & .fab-toggle[aria-expanded="false"]:hover > span { transform: rotate(90deg); }
+    @media (max-width: 600px) {
+      & .fab-items:not([hidden]) > li { --ledger-tilt: 5deg; animation: ledger-slip 0.32s ease-out backwards; }
+      & .fab-items:not([hidden]) > li:nth-child(even) { --ledger-tilt: -5deg; }
+      & .fab-items:not([hidden]) > li:nth-child(4) { animation-delay: 0.04s; }
+      & .fab-items:not([hidden]) > li:nth-child(3) { animation-delay: 0.08s; }
+      & .fab-items:not([hidden]) > li:nth-child(2) { animation-delay: 0.12s; }
+      & .fab-items:not([hidden]) > li:nth-child(1) { animation-delay: 0.16s; }
+      & .fab-scrim:not([hidden]) { --ledger-dot: 1; mask: radial-gradient(circle, #000 calc(9px * var(--ledger-dot)), transparent calc(9px * var(--ledger-dot) + 0.6px)) 0 0 / 11px 11px; animation: ledger-halftone 0.3s ease-out; }
+      & .app-tabs a:active { transform: scale(0.94) rotate(-1deg); transition-duration: 0.05s; }
+      & .app-tabs a::after { bottom: 2px; left: 12%; right: 12%; }
+      &[data-arriving] .app-tabs a[aria-current="page"] { animation: ledger-slug 0.3s 0.2s ease-out backwards, ledger-register 0.5s 0.2s ease-out backwards; }
+    }
+
+    /* links: highlighter */
+    & :is(.band-note, .empty, .rw-src) a:not(.btn) { background: linear-gradient(var(--ochre-soft), var(--ochre-soft)) 0 100% / 0 100% no-repeat; transition: background-size 0.3s ease-out; }
+    & :is(.band-note, .empty, .rw-src) a:not(.btn):is(:hover, :focus-visible) { background-size: 100% 100%; }
+
+    /* ---------- fields: a fountain pen rules a line under the one you are in ---------- */
+    & :is(input, select):not([type="checkbox"], [type="color"], [type="file"]) { background-image: linear-gradient(var(--moss), var(--moss)); background-repeat: no-repeat; background-position: 0 100%; background-size: 0 3px; transition: background-size 0.35s ease-out, box-shadow 0.2s; }
+    & :is(input, select):not([type="checkbox"], [type="color"], [type="file"]):hover { background-size: 34% 3px; }
+    & :is(input, select):not([type="checkbox"], [type="color"], [type="file"]):focus { background-size: 100% 3px; caret-color: var(--clay); }
+    & form label { position: relative; }
+    & form label:focus-within::before { content: "\2712\fe0e" / ""; position: absolute; z-index: 1; width: 26px; height: 26px; offset-path: polygon(12px calc(100% - 22px), calc(100% - 16px) calc(100% - 22px)); offset-rotate: 0deg; color: var(--moss); font: 28px/26px "Segoe UI Symbol", serif; letter-spacing: 0; pointer-events: none; opacity: 0; animation: ledger-nib 0.5s ease-out; }
+    & input::-webkit-calendar-picker-indicator { transition: transform 0.45s var(--ledger-spring); }
+    & input::-webkit-calendar-picker-indicator:hover { transform: rotate(-12deg) scale(1.2); }
+    /* corrected in red: the note is written in with a squiggle under it, and the wrong field shakes its head */
+    & .msg:not(:empty) { position: relative; animation: ledger-typeset 0.3s steps(12); }
+    & .msg:not(:empty)::after { content: ""; position: absolute; inset: auto 0 -5px; height: 4px; pointer-events: none; background: linear-gradient(135deg, transparent 38%, var(--clay) 38% 62%, transparent 62%) 0 0 / 8px 4px, linear-gradient(45deg, transparent 38%, var(--clay) 38% 62%, transparent 62%) 4px 0 / 8px 4px; animation: ledger-draw 0.4s 0.2s ease-out backwards; }
+    & #habit-form:has(#hmsg:not(:empty)) #hname:placeholder-shown, & #goal-form:has(#gmsg:not(:empty)) :is(#gname:placeholder-shown, #gtarget:invalid) { animation: ledger-wrong 0.3s ease-out; }
+
+    /* ticks by hand */
+    & .tick { position: relative; }
+    & .widget-list label { position: relative; }
+    & input[type="checkbox"] { transition: transform 0.45s var(--ledger-spring); }
+    & label:hover > input[type="checkbox"]:enabled { transform: rotate(-7deg) scale(1.12); }
+    & label:active > input[type="checkbox"]:enabled { transform: scale(0.8); transition-duration: 0.05s; }
+    & .is-ticked .tick::after, & .widget-list label:has(> input:checked:focus)::after { content: ""; position: absolute; left: -2px; top: calc(50% - 17px); width: 32px; height: 15px; border: solid var(--clay); border-width: 0 0 4px 4px; border-radius: 3px 0 0 5px; rotate: -50deg; pointer-events: none; opacity: 0; animation: ledger-tick 0.9s ease-out; }
+    & .is-ticked .hn { background: linear-gradient(var(--moss-soft), var(--moss-soft)) 0 0 / 0 100% no-repeat; animation: ledger-highlight 0.8s ease-in-out; }
+    & .is-unticked .tick input { animation: ledger-rub 0.14s linear 2; }
+    & .is-unticked .tick::after { content: ""; position: absolute; left: 9px; top: calc(50% + 8px); width: 3px; height: 3px; pointer-events: none; color: var(--clay); opacity: 0; box-shadow: -9px 2px, -5px 5px, 4px 1px, 8px 4px, 13px 2px; animation: ledger-crumbs 0.55s 0.12s ease-in; }
+
+    /* day chips: sorts of type dropped into the tray, inked when chosen (the first animation stays, so it never replays) */
+    & #hdays-wrap .chip { --ledger-late: 0s; animation: ledger-sort 0.28s var(--ledger-late) ease-out backwards; }
+    & #hdays-wrap .chip:nth-child(7n + 2), & #hdays-wrap .chip:nth-child(7n + 3) { --ledger-late: 0.04s; }
+    & #hdays-wrap .chip:nth-child(7n + 4), & #hdays-wrap .chip:nth-child(7n + 5) { --ledger-late: 0.08s; }
+    & #hdays-wrap .chip:nth-child(7n + 6), & #hdays-wrap .chip:nth-child(7n) { --ledger-late: 0.12s; }
+    & #hdays-wrap .chip[aria-pressed="true"] { animation: ledger-sort 0.28s var(--ledger-late) ease-out backwards, ledger-inked 0.3s ease-out; }
+
+    /* colour pickers and swatches */
+    & input[type="color"] { transition: transform 0.45s var(--ledger-spring), box-shadow 0.2s; }
+    & input[type="color"]:is(:hover, :focus-visible) { transform: rotate(-4deg) scale(1.06); box-shadow: -3px -2px 0 var(--clay), 3px 2px 0 var(--moss); }
+    & input[type="color"]:active { transform: scale(0.92); }
+
+    /* mood: the row is redrawn on every tick, so only a new mood moves */
+    & #faces .face { animation: none; }
+    & .face:not(:disabled):hover { transform: translateY(-3px) rotate(-7deg) scale(1.08); }
+    & .face:not(:disabled):active { transform: scale(0.86) rotate(4deg); }
+    & #mood-now.is-changed { transform-origin: 24px 50%; animation: ledger-stamped 0.38s ease-out; }
+    & #mood-now.is-changed + #faces [aria-pressed="true"] { --ledger-wet: var(--ochre); animation: ledger-inked 0.36s ease-out; }
+    & #mood-now.is-changed + #faces .face[aria-pressed="true"]::after { animation: ledger-splat 0.5s ease-out; }
+
+    /* ---------- cards ---------- */
+    & section.w { position: relative; }
+    & section.w::before { content: ""; position: absolute; inset: -6px -1px auto; height: 6px; background: var(--clay); transform: scaleX(0); transform-origin: left; pointer-events: none; transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.3, 1); }
+    & section.w:is(:hover, :focus-within)::before { transform: none; }
+    & section.w.is-drop-target { animation: ledger-target 0.25s ease-out; }
+    /* dash.css has a stronger rule here with the Original drop; this theme tears the sheet back onto the page */
+    & section.w.is-dropping { animation: ldg-tear-back var(--drop-dur) var(--drop-ease) both; }
+    & .w-tools { animation: ledger-tape 0.35s steps(14) backwards; }
+    & :is(.card, .tile) { transition: box-shadow 0.25s ease-out; }
+    & :is(.card, .tile):hover { box-shadow: -3px -2px 0 var(--margin), 3px 3px 0 var(--rule); }
+
+    /* the edition lands on the desk, once per page */
+    &[data-arriving] :is(section.w:not(.is-lifted, .is-dropping), .card, .tile) { animation: ledger-dealt 0.44s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+    &[data-arriving] :is(section.w:not(.is-lifted, .is-dropping), .card, .tile):nth-child(2) { animation-delay: 0.06s; }
+    &[data-arriving] :is(section.w:not(.is-lifted, .is-dropping), .card, .tile):nth-child(3) { animation-delay: 0.12s; }
+    &[data-arriving] :is(section.w:not(.is-lifted, .is-dropping), .card, .tile):nth-child(n + 4) { animation-delay: 0.18s; }
+
+    /* ---------- calendar ---------- */
+    & .day { --ledger-wet: var(--moss); }
+    & .day::before { --ledger-ink: color-mix(in srgb, var(--moss) 30%, transparent); }
+    & .day.st-missed { --ledger-wet: var(--clay); }
+    & .day.st-missed::before { --ledger-ink: color-mix(in srgb, var(--clay) 30%, transparent); }
+    & .day.st-partial { --ledger-wet: var(--ochre); }
+    & .day .n { position: relative; transition: transform 0.4s var(--ledger-spring); }
+    & .day:hover .n { transform: scale(1.18) rotate(-4deg); }
+    & .day:active .n { transform: scale(0.9); }
+    & .day .n::before, & .day .n::after { position: absolute; inset: -6px -9px; pointer-events: none; opacity: 0; }
+    & .day.is-picked .n::after { content: ""; animation: ledger-circle 1.8s ease-out; }
+    &[data-arriving] .day.is-today .n::before { content: ""; animation: ledger-circle 1.1s 0.45s ease-out; }
+    & #grid:is(.turn-next, .turn-prev) .day.is-today .n::before { content: ""; animation: ledger-circle 1.8s 0.4s ease-out; }
+    & .board:has(.day.is-picked) #sel-label { animation: ledger-register 0.45s ease-out; }
+    /* a day whose mark changed is stamped again, and ink squeezes out round the stamp */
+    & .day.is-changed { animation: ledger-inked 0.34s 0.08s ease-out; }
+    & .day.is-changed .g { animation: ledger-slam 0.34s ease-in; }
+    & .day.is-changed::after { animation: ledger-splat 0.6s ease-out; }
+
+    /* the first pull: an ink roller passes once from top to bottom */
+    & .w-cal #grid { position: relative; }
+    &[data-arriving] .w-cal #grid { animation: ledger-pull 0.6s 0.2s ease-out backwards; }
+    &[data-arriving] .w-cal #grid::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--moss) 45%, transparent) 30%, var(--moss) 70% 88%, var(--ink)) 0 100% / 100% 22px no-repeat; animation: ledger-roller 0.6s 0.2s ease-out; }
+    /* another month: a folded broadsheet opens column by column, each fold leaning the other way */
+    & .w-cal #grid > * { --ledger-lean: 1; --ledger-c: 0; }
+    & .w-cal #grid > :nth-child(7n + 2) { --ledger-lean: -1; --ledger-c: 1; }
+    & .w-cal #grid > :nth-child(7n + 3) { --ledger-c: 2; }
+    & .w-cal #grid > :nth-child(7n + 4) { --ledger-lean: -1; --ledger-c: 3; }
+    & .w-cal #grid > :nth-child(7n + 5) { --ledger-c: 4; }
+    & .w-cal #grid > :nth-child(7n + 6) { --ledger-lean: -1; --ledger-c: 5; }
+    & .w-cal #grid > :nth-child(7n) { --ledger-c: 6; }
+    & .w-cal #grid.turn-next > * { transform-origin: 0 50%; animation: ledger-open-next 0.26s calc(var(--ledger-c) * 0.035s) ease-out backwards; }
+    & .w-cal #grid.turn-prev > * { transform-origin: 100% 50%; animation: ledger-open-prev 0.26s calc((6 - var(--ledger-c)) * 0.035s) ease-out backwards; }
+    & .w-cal:has(#grid.turn-next) #cal-title { animation: ledger-typeset 0.4s steps(9), ledger-register 0.6s ease-out; }
+    & .w-cal:has(#grid.turn-prev) #cal-title { animation: ledger-typeset-prev 0.4s steps(9), ledger-register 0.6s ease-out; }
+    & .legend :is(i, .sw) { transition: transform 0.4s var(--ledger-spring), box-shadow 0.2s; }
+    & .legend li:hover :is(i, .sw) { transform: scale(1.35) rotate(-12deg); }
+
+    /* ---------- lists ---------- */
+    /* rows: a pointing hand in the red margin and a pen line under the row */
+    & .list > li:not(.empty) { position: relative; background: linear-gradient(var(--moss), var(--moss)) 0 100% / 0 2px no-repeat; transition: background-size 0.4s ease-out; }
+    & .list > li:not(.empty):hover { background-size: 100% 2px; }
+    & .list > li:not(.empty)::before { content: "\261e" / ""; position: absolute; left: -44px; top: 50%; color: var(--clay); font: 24px/1 "Segoe UI Symbol", var(--serif); letter-spacing: 0; transform: translate(-10px, -50%); opacity: 0; pointer-events: none; transition: transform 0.35s var(--ledger-spring), opacity 0.12s; }
+    & .list > li:not(.empty):is(:hover, :focus-within)::before { transform: translate(0, -50%); opacity: 1; }
+    /* a new row is pasted in and dries */
+    & .list > li.is-new { animation: ledger-stamped 0.4s ease-out, ledger-wet 1.4s ease-out; }
+
+    /* ---------- numbers, bars, the week ---------- */
+    & :is(.big, .big-s).is-changed { animation: ledger-numeral 0.36s ease-out, ledger-register 0.7s ease-out; }
+    & .kpi.is-changed { animation: ledger-typeset 0.3s steps(9), ledger-register 0.5s ease-out; }
+    & .w:has(#focus-count.is-changed) + .w #next-up > :first-child { animation: ledger-typeset 0.32s steps(10); }
+    &[data-arriving] :is(.big, .big-s) { animation: ledger-numeral 0.42s 0.35s ease-out backwards, ledger-register 0.8s 0.35s ease-out backwards; }
+    & .bar > i.is-changed { animation: ledger-inch 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    &[data-arriving] .bar > i { animation: ledger-bleed 0.8s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    & .big-s.is-changed ~ .badge { animation: ledger-slam 0.4s 0.2s ease-in backwards; }
+    &[data-arriving] .badge { animation: ledger-slam 0.4s 0.75s ease-in backwards; }
+    & .badge { transition: transform 0.45s var(--ledger-spring); }
+    & .badge:hover { transform: rotate(4deg) scale(1.08); }
+    & .wdot { transition: transform 0.45s var(--ledger-spring); }
+    & .wd:hover .wdot { transform: rotate(-8deg) scale(1.12); }
+    & .wd.is-changed .wdot { animation: ledger-slam 0.4s ease-in; }
+    &[data-arriving] .wdot { animation: ledger-sort 0.3s 0.4s ease-out backwards; }
+    &[data-arriving] .wd:nth-child(n + 3) .wdot { animation-delay: 0.46s; }
+    &[data-arriving] .wd:nth-child(n + 5) .wdot { animation-delay: 0.52s; }
+    & .pace .ps { transition: transform 0.45s var(--ledger-spring); }
+    & .pace:hover .ps { transform: rotate(-3deg) scale(1.06); }
+    &[data-arriving] .pace .ps { animation: ledger-stamped 0.4s 0.6s ease-out backwards; }
+
+    /* rings: the inked plate slips on hover */
+    & :is(.rf, .rv) { transition: filter 0.25s ease-out; }
+    & .ring:hover :is(.rf, .rv) { filter: drop-shadow(-2px -1px 0 var(--margin)) drop-shadow(2px 2px 0 var(--rule)); }
+    &[data-arriving] .rf { animation: ledger-ring 0.8s 0.4s ease-out backwards; }
+    &[data-arriving] .rv { animation: ledger-ring-100 0.8s 0.4s ease-out backwards; }
+
+    /* ---------- lottery: a rotary press runs, then the winner is stamped down ---------- */
+    & #lottery { --ledger-land: 0; transition: --ledger-land 0.5s linear(0, 0.3 20%, 1 48%, 0.9 60%, 1 74%, 0.97 84%, 1); }
+    & #lottery[aria-busy="true"] { --ledger-land: 1; transition: none; }
+    & #lottery:not([aria-busy]) > :first-child { transform-origin: 30% 50%; transform: scale(calc(1 + 0.7 * var(--ledger-land))) rotate(calc(-9deg * var(--ledger-land))); }
+    & #lottery[aria-busy="true"] .nx { position: relative; }
+    & #lottery[aria-busy="true"] #lot-text { display: inline-block; animation: ledger-shake 0.18s linear infinite; }
+    & #lottery[aria-busy="true"] .nx::before, & #lottery[aria-busy="true"] .nx::after { content: ""; position: absolute; left: 0; right: 0; top: -7px; height: 6px; pointer-events: none; border: solid var(--ink); border-width: 1px 0; background: repeating-linear-gradient(115deg, var(--ink) 0 3px, transparent 3px 8px) 0 0 / 24px 100%; animation: ledger-web 0.3s linear infinite; }
+    & #lottery[aria-busy="true"] .nx::after { top: auto; bottom: -7px; animation-direction: reverse; }
+    & #lottery[aria-busy="true"] .btn::before { opacity: 0.35; background: var(--ink); transform-origin: left; animation: ledger-rule 5s linear; }
+
+    /* ---------- Settings: a sheet thrown on the desk, the page behind goes halftone ---------- */
+    & #settings-dialog { transition: transform 0.24s ease-in, opacity 0.12s 0.12s ease-in, display 0.24s allow-discrete, overlay 0.24s allow-discrete; }
+    & #settings-dialog:not([open]) { transform: translate(110px, -30px) rotate(8deg); opacity: 0; pointer-events: none; }
+    & #settings-dialog[open] { animation: ledger-sheet 0.42s cubic-bezier(0.2, 0.8, 0.3, 1); }
+    & #settings-dialog::backdrop { mask: radial-gradient(circle, #000 calc(8px * var(--ledger-dot)), transparent calc(8px * var(--ledger-dot) + 0.6px)) 0 0 / 11px 11px; --ledger-dot: 0; opacity: 0; pointer-events: none; transition: --ledger-dot 0.24s, opacity 0.05s 0.19s, display 0.24s allow-discrete, overlay 0.24s allow-discrete; }
+    & #settings-dialog[open]::backdrop { --ledger-dot: 1; opacity: 1; pointer-events: auto; animation: ledger-halftone 0.38s ease-out; }
+    & #settings-title { animation: ledger-typeset 0.36s 0.1s steps(10) backwards, ledger-register 0.6s 0.1s ease-out backwards; }
+    & .theme-card { animation: ledger-typeset 0.3s 0.14s ease-out backwards; }
+    & .theme-card:nth-child(2) { animation-delay: 0.18s; }
+    & .theme-card:nth-child(n + 3) { animation-delay: 0.22s; }
+    & .swatch i { transition: transform 0.4s var(--ledger-spring); }
+    & .theme-card:hover .swatch i { transform: rotate(-9deg) translateY(-3px); }
+    & .theme-card:hover .swatch i:nth-child(even) { transform: rotate(8deg) translateY(3px); }
+    /* after a theme or mode change the dialog is rebuilt in place (its current card then has a tabindex): only the stamp moves */
+    & #settings-dialog:has(.theme-card[tabindex]), & #settings-dialog:has(.theme-card[tabindex])::backdrop, & #settings-dialog:has(.theme-card[tabindex]) :is(#settings-title, .theme-card) { animation: none; }
+    & #settings-dialog:has(.theme-card[tabindex]) .theme-badge { animation: ledger-slam 0.4s 0.05s ease-in backwards; }
+    & #settings-dialog:has(.theme-card[tabindex]) .theme-mode [aria-pressed="true"] { animation: ledger-inked 0.3s ease-out; }
+    & [data-data-status]:not(:empty), & [data-colour-status]:not(:empty) { animation: ledger-typeset 0.35s steps(14); }
+
+    /* ---------- Stats ---------- */
+    &[data-arriving] .tv { animation: ledger-numeral 0.4s 0.25s ease-out backwards, ledger-register 0.8s 0.25s ease-out backwards; }
+    & .tile:hover .tv { animation: ledger-register 0.45s ease-out; }
+    & rect.bar { transform-box: fill-box; transform-origin: 50% 100%; transition: opacity 0.2s, filter 0.2s; }
+    & .dot, & .hm { transform-box: fill-box; transform-origin: center; transition: transform 0.4s var(--ledger-spring); }
+    &[data-arriving] rect.bar { animation: ledger-column 0.5s 0.3s ease-out backwards; }
+    &[data-arriving] rect.bar:nth-of-type(n + 5) { animation-delay: 0.34s; }
+    &[data-arriving] rect.bar:nth-of-type(n + 13) { animation-delay: 0.4s; }
+    &[data-arriving] rect.bar:nth-of-type(n + 25) { animation-delay: 0.46s; }
+    &[data-arriving] rect.bar:nth-of-type(n + 49) { animation-delay: 0.54s; }
+    &[data-arriving] rect.bar:nth-of-type(n + 81) { animation-delay: 0.62s; }
+    &[data-arriving] rect.bar:nth-of-type(n + 113) { animation-delay: 0.7s; }
+    &[data-arriving] .dot { animation: ledger-blot 0.35s 0.9s ease-out backwards; }
+    & svg:has(.hit:hover) rect.bar { opacity: 0.4; }
+    & svg:has(.hit:hover) rect.bar:has(+ .hit:hover, + .dot + .hit:hover) { opacity: 1; filter: drop-shadow(-2px -1px 0 var(--clay)) drop-shadow(2px 1px 0 var(--ink)); }
+    & .dot:has(+ .hit:hover) { transform: scale(1.8); }
+    &[data-arriving] .hfill { animation: ledger-bleed 0.8s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    & .hrow:hover .hfill { animation: ledger-bleed 0.45s ease-out; }
+    & .hrow:hover .hv { animation: ledger-register 0.45s ease-out; }
+    /* the heatmap is set a week at a time, like a line of type */
+    &[data-arriving] .hm-wrap > svg { animation: ledger-typeset 0.9s 0.35s steps(26) backwards; }
+    & .hm-wrap .hm:hover { transform: scale(1.45) rotate(-8deg); }
+    & .seg { transition: stroke-width 0.35s var(--ledger-spring), opacity 0.2s; }
+    & .donut:has(.seg:hover) .seg:not(:hover) { opacity: 0.4; }
+    & .seg:hover { stroke-width: 31; }
+    &[data-arriving] .seg { animation: ledger-ring-100 0.8s 0.4s ease-out backwards; }
+    & .tip:not([hidden]) { transform-origin: 50% 100%; animation: ledger-stamped 0.18s ease-out; }
+    /* the month summary is redrawn only when its month turns */
+    & #ms-body > * { animation: ledger-typeset 0.36s steps(12) backwards; }
+    & #ms-body > :nth-child(2) { animation-delay: 0.06s; }
+    & #ms-body > :nth-child(3) { animation-delay: 0.12s; }
+    & #ms-body .ms-big b { animation: ledger-register 0.6s ease-out; }
+
+    /* ---------- fold-outs: data tables and the Research page ---------- */
+    & details.data summary { text-decoration: underline 2px transparent; text-underline-offset: 10px; transition: text-decoration-color 0.2s, text-underline-offset 0.35s var(--ledger-spring); }
+    & details.data summary:hover { text-decoration-color: var(--clay); text-underline-offset: 4px; }
+    & details[open] > :not(summary) { animation: ledger-unroll 0.38s ease-out; }
+    & .rw-t { justify-self: start; background: linear-gradient(var(--clay), var(--clay)) 0 100% / 0 2px no-repeat; transition: background-size 0.35s ease-out; }
+    & .rw > summary:is(:hover, :focus-visible) .rw-t { background-size: 100% 2px; }
+    & .rw > summary::after { justify-self: start; transition: transform 0.45s var(--ledger-spring), color 0.15s; }
+    & .rw > summary:hover::after { transform: rotate(90deg) scale(1.4); color: var(--clay); }
+    & .rw[open] > summary:hover::after { transform: scaleX(1.5); }
+    & .rw > summary:active .rw-t { transform: scale(0.98); }
+    & .rw[open] .rw-t { animation: ledger-register 0.5s ease-out; }
+    & .rw[open] :is(.rw-list, .rw-habits, .rw-src) > li { animation: ledger-typeset 0.34s 0.05s steps(16) backwards; }
+    & .rw[open] :is(.rw-list, .rw-habits, .rw-src) > li:nth-child(2) { animation-delay: 0.1s; }
+    & .rw[open] :is(.rw-list, .rw-habits, .rw-src) > li:nth-child(n + 3) { animation-delay: 0.15s; }
+    & .rw[open] .ev { animation: ledger-slam 0.34s 0.25s ease-in backwards; }
+  }
+}
