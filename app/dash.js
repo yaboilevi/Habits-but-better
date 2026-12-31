@@ -317,8 +317,9 @@
   }
 
   function render() {
-    const keep = focusKey();
+    const keep = focusKey(), was = window.Motion && Motion.snap();
     renderAll();
+    if (was) Motion.mark(was);
     if (keep) { const n = document.querySelector(keep); if (n) n.focus(); }
   }
 

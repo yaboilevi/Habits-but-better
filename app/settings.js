@@ -13,6 +13,7 @@
     if (!t) {
       if (link) link.remove();
       localStorage.removeItem(KEY);
+      if (window.Motion) window.Motion.sync();
       applyColourOverrides();
       return;
     }
@@ -24,6 +25,7 @@
     }
     link.href = t.file;
     localStorage.setItem(KEY, JSON.stringify({ id: t.id, file: t.file }));
+    if (window.Motion) window.Motion.sync();
     applyColourOverrides();
   }
 

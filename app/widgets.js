@@ -189,8 +189,9 @@
     }
     // Every drop plays the theme's drop animation, whether or not the widget changed place.
     sec.classList.add('is-dropping');
-    const done = () => sec.classList.remove('is-dropping');
-    sec.addEventListener('animationend', done, { once: true });
+    const done = () => { sec.classList.remove('is-dropping'); sec.removeEventListener('animationend', ended); };
+    const ended = e => { if (e.target === sec && !e.pseudoElement) done(); }; // not when something inside the card finishes
+    sec.addEventListener('animationend', ended);
     setTimeout(done, 1500);
   }
 
