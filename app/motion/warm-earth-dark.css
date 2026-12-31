@@ -1,1 +1,480 @@
-/* placeholder */
+/* Fairy Glen: motion. Screen only, and only when the system does not ask for reduced motion.
+   Light runs along edges, buttons let go of pixie dust, ticks are moons that wax and wane.
+   Dust is one glyph's text-shadow (--glen-seed to --glen-burst), because shadows never add a scrollbar.
+   --glen-lit runs 0 to 1 when a control is switched on; sin() of it gives a glow that ends exactly at rest. */
+@property --glen-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --glen-lit { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --glen-stars { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+/* light and dust */
+@keyframes glen-orbit { to { offset-distance: 100%; } }
+@keyframes glen-spin { to { --glen-angle: 360deg; } }
+@keyframes glen-rim { 0% { --glen-angle: 0deg; opacity: 0; } 15%, 75% { opacity: 1; } 100% { --glen-angle: 400deg; opacity: 0; } }
+@keyframes glen-breathe { 50% { box-shadow: 0 0 6px 0 var(--glen-halo), inset 0 0 4px 0 var(--glen-halo); } }
+@keyframes glen-dust { from { opacity: 1; text-shadow: var(--glen-seed); } to { opacity: 0; text-shadow: var(--glen-burst); } }
+@keyframes glen-stream { from { translate: -100% 0; opacity: 1; } to { translate: 100% 0; opacity: 1; } }
+@keyframes glen-ash { from { background-position: 0 0, 9px 0, 4px 0; } to { background-position: 6px -46px, 3px -69px, 12px -92px; } }
+@keyframes glen-crumble { from { mask-position: 0 0; } }
+@keyframes glen-lantern { 50% { box-shadow: 0 0 0 4px var(--glen-halo), 0 0 22px 5px var(--gold); } }
+@keyframes glen-gild { from { color: transparent; background-position: 100% 0; } to { color: transparent; background-position: 0% 0; } }
+/* sky */
+@keyframes glen-twinkle { 0%, 100% { opacity: 0; } 20%, 60% { opacity: 1; } 40%, 80% { opacity: 0.25; } }
+@keyframes glen-shoot { 0% { opacity: 0; transform: rotate(18deg) translateX(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: rotate(18deg) translateX(70vw); } }
+@keyframes glen-part { from { opacity: 0; letter-spacing: -0.5em; text-shadow: 0 0 16px var(--gold); } }
+/* buttons */
+@keyframes glen-echo-l { from { text-shadow: 0 0 0 var(--gold), 0 0 0 var(--gold); } to { text-shadow: -13px 0 2px transparent, -24px 0 5px transparent; } }
+@keyframes glen-echo-r { from { text-shadow: 0 0 0 var(--gold), 0 0 0 var(--gold); } to { text-shadow: 13px 0 2px transparent, 24px 0 5px transparent; } }
+@keyframes glen-fly-up { 0% { opacity: 0; translate: 40px 60px; scale: 0.2; filter: brightness(1.8); } 60% { opacity: 1; translate: -6px -3px; } 100% { translate: 0 0; } }
+/* fields */
+@keyframes glen-wand { 0% { transform: translateX(-100%); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes glen-wink { 50% { opacity: 0.3; } }
+@keyframes glen-thorn { 0%, 100% { translate: 0 0; } 25% { translate: -4px 0; } 50% { translate: 3px 0; } 75% { translate: -2px 0; } }
+@keyframes glen-whisper { 0% { opacity: 0; translate: -18px 0; text-shadow: 0 0 14px var(--clay); } 60% { opacity: 1; translate: 2px 0; } }
+@keyframes glen-wax {
+  0% { appearance: none; padding: 0; border-radius: 50%; background: radial-gradient(circle at 0% 50%, var(--card) 62%, var(--gold) 66%); }
+  35% { background: radial-gradient(circle at -30% 50%, var(--card) 55%, var(--gold) 60%); }
+  60% { background: radial-gradient(circle at -90% 50%, var(--card) 55%, var(--gold) 60%); scale: 1.25; }
+  80%, 99% { appearance: none; padding: 0; border-radius: 50%; background: var(--gold); box-shadow: 0 0 14px 3px var(--glen-halo); }
+}
+@keyframes glen-wane {
+  0% { appearance: none; padding: 0; border-radius: 50%; background: var(--gold); }
+  40% { background: radial-gradient(circle at 160% 50%, var(--card) 60%, var(--gold) 64%); scale: 0.88; }
+  99% { appearance: none; padding: 0; border-radius: 50%; background: radial-gradient(circle at 60% 50%, var(--card) 66%, var(--gold) 70%); }
+}
+/* calendar */
+@keyframes glen-wake { 0% { opacity: 0; translate: var(--glen-from, 0px) 8px; scale: 0.7; filter: brightness(1.5); } 65% { opacity: 1; translate: 0 0; scale: 1.05; } }
+@keyframes glen-title { from { opacity: 0; filter: blur(6px); translate: var(--glen-from, 0px) 0; } }
+@keyframes glen-drift-l {
+  0% { opacity: 0; rotate: 0deg; text-shadow: 30px 10px 0 var(--clay), 60px 90px 0 var(--gold), 40px 170px 0 var(--clay), 90px 250px 0 var(--moss), 50px 340px 0 var(--clay), 80px 420px 0 var(--gold); }
+  12%, 70% { opacity: 0.9; }
+  100% { opacity: 0; rotate: -7deg; text-shadow: -62vw 60px 0 var(--clay), -44vw 190px 0 var(--gold), -66vw 200px 0 var(--clay), -38vw 350px 0 var(--moss), -58vw 380px 0 var(--clay), -48vw 520px 0 var(--gold); }
+}
+@keyframes glen-drift-r {
+  0% { opacity: 0; rotate: 0deg; text-shadow: -30px 10px 0 var(--clay), -60px 90px 0 var(--gold), -40px 170px 0 var(--clay), -90px 250px 0 var(--moss), -50px 340px 0 var(--clay), -80px 420px 0 var(--gold); }
+  12%, 70% { opacity: 0.9; }
+  100% { opacity: 0; rotate: 7deg; text-shadow: 62vw 60px 0 var(--clay), 44vw 190px 0 var(--gold), 66vw 200px 0 var(--clay), 38vw 350px 0 var(--moss), 58vw 380px 0 var(--clay), 48vw 520px 0 var(--gold); }
+}
+@keyframes glen-ring-out { 0% { opacity: 1; background-size: 0% 0%; } 60% { opacity: 1; } 100% { opacity: 0; background-size: 320% 320%; } }
+@keyframes glen-glow { 0% { opacity: 0; } 30% { opacity: 0.8; } 100% { opacity: 0; } }
+@keyframes glen-star { 0% { scale: 0; rotate: -200deg; } 60% { scale: 1.9; rotate: 12deg; text-shadow: 0 0 12px var(--gold); } }
+@keyframes glen-wilt { 0% { translate: 0 -10px; rotate: 0deg; opacity: 0; } 50% { translate: 3px -4px; rotate: 35deg; opacity: 1; } 75% { translate: -2px 0; rotate: -18deg; } }
+@keyframes glen-light-up { 0% { scale: 0.5; filter: brightness(0.6); } 55% { scale: 1.22; filter: brightness(1.4); box-shadow: 0 0 24px 6px var(--gold); } }
+/* rows, numbers, bars */
+@keyframes glen-moonbeam { from { background-position: -100% 0; } to { background-position: 200% 0; } }
+@keyframes glen-name { 35% { text-shadow: 0 0 12px var(--gold); translate: 5px 0; } }
+@keyframes glen-sprout { 0% { opacity: 0; clip-path: inset(0 100% 0 0); translate: 0 -8px; background-color: var(--glen-halo); } 45% { opacity: 1; clip-path: inset(0 0 0 0); translate: 0 0; } }
+@keyframes glen-numeral { 0% { opacity: 0; scale: 0.5; translate: 0 18px; } 55% { opacity: 1; scale: 1.12; translate: 0 -3px; text-shadow: 0 0 34px var(--gold); } }
+@keyframes glen-bob { 0% { scale: 0.4; rotate: -30deg; } 45% { scale: 1.4; rotate: 14deg; } 75% { scale: 0.95; rotate: -5deg; } }
+@keyframes glen-pour { from { width: var(--was, 0%); filter: brightness(1.9); } }
+@keyframes glen-runner { from { transform: scaleX(0); } }
+@keyframes glen-tag { 0% { scale: 0.3; rotate: -14deg; } 60% { scale: 1.14; rotate: 4deg; box-shadow: 0 0 30px 4px var(--gold); } }
+@keyframes glen-murmur { 0%, 100% { text-shadow: 0 0 4px var(--glen-halo); } 50% { text-shadow: 0 0 18px var(--gold); } }
+@keyframes glen-land { 0% { scale: 1.5; filter: blur(3px); } 50% { scale: 0.96; filter: blur(0); text-shadow: 0 0 24px var(--gold); } }
+/* cards and the dialog */
+@keyframes glen-rise { from { opacity: 0; translate: 0 26px; rotate: 0.6deg; } }
+@keyframes glen-unfurl { 0% { opacity: 0; clip-path: inset(0 -30px 100% -30px); translate: 0 -8px; } 100% { clip-path: inset(0 -30px -30px -30px); } }
+@keyframes glen-fold { 0% { translate: 0 10px; filter: brightness(1.5); } 60% { translate: 0 -2px; } }
+@keyframes glen-mist { from { opacity: 0; translate: 0 12px; } }
+@keyframes glen-turn { from { opacity: 0; filter: blur(5px); translate: var(--glen-from, 0px) 0; } }
+@keyframes glen-bloom { 0% { clip-path: var(--glen-bud); rotate: -14deg; scale: 0.8; } 65% { clip-path: var(--glen-open); rotate: 0deg; scale: 1.015; } 100% { clip-path: var(--glen-flower); rotate: 0deg; scale: 1; } }
+@keyframes glen-dusk { from { background-color: transparent; } }
+@keyframes glen-night { 0% { --glen-stars: 0; } 35% { --glen-stars: 0.9; } 100% { --glen-stars: 0; } }
+/* charts */
+@keyframes glen-ring { from { stroke-dasharray: 0 400; } }
+@keyframes glen-stem { 0% { transform: scaleY(0); } 70% { transform: scaleY(1.05); } }
+@keyframes glen-firefly { 0% { opacity: 0; translate: 14px -34px; scale: 2.2; } 60% { opacity: 1; translate: -3px 2px; } }
+@keyframes glen-sow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes glen-blink { 50% { opacity: 0.2; } }
+@keyframes glen-tip { from { opacity: 0; scale: 0.85; translate: 0 6px; } }
+@keyframes glen-twirl { from { rotate: -180deg; scale: 0.3; } }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-theme="warm-earth-dark"] {
+    --glen-spring: linear(0, 0.36 9%, 0.84 20%, 1.09 31%, 1.13 38%, 1.03 55%, 0.98 68%, 1);
+    --glen-halo: color-mix(in srgb, var(--gold) 45%, transparent);
+    --glen-moon: color-mix(in srgb, var(--gold) 45%, transparent);
+    --glen-moon-main: color-mix(in srgb, var(--violet) 85%, transparent);
+    --glen-glyph: 11px/0 "Segoe UI Symbol", "Apple Symbols", sans-serif;
+    --glen-seed: 0 0 0 var(--gold), 0 0 0 var(--moss), 0 0 0 var(--clay), 0 0 0 var(--gold), 0 0 0 var(--moss), 0 0 0 var(--clay), 0 0 0 var(--gold), 0 0 0 var(--moss), 0 0 0 var(--clay), 0 0 0 var(--gold);
+    --glen-burst: 0 -46px 0 var(--gold), 32px -29px 0 var(--moss), 60px -14px 0 var(--clay), 66px 10px 0 var(--gold), 38px 30px 0 var(--moss), 4px 36px 0 var(--clay), -30px 26px 0 var(--gold), -64px 12px 0 var(--moss), -58px -14px 0 var(--clay), -26px -36px 0 var(--gold);
+    --glen-near: 0 -24px 0 var(--gold), 16px -17px 0 var(--moss), 26px -5px 0 var(--clay), 24px 9px 0 var(--gold), 14px 20px 0 var(--moss), -2px 24px 0 var(--clay), -16px 17px 0 var(--gold), -26px 6px 0 var(--moss), -24px -9px 0 var(--clay), -13px -20px 0 var(--gold);
+    --glen-bud: polygon(50% 47%, 50.3% 47%, 50.6% 47.2%, 50.9% 47.4%, 51% 47.6%, 51.1% 48.1%, 51.5% 47.9%, 51.9% 47.9%, 52.2% 48.1%, 52.4% 48.3%, 52.6% 48.5%, 52.7% 48.8%, 52.8% 49.1%, 52.7% 49.4%, 52.6% 49.7%, 52.2% 50%, 52.6% 50.3%, 52.7% 50.6%, 52.8% 50.9%, 52.7% 51.2%, 52.6% 51.5%, 52.4% 51.7%, 52.2% 51.9%, 51.9% 52.1%, 51.5% 52.1%, 51.1% 51.9%, 51% 52.4%, 50.9% 52.6%, 50.6% 52.8%, 50.3% 53%, 50% 53%, 49.7% 53%, 49.4% 52.8%, 49.1% 52.6%, 49% 52.4%, 48.9% 51.9%, 48.5% 52.1%, 48.1% 52.1%, 47.8% 51.9%, 47.6% 51.7%, 47.4% 51.5%, 47.3% 51.2%, 47.2% 50.9%, 47.3% 50.6%, 47.4% 50.3%, 47.8% 50%, 47.4% 49.7%, 47.3% 49.4%, 47.2% 49.1%, 47.3% 48.8%, 47.4% 48.5%, 47.6% 48.3%, 47.8% 48.1%, 48.1% 47.9%, 48.5% 47.9%, 48.9% 48.1%, 49% 47.6%, 49.1% 47.4%, 49.4% 47.2%, 49.7% 47%);
+    --glen-open: polygon(50% -18%, 57% -17.1%, 63.7% -14.3%, 69.4% -9.7%, 73.7% -3.3%, 74.5% 7.6%, 84.3% 2.8%, 92% 3.3%, 98.8% 6%, 104.6% 10.4%, 108.9% 16%, 111.6% 22.6%, 112.5% 29.7%, 111.4% 36.9%, 108.1% 43.9%, 99% 50%, 108.1% 56.1%, 111.4% 63.1%, 112.5% 70.3%, 111.6% 77.4%, 108.9% 84%, 104.6% 89.6%, 98.8% 94%, 92% 96.7%, 84.3% 97.2%, 74.5% 92.4%, 73.7% 103.3%, 69.4% 109.7%, 63.7% 114.3%, 57% 117.1%, 50% 118%, 43% 117.1%, 36.3% 114.3%, 30.6% 109.7%, 26.3% 103.3%, 25.5% 92.4%, 15.7% 97.2%, 8% 96.7%, 1.2% 94%, -4.6% 89.6%, -8.9% 84%, -11.6% 77.4%, -12.5% 70.3%, -11.4% 63.1%, -8.1% 56.1%, 1% 50%, -8.1% 43.9%, -11.4% 36.9%, -12.5% 29.7%, -11.6% 22.6%, -8.9% 16%, -4.6% 10.4%, 1.2% 6%, 8% 3.3%, 15.7% 2.8%, 25.5% 7.6%, 26.3% -3.3%, 30.6% -9.7%, 36.3% -14.3%, 43% -17.1%);
+    --glen-flower: polygon(50% -180%, 73.8% -176.8%, 96.2% -167.5%, 115.6% -152%, 130.3% -130.4%, 132.8% -93.4%, 166% -109.7%, 192.1% -107.9%, 215.2% -98.8%, 234.5% -84.1%, 249.2% -65%, 258.4% -42.8%, 261.4% -18.7%, 257.8% 5.8%, 246.4% 29.4%, 215.6% 50%, 246.4% 70.6%, 257.8% 94.2%, 261.4% 118.7%, 258.4% 142.8%, 249.2% 165%, 234.5% 184.1%, 215.2% 198.8%, 192.1% 207.9%, 166% 209.7%, 132.8% 193.4%, 130.3% 230.4%, 115.6% 252%, 96.2% 267.5%, 73.8% 276.8%, 50% 280%, 26.2% 276.8%, 3.8% 267.5%, -15.6% 252%, -30.3% 230.4%, -32.8% 193.4%, -66% 209.7%, -92.1% 207.9%, -115.2% 198.8%, -134.5% 184.1%, -149.2% 165%, -158.4% 142.8%, -161.4% 118.7%, -157.8% 94.2%, -146.4% 70.6%, -115.6% 50%, -146.4% 29.4%, -157.8% 5.8%, -161.4% -18.7%, -158.4% -42.8%, -149.2% -65%, -134.5% -84.1%, -115.2% -98.8%, -92.1% -107.9%, -66% -109.7%, -32.8% -93.4%, -30.3% -130.4%, -15.6% -152%, 3.8% -167.5%, 26.2% -176.8%);
+  }
+  [data-theme="warm-earth-dark"].dark { --glen-moon-main: color-mix(in srgb, var(--gold) 80%, transparent); }
+
+  [data-theme="warm-earth-dark"] {
+    /* ---------- dust: every place that can let some go ---------- */
+    & :is(.btn, .back, .ms-btn, .chip, .icon, .face, .tick, .wdot, .big, .big-s, .goal-top, .app-tabs a), & #lottery { position: relative; }
+    & :is(.btn, .back, .ms-btn, .chip, .icon, .face, .app-tabs a, .tick, .is-changed .g, .is-changed .wdot, .big, .big-s, .goal-top)::after, & #lottery::after {
+      content: "\2726" / ""; position: absolute; left: 50%; top: 50%; z-index: 5; width: 0; height: 0;
+      display: grid; place-items: center; font: var(--glen-glyph); letter-spacing: 0; color: transparent;
+      opacity: 0; pointer-events: none;
+    }
+
+    /* ---------- buttons: moonlight rises inside, a firefly circles the edge, a press lets dust go ---------- */
+    & :is(.btn, .back, .ms-btn, .icon, .chip, .face) {
+      transition: transform 0.4s var(--glen-spring), box-shadow 0.3s, background-color 0.2s, border-color 0.2s, color 0.2s, filter 0.2s, outline-offset 0.35s ease-out, --glen-lit 0.45s linear;
+    }
+    & :is(.btn, .back, .ms-btn, .icon, .chip, .face, .app-tabs a)::after { text-shadow: var(--glen-burst); transition: text-shadow 0.65s cubic-bezier(0.1, 0.7, 0.3, 1), opacity 0.65s cubic-bezier(0.6, 0, 1, 1); }
+    & :is(.btn, .back, .ms-btn, .icon, .chip, .face, .app-tabs a):not(:disabled):active::after { opacity: 1; text-shadow: var(--glen-seed); transition: none; }
+    & :is(.btn, .back, .ms-btn, .icon, .chip, .face):not(:disabled):active { transform: scale(0.92); filter: brightness(1.15); transition-duration: 0.07s; }
+    /* the focus ring closes in like a halo */
+    & :is(.btn, .back, .ms-btn, .icon, .chip) { outline-offset: 13px; }
+    & :is(.btn, .back, .ms-btn, .icon, .chip):focus-visible { outline-offset: 3px; }
+
+    & :is(.btn, .back, .ms-btn)::before {
+      content: ""; position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--moss);
+      box-shadow: 0 0 8px 3px color-mix(in srgb, var(--moss) 60%, transparent), -7px 0 4px -1px var(--gold), -14px 0 5px -2px var(--gold), -21px 0 6px -2px var(--glen-halo);
+      offset-path: inset(0 round 999px); offset-distance: 0%; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    }
+    & :is(.btn, .back, .ms-btn):not(:disabled):focus-visible::before { opacity: 1; animation: glen-orbit 2.4s linear infinite; }
+
+    & .fab-toggle > span { transition: transform 0.5s var(--glen-spring); }
+    & #reset-layout:not([hidden]) { animation: glen-mist 0.35s ease-out; }
+    & .app-tabs a { transition: scale 0.4s var(--glen-spring), color 0.2s; }
+    & .app-tabs a:active { scale: 0.92; transition-duration: 0.07s; }
+
+    /* delete: its row starts to blow away while it is held */
+    & li:has(> .icon:active, .goal-top > .icon:active) { mask: linear-gradient(90deg, #000 60%, transparent) 72% 0 / 260% 100% no-repeat; animation: glen-crumble 0.45s ease-out; }
+
+    /* ---------- fields: a gold thread grows along the foot, a wand sparkle flies to its end ---------- */
+    & :is(.stack input, .stack select) {
+      background-image: linear-gradient(90deg, var(--clay), var(--gold) 70%, var(--moss)); background-position: 0 100%; background-repeat: no-repeat; background-size: 0% 2px;
+      transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.2s, box-shadow 0.3s;
+    }
+    & :is(.stack input, .stack select):focus { background-size: 100% 2px; border-color: var(--gold); box-shadow: 0 0 20px -2px var(--glen-halo); }
+    & .stack label { position: relative; }
+    & .stack label::after {
+      content: "\2726" / ""; position: absolute; left: 0; right: -4px; bottom: 1px; pointer-events: none; opacity: 0;
+      font: var(--glen-glyph); font-size: 15px; text-align: right; color: var(--gold); text-shadow: 0 0 8px var(--gold);
+    }
+    & .stack label:focus-within::after { opacity: 1; animation: glen-wand 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), glen-wink 0.9s 0.5s ease-in-out 2; }
+    & input::-webkit-calendar-picker-indicator { transition: scale 0.4s var(--glen-spring), rotate 0.4s var(--glen-spring); }
+    & input::-webkit-calendar-picker-indicator:hover { scale: 1.2; rotate: -10deg; }
+    /* not filled in right: the thread turns to thorns */
+    & :is(.stack input:user-invalid, form:has(.msg:not(:empty)) :is(#hname, #gname):placeholder-shown) {
+      background-image: conic-gradient(from 150deg at 50% 0, var(--clay) 60deg, transparent 0);
+      background-repeat: repeat-x; background-size: 9px 6px; border-color: var(--clay); animation: glen-thorn 0.32s ease-in-out;
+    }
+    & .msg:not(:empty) { animation: glen-whisper 0.4s ease-out; }
+
+    /* ticks are moons */
+    & input[type="checkbox"] { transition: scale 0.4s var(--glen-spring), box-shadow 0.3s, --glen-lit 0.6s linear; }
+    & input[type="checkbox"]:not(:disabled):active { scale: 0.8; }
+    & .is-ticked input { animation: glen-wax 0.5s ease-out; }
+    & .is-unticked input { animation: glen-wane 0.4s ease-in; }
+    & .habit > .tick::after { left: 10px; }
+    & .is-ticked .tick::after { animation: glen-dust 0.7s 0.25s ease-out; }
+    & .is-ticked .hn { animation: glen-name 0.6s ease-out; }
+    & .is-ticked { background: linear-gradient(90deg, transparent, var(--glen-halo), transparent) 200% 0 / 50% 100% no-repeat; animation: glen-moonbeam 0.7s ease-out; }
+    /* the Settings list and the day pickers are not redrawn, so they glow while --glen-lit travels */
+    & .widget-list input:checked, & .chip[aria-pressed="true"] { --glen-lit: 1; }
+    & .widget-list input:not(:active) { scale: calc(1 + 0.35 * sin(var(--glen-lit) * 180deg)); box-shadow: 0 0 calc(18px * sin(var(--glen-lit) * 180deg)) calc(4px * sin(var(--glen-lit) * 180deg)) var(--gold); }
+    & .chip { scale: calc(1 + 0.22 * sin(var(--glen-lit) * 180deg)); rotate: calc(-12deg * sin(var(--glen-lit) * 360deg)); }
+    & #hdays-wrap:not([hidden]) .chip { animation: glen-bob 0.4s calc(var(--glen-c, 0) * 28ms) ease-out backwards; }
+    & :is(.chip, .wd):nth-child(7n + 2) { --glen-c: 1; }
+    & :is(.chip, .wd):nth-child(7n + 3) { --glen-c: 2; }
+    & :is(.chip, .wd):nth-child(7n + 4) { --glen-c: 3; }
+    & :is(.chip, .wd):nth-child(7n + 5) { --glen-c: 4; }
+    & :is(.chip, .wd):nth-child(7n + 6) { --glen-c: 5; }
+    & :is(.chip, .wd):nth-child(7n) { --glen-c: 6; }
+
+    /* mood */
+    & #faces:not([hidden]) .face { animation: none; }
+    & #faces:not([hidden]) .face[aria-pressed="true"]:focus { animation: glen-bob 0.5s ease-out; }
+    & #mood-now.is-changed { animation: glen-title 0.35s ease-out; }
+    & .mood-big { display: inline-block; }
+    & .is-changed .mood-big { animation: glen-bob 0.5s ease-out; }
+
+    /* ---------- calendar ---------- */
+    & .day::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; }
+    & .day .n { transition: scale 0.4s var(--glen-spring), rotate 0.4s var(--glen-spring); }
+    & #grid > :nth-child(7n + 2) { --glen-c: 1; }
+    & #grid > :nth-child(7n + 3) { --glen-c: 2; }
+    & #grid > :nth-child(7n + 4) { --glen-c: 3; }
+    & #grid > :nth-child(7n + 5) { --glen-c: 4; }
+    & #grid > :nth-child(7n + 6) { --glen-c: 5; }
+    & #grid > :nth-child(7n) { --glen-c: 6; }
+    & #grid > :nth-child(n + 8) { --glen-r: 1; }
+    & #grid > :nth-child(n + 15) { --glen-r: 2; }
+    & #grid > :nth-child(n + 22) { --glen-r: 3; }
+    & #grid > :nth-child(n + 29) { --glen-r: 4; }
+    & #grid > :nth-child(n + 36) { --glen-r: 5; }
+    /* the month turns: days wake like lanterns from the side you came from, and petals cross */
+    & .w-cal:has(.turn-next) { --glen-from: 26px; }
+    & .w-cal:has(.turn-prev) { --glen-from: -26px; }
+    & #grid:is(.turn-next, .turn-prev) { position: relative; }
+    & #grid.turn-next > .day { animation: glen-wake 0.32s calc((6 - var(--glen-c, 0) + var(--glen-r, 0)) * 18ms) ease-out backwards; }
+    & #grid.turn-prev > .day { animation: glen-wake 0.32s calc((var(--glen-c, 0) + var(--glen-r, 0)) * 18ms) ease-out backwards; }
+    & #grid:is(.turn-next, .turn-prev)::before, & #grid:is(.turn-next, .turn-prev)::after { content: "\2740" / ""; position: absolute; z-index: 3; top: 0; width: 0; height: 0; font: var(--glen-glyph); font-size: 19px; color: transparent; opacity: 0; pointer-events: none; }
+    & #grid:is(.turn-next, .turn-prev)::after { content: "\273F" / ""; top: 40px; font-size: 13px; }
+    & #grid.turn-next::before, & #grid.turn-next::after { right: 0; animation: glen-drift-l 1s cubic-bezier(0.3, 0.3, 0.5, 1); }
+    & #grid.turn-prev::before, & #grid.turn-prev::after { left: 0; animation: glen-drift-r 1s cubic-bezier(0.3, 0.3, 0.5, 1); }
+    & #grid:is(.turn-next, .turn-prev)::after { animation-duration: 1.25s; }
+    & .w-cal:has(.turn-next, .turn-prev) #cal-title { animation: glen-title 0.35s ease-out; }
+    /* a chosen day: a ring of moonlight opens from its middle. A day that changed: it blooms, or wilts */
+    & .day.is-picked::after {
+      background: radial-gradient(closest-side, transparent 45%, var(--glen-halo) 70%, var(--gold) 82%, transparent 90%) 50% 50% / 0% 0% no-repeat;
+      animation: glen-ring-out 0.55s ease-out;
+    }
+    & .day.is-picked .n { animation: glen-bob 0.45s ease-out; }
+    & .day.is-changed::after { background: radial-gradient(circle at 50% 45%, var(--gold), transparent 72%); animation: glen-glow 0.6s ease-out; }
+    & .day.is-changed .g { animation: glen-wilt 0.45s ease-out; }
+    & .day.is-changed:is(.st-full, .st-partial) .g { animation: glen-star 0.5s ease-out; }
+    & .day.is-changed.st-full .g::after { --glen-burst: var(--glen-near); animation: glen-dust 0.8s 0.2s ease-out; }
+
+    /* week strip: orbs light up */
+    & .wd.is-changed .wdot { animation: glen-light-up 0.5s ease-out; }
+    & .wd.is-changed.st-full .wdot::after { --glen-burst: var(--glen-near); animation: glen-dust 0.7s 0.2s ease-out; }
+
+    /* ---------- lists, numbers, bars ---------- */
+    & :is(.habit, .goal, .pace, #streak-list li) { position: relative; }
+    & .is-new { animation: glen-sprout 0.6s ease-out; }
+    & :is(.big, .big-s).is-changed { animation: glen-numeral 0.5s ease-out; }
+    & .big-s { width: fit-content; }
+    & :is(.big, .big-s).is-changed::after { animation: glen-dust 0.8s 0.2s ease-out; }
+    & .kpi.is-changed { animation: glen-title 0.35s ease-out; }
+    & #trophy:has(.is-changed) .badge { animation: glen-tag 0.5s 0.1s ease-out backwards; }
+    & .bar > i.is-changed { animation: glen-pour 0.55s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    & :is(.bar > i, .hfill) { position: relative; overflow: hidden; }
+    & :is(.bar > i, .hfill)::after { content: ""; position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, transparent, #fff, transparent); }
+    & .bar > i.is-changed::after { animation: glen-stream 0.6s 0.1s ease-out; }
+    & .goal.is-done:has(.bar > i.is-changed) .goal-top::after { animation: glen-dust 0.9s 0.3s ease-out; }
+
+    /* lottery: names murmur while two fireflies race round them; stopping sends the dust flying */
+    & #lottery::before {
+      content: ""; position: absolute; left: 0; top: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--moss); opacity: 0; pointer-events: none;
+      box-shadow: 0 0 10px 4px color-mix(in srgb, var(--moss) 60%, transparent), -9px 0 5px -1px var(--gold), -18px 0 6px -2px var(--gold), -27px 0 7px -2px var(--glen-halo);
+      offset-path: inset(-4px round 18px); transition: opacity 0.4s;
+    }
+    & #lottery::after { top: 14px; text-shadow: var(--glen-burst); transition: text-shadow 0.8s cubic-bezier(0.1, 0.7, 0.3, 1), opacity 0.8s cubic-bezier(0.6, 0, 1, 1); }
+    & #lottery[aria-busy]::before { opacity: 1; animation: glen-orbit 1.1s linear infinite; }
+    & #lottery[aria-busy]::after { opacity: 1; text-shadow: var(--glen-seed); transition: none; color: transparent; visibility: hidden; }
+    & #lottery[aria-busy] .nx { animation: glen-murmur 0.7s ease-in-out infinite; }
+    & #lottery:has([data-spin]:focus) .nx strong { display: inline-block; animation: glen-land 0.5s ease-out; }
+
+    /* ---------- cards ---------- */
+    & :is(.w, .card, .tile) { position: relative; }
+    & :is(.w, .card, .tile, .theme-card)::before {
+      content: ""; position: absolute; inset: -1px; padding: 2px; border-radius: inherit; pointer-events: none; opacity: 0;
+      background: conic-gradient(from var(--glen-angle), transparent 0 62%, var(--gold) 82%, var(--moss) 93%, transparent 96%);
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+    & .theme-card { position: relative; }
+    & .w.is-lifted::before { opacity: 1; animation: glen-spin 1.6s linear infinite; }
+    & body:has(.w.is-lifted) .w.is-drop-target::before { opacity: 1; animation: glen-spin 1.1s linear infinite; }
+    & :is(.w, .card) h2 { position: relative; }
+    & :is(.w, .card) h2::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; pointer-events: none;
+      background: linear-gradient(90deg, transparent, var(--clay), var(--gold), transparent); transform: scaleX(0); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    & :is(.w, .card):focus-within h2::after { transform: none; }
+    & .w-body { animation: glen-unfurl 0.45s cubic-bezier(0.2, 0.8, 0.3, 1); }
+    & .is-min > :is(.w-head, .cal-head, .ms-head) { animation: glen-fold 0.35s ease-out; }
+    & .w-tools { animation: glen-unfurl 0.35s ease-out; }
+
+    /* ---------- Settings: a flower opens from a spark; it closes into mist ---------- */
+    & #settings-dialog { transition: opacity 0.22s ease-in, scale 0.22s ease-in, filter 0.22s ease-in, display 0.22s allow-discrete, overlay 0.22s allow-discrete; }
+    & #settings-dialog:not([open]) { opacity: 0; scale: 0.94; filter: blur(6px); pointer-events: none; }
+    & #settings-dialog[open] { animation: glen-bloom 0.5s ease-out; }
+    & #settings-dialog::backdrop {
+      background-image:
+        radial-gradient(3px 3px at 70px 60px, color-mix(in srgb, var(--gold) calc(var(--glen-stars) * 100%), transparent) 40%, transparent),
+        radial-gradient(2px 2px at 200px 150px, color-mix(in srgb, var(--moss) calc(var(--glen-stars) * 100%), transparent) 50%, transparent),
+        radial-gradient(4px 4px at 130px 230px, color-mix(in srgb, var(--clay) calc(var(--glen-stars) * 100%), transparent) 30%, transparent);
+      background-size: 270px 260px, 310px 220px, 350px 290px;
+      transition: background-color 0.22s, display 0.22s allow-discrete, overlay 0.22s allow-discrete;
+    }
+    & #settings-dialog:not([open])::backdrop { background-color: transparent; }
+    & #settings-dialog[open]::backdrop { animation: glen-dusk 0.35s ease-out, glen-night 2.2s linear; }
+    & #settings-dialog[open] .theme-card { animation: glen-mist 0.3s 0.12s ease-out backwards; }
+    & #settings-dialog[open] .theme-card:nth-child(2) { animation-delay: 0.16s; }
+    & #settings-dialog[open] .theme-card:nth-child(3) { animation-delay: 0.2s; }
+    & #settings-dialog[open] .theme-card:nth-child(n + 4) { animation-delay: 0.24s; }
+    & .theme-badge { animation: glen-tag 0.5s 0.4s ease-out backwards; }
+    & .theme-card { transition: border-color 0.2s, box-shadow 0.3s; }
+    & .swatch i { transition: translate 0.4s var(--glen-spring), rotate 0.4s var(--glen-spring), border-radius 0.3s; }
+    & input[type="color"] { transition: border-radius 0.4s var(--glen-spring), rotate 0.4s var(--glen-spring), box-shadow 0.3s; }
+    & input[type="color"]:is(:hover, :focus-visible) { border-radius: 50% 8px; rotate: -5deg; box-shadow: 0 0 16px 2px var(--glen-halo); }
+    & input[type="color"]:active { border-radius: 8px 50%; rotate: 5deg; }
+
+    /* ---------- links, title ---------- */
+    & main a:not(.btn), & .band-note a { background: linear-gradient(90deg, var(--clay), var(--gold)) 0 100% / 0% 2px no-repeat; transition: background-size 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), text-shadow 0.3s; }
+    & :is(main a:not(.btn), .band-note a):is(:hover, :focus-visible) { background-size: 100% 2px; text-shadow: 0 0 12px var(--glen-halo); }
+    & .top h1, & .brand h1 span { transition: text-shadow 0.4s; }
+
+    /* ---------- Stats and Research ---------- */
+    & :is(rect.bar, .dot, .hm, .hfill) { transition: filter 0.25s, scale 0.35s var(--glen-spring), width 0.4s ease; }
+    & svg :is(rect.bar, .dot, .hm) { transform-box: fill-box; transform-origin: 50% 100%; }
+    & svg :is(.dot, .hm) { transform-origin: center; }
+    & :is(.seg, .rv, .rf) { transition: stroke-width 0.35s var(--glen-spring), filter 0.3s; }
+    & :is(rect.bar:has(+ .hit:focus-visible), rect.bar:has(+ .dot + .hit:focus-visible)) { filter: drop-shadow(0 0 5px var(--gold)) brightness(1.15); }
+    & .tip:not([hidden]) { animation: glen-tip 0.16s ease-out; }
+    & details.data[open] > .tw { animation: glen-unfurl 0.4s ease-out; }
+    & #ms-body > * { animation: glen-turn 0.35s ease-out backwards; }
+    & #ms-body > :nth-child(2) { animation-delay: 0.05s; }
+    & #ms-body > :nth-child(3) { animation-delay: 0.1s; }
+    & #c-monthsum:has(#ms-prev:focus) #ms-body { --glen-from: -26px; }
+    & #c-monthsum:has(#ms-next:focus) #ms-body { --glen-from: 26px; }
+    & .rw-t { transition: text-shadow 0.3s; }
+    & .rw[open] > summary::after { animation: glen-twirl 0.45s var(--glen-spring); }
+    & .rw[open] > :not(summary) > li { animation: glen-mist 0.3s ease-out backwards; }
+    & .rw[open] > :not(summary) > li:nth-child(2) { animation-delay: 0.04s; }
+    & .rw[open] > :not(summary) > li:nth-child(3) { animation-delay: 0.08s; }
+    & .rw[open] > :not(summary) > li:nth-child(n + 4) { animation-delay: 0.12s; }
+    & .ring { position: relative; }
+    & .ring::before {
+      content: ""; position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); opacity: 0; pointer-events: none;
+      box-shadow: 0 0 8px 3px var(--glen-halo), -7px 0 4px -1px var(--gold), -14px 0 5px -2px var(--glen-halo);
+      offset-path: circle(36px at 44px 50%); transition: opacity 0.25s;
+    }
+    & figure.ring::before { offset-path: circle(46.7px at 50% 60px); }
+    & figure.ring:focus-visible::before { opacity: 1; animation: glen-orbit 1.8s linear infinite; }
+  }
+
+  /* ---------- pointing at things: only where a pointer can hover, so nothing sticks after a tap ---------- */
+  @media (hover: hover) {
+    [data-theme="warm-earth-dark"] {
+      & :is(.btn, .back, .ms-btn):not(:disabled, :active):hover { transform: translateY(-2px) rotate(-1.5deg) scale(1.04); box-shadow: 0 0 26px -2px var(--gold), inset 0 -20px 20px -14px var(--glen-moon); }
+      & .btn.primary:not(:disabled, :active):hover { box-shadow: 0 0 26px -2px var(--clay), inset 0 -20px 20px -14px var(--glen-moon-main); }
+      & :is(.btn, .back, .ms-btn):not(:disabled):hover::before { opacity: 1; animation: glen-orbit 2.4s linear infinite; }
+      & .sidebar :is(.fab-item, .back):not(:active):hover { transform: none; }
+      & .fab-toggle:not([aria-expanded="true"]):hover > span { transform: rotate(90deg) scale(1.15); }
+      & :is(#prev, #ms-prev):not(:disabled):hover { animation: glen-echo-l 0.9s ease-out infinite; }
+      & :is(#next, #ms-next):not(:disabled):hover { animation: glen-echo-r 0.9s ease-out infinite; }
+
+      /* the x turns to rising ash */
+      & .icon::before {
+        content: ""; position: absolute; left: 8px; right: 8px; bottom: 58%; height: 22px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+        background:
+          radial-gradient(2.5px 2.5px at 4px 8px, var(--clay) 90%, transparent) 0 0 / 13px 23px,
+          radial-gradient(3px 3px at 9px 15px, var(--violet) 90%, transparent) 9px 0 / 19px 23px,
+          radial-gradient(2px 2px at 6px 3px, var(--gold) 90%, transparent) 4px 0 / 29px 23px;
+        mask: linear-gradient(transparent, #000);
+      }
+      & .icon:hover::before { opacity: 1; animation: glen-ash 1.5s linear infinite; }
+
+      & :is(.stack input, .stack select):not(:focus, :user-invalid, :placeholder-shown):hover, & .stack input:placeholder-shown:not(:focus):hover { background-size: 28% 2px; }
+      & form:has(.msg:not(:empty)) :is(#hname, #gname):placeholder-shown:hover { background-size: 9px 6px; }
+      & input[type="checkbox"]:not(:disabled, :active):hover { scale: 1.15; box-shadow: 0 0 12px 1px var(--glen-halo); }
+      & .face:hover { box-shadow: 0 0 16px 0 var(--gold); }
+      & #faces:not([hidden]) .face:not(:focus):hover { animation: glen-thorn 0.4s ease-in-out; }
+
+      /* a day under the pointer: light runs round its edge. Today shows where today is; the key lights its own days */
+      & .day:not(.is-picked, .is-changed):hover::after {
+        padding: 2px; opacity: 1; background: conic-gradient(from var(--glen-angle), transparent 0 55%, var(--clay) 72%, var(--gold) 90%, var(--moss) 97%, transparent);
+        mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: glen-spin 2.2s linear infinite;
+      }
+      & .day:hover .n { scale: 1.18; rotate: -6deg; }
+      & .w-cal:has(#goto-today:hover) .day.is-today { animation: glen-lantern 1.1s ease-in-out infinite; }
+      & .w-cal:has(.legend li:hover) .day { transition: filter 0.3s, transform 0.4s var(--glen-spring); }
+      & .w-cal:has(.legend li:nth-child(1):hover) .st-full, & .w-cal:has(.legend li:nth-child(2):hover) .st-partial, & .w-cal:has(.legend li:nth-child(3):hover) .st-missed { transform: scale(1.06); filter: drop-shadow(0 0 7px var(--gold)); }
+      & .wdot { transition: translate 0.4s var(--glen-spring), box-shadow 0.3s; }
+      & .wd:hover .wdot { translate: 0 -4px; box-shadow: 0 6px 16px -2px var(--gold); }
+
+      /* rows: a star swings in at the margin */
+      & :is(.habit, .goal, .pace, #streak-list li:not(.empty))::before {
+        content: "\2726" / ""; position: absolute; left: -15px; top: 50%; font: var(--glen-glyph); font-size: 12px; color: var(--gold); text-shadow: 0 0 8px var(--gold);
+        opacity: 0; scale: 0; rotate: -180deg; pointer-events: none; transition: opacity 0.2s, scale 0.4s var(--glen-spring), rotate 0.5s var(--glen-spring);
+      }
+      & :is(.habit, .goal, .pace, #streak-list li):hover::before { opacity: 1; scale: 1; rotate: 0deg; }
+      & :is(.hn, .sn, .goal-top strong, .pn) { transition: translate 0.4s var(--glen-spring); }
+      & :is(.habit, .goal, .pace, #streak-list li):hover :is(.hn, .sn, strong, .pn) { translate: 4px 0; }
+      & li:hover .bar > i::after, & .htrack:hover .hfill::after { animation: glen-stream 1.3s ease-in-out infinite; }
+      & .badge:hover { animation: glen-tag 0.5s ease-out; }
+
+      & :is(.w, .card, .tile, .theme-card):hover::before { animation: glen-rim 1.6s ease-in-out; }
+      & .w.is-lifted:hover::before { opacity: 1; animation: glen-spin 1.6s linear infinite; }
+      & :is(.w, .card):hover h2::after { transform: none; }
+      & .theme-card:hover { box-shadow: 0 0 18px -4px var(--gold); }
+      & .theme-card.is-current:hover { box-shadow: inset 0 0 0 1px var(--moss), 0 0 18px -4px var(--gold); }
+      & .theme-card:hover .swatch i { rotate: 45deg; border-radius: 50% 6px; }
+      & .theme-card:hover .swatch i:nth-child(even) { translate: 0 -4px; }
+      & .brand:hover h1 { text-shadow: 0 0 16px var(--glen-halo); }
+      & .brand:hover h1 span { text-shadow: 0 0 22px var(--gold); }
+
+      & .tile:hover .tv, & #c-monthsum:hover .ms-big b {
+        background: linear-gradient(100deg, var(--ink) 42%, var(--clay) 47%, var(--gold) 50%, var(--clay) 53%, var(--ink) 58%) 0% 0 / 300% 100%;
+        background-clip: text; animation: glen-gild 1s ease-in-out;
+      }
+      & :is(rect.bar:has(+ .hit:hover), rect.bar:has(+ .dot + .hit:hover)) { filter: drop-shadow(0 0 5px var(--gold)) brightness(1.15); }
+      & .dot:has(+ .hit:hover) { scale: 1.9; filter: drop-shadow(0 0 5px var(--gold)); }
+      & svg .hm:hover { scale: 1.45; filter: drop-shadow(0 0 4px var(--gold)); }
+      & .seg:hover { stroke-width: 29; filter: drop-shadow(0 0 6px var(--glen-halo)); }
+      & .ring:hover :is(.rv, .rf) { filter: drop-shadow(0 0 5px var(--gold)); }
+      & .ring:hover::before { opacity: 1; animation: glen-orbit 1.8s linear infinite; }
+      & .rw > summary:hover .rw-t { text-shadow: 0 0 12px var(--gold); }
+      & .rw:not([open]) > summary::after { transition: rotate 0.5s var(--glen-spring), scale 0.4s var(--glen-spring); }
+      & .rw:not([open]) > summary:hover::after { rotate: 180deg; scale: 1.5; }
+    }
+  }
+
+  /* a will-o'-the-wisp glides between the sidebar pills and between the light and dark buttons */
+  @supports (anchor-scope: --x) {
+    [data-theme="warm-earth-dark"] {
+      & .theme-mode { position: relative; }
+      & :is(.fab-items, .theme-mode) { anchor-scope: --glen-wisp; }
+      & :is(.fab-items li:first-child .fab-item, .theme-mode [aria-pressed="true"]) { anchor-name: --glen-wisp; }
+      & :is(.fab-items, .theme-mode):has(.btn:hover) .btn:nth-child(n):not(:hover) { anchor-name: none; }
+      & :is(.fab-items, .theme-mode):has(.btn:hover) .btn:hover { anchor-name: --glen-wisp; }
+      & :is(.fab-items, .theme-mode)::before {
+        content: ""; position: absolute; z-index: 1; pointer-events: none; opacity: 0;
+        left: anchor(--glen-wisp left); right: anchor(--glen-wisp right); top: anchor(--glen-wisp top); bottom: anchor(--glen-wisp bottom);
+        border: 1.5px solid var(--gold); border-radius: 999px; box-shadow: 0 0 16px 1px var(--glen-halo), inset 0 0 12px 0 var(--glen-halo);
+        transition: left 0.45s var(--glen-spring), right 0.45s var(--glen-spring), top 0.45s var(--glen-spring), bottom 0.45s var(--glen-spring), opacity 0.3s;
+      }
+      & :is(.fab-items, .theme-mode):has(.btn:hover)::before { opacity: 1; animation: glen-breathe 1.8s ease-in-out infinite; }
+    }
+  }
+
+  /* phone menu: the items fly up out of the orb */
+  @media (max-width: 600px) {
+    [data-theme="warm-earth-dark"] {
+      & .fab-items:not([hidden]) > li { animation: glen-fly-up 0.38s ease-out backwards; }
+      & .fab-items:not([hidden]) > li:nth-last-child(2) { animation-delay: 0.03s; }
+      & .fab-items:not([hidden]) > li:nth-last-child(3) { animation-delay: 0.07s; }
+      & .fab-items:not([hidden]) > li:nth-last-child(4) { animation-delay: 0.11s; }
+      & .fab-items:not([hidden]) > li:nth-last-child(5) { animation-delay: 0.15s; }
+    }
+  }
+
+  /* ---------- arriving: once per page load or theme change ---------- */
+  [data-theme="warm-earth-dark"][data-arriving] {
+    & body::before, & body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; opacity: 0; }
+    & body::before {
+      inset: 0; animation: glen-twinkle 1.5s ease-in-out;
+      background:
+        radial-gradient(3px 3px at 60px 40px, var(--gold) 30%, transparent) 0 0 / 260px 220px,
+        radial-gradient(2px 2px at 190px 130px, var(--moss) 40%, transparent) 0 0 / 260px 220px,
+        radial-gradient(4px 4px at 120px 190px, var(--clay) 20%, transparent) 0 0 / 340px 260px;
+    }
+    & body::after { left: 14%; top: 4%; width: 130px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--gold) 80%, var(--ink)); animation: glen-shoot 1s 0.3s ease-in; }
+    & .top h1 { animation: glen-title 0.5s ease-out; }
+    & .top::after { animation: glen-part 0.8s 0.1s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+
+    & :is(section.w:not(.is-lifted, .is-dropping), .card, .tile) { animation: glen-rise 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+    & :is(section.w:not(.is-lifted, .is-dropping), .card, .tile):nth-child(2) { animation-delay: 0.06s; }
+    & :is(section.w:not(.is-lifted, .is-dropping), .card, .tile):nth-child(3) { animation-delay: 0.12s; }
+    & :is(section.w:not(.is-lifted, .is-dropping), .card, .tile):nth-child(n + 4) { animation-delay: 0.18s; }
+    & #grid > .day { animation: glen-wake 0.35s calc(0.15s + (var(--glen-c, 0) + var(--glen-r, 0)) * 28ms) ease-out backwards; }
+    & .wdot { animation: glen-light-up 0.45s calc(0.25s + var(--glen-c, 0) * 60ms) ease-out backwards; }
+    & :is(.big, .big-s) { animation: glen-numeral 0.6s 0.25s ease-out backwards; }
+    & .badge { animation: glen-tag 0.5s 0.6s ease-out backwards; }
+    & :is(.bar > i, .hfill) { transform-origin: 0 50%; animation: glen-runner 0.7s 0.2s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+    & :is(.bar > i, .hfill)::after { animation: glen-stream 0.7s 0.7s ease-out; }
+
+    & rect.bar { animation: glen-stem 0.55s 0.15s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+    & rect.bar:nth-of-type(4n + 3) { animation-delay: 0.22s; }
+    & rect.bar:nth-of-type(6n + 1) { animation-delay: 0.3s; }
+    & .dot { animation: glen-firefly 0.6s 0.45s ease-out backwards; }
+    & .dot:nth-of-type(3n + 2) { animation-delay: 0.55s; }
+    & .dot:nth-of-type(3n) { animation-delay: 0.65s; }
+    & :is(.rf, .rv, .seg) { animation: glen-ring 0.8s 0.2s cubic-bezier(0.3, 0.7, 0.2, 1) backwards; }
+    & .hm-wrap svg { animation: glen-sow 0.7s 0.2s ease-out backwards; }
+    & svg .hm.l4 { animation: glen-blink 0.4s 0.6s ease-in-out; }
+    & svg .hm.l4:nth-of-type(3n) { animation-delay: 0.8s; }
+    & svg .hm.l4:nth-of-type(3n + 1) { animation-delay: 1s; }
+  }
+}
