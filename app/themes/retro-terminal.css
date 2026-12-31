@@ -110,7 +110,7 @@ form label:focus-within::before { content: "> "; color: var(--moss); animation: 
 }
 .w > h2::before, .w-head h2::before { content: "\2561\00A0"; }
 .w > h2::after, .w-head h2::after { content: "\00A0\255E"; }
-#calendar::before { content: "\2561\00A0CALENDAR\00A0\255E"; }
+#calendar::before { content: "\2561\0000A0CALENDAR\00A0\255E"; }
 /* widget cards wrap the title in .w-head: that row becomes the inverse strip, with Minimize inside it */
 .w-head {
   display: flex; align-items: center; gap: 8px;
