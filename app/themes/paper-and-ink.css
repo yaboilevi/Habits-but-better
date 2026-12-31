@@ -151,7 +151,7 @@ label, legend {
 .best span:last-child { font: italic 15px var(--serif); text-transform: none; letter-spacing: 0; color: var(--mute); }
 #streak-list li { border-bottom: 1px solid var(--rule); }
 #streak-list b { font-family: var(--serif); font-weight: 900; color: var(--ink); }
-.bar { height: 8px; border: 1px solid var(--ink); border-radius: 0; background: transparent; }
+.bar:not(rect) { height: 8px; border: 1px solid var(--ink); border-radius: 0; background: transparent; }
 .bar i { background: var(--ink); border-radius: 0; }
 
 /* goals */

@@ -131,7 +131,7 @@ label, legend { font: 900 13px var(--bold); text-transform: uppercase; letter-sp
 .best span:last-child { font: 900 13px var(--bold); text-transform: uppercase; letter-spacing: .04em; }
 #streak-list li { border-bottom: 2px solid var(--line); }
 #streak-list b { font: 900 20px var(--bold); }
-.bar { height: 18px; border: 3px solid var(--line); border-radius: 0; background: var(--field); }
+.bar:not(rect) { height: 18px; border: 3px solid var(--line); border-radius: 0; background: var(--field); }
 .bar i {
   border-radius: 0; background: repeating-linear-gradient(-45deg, var(--line) 0 8px, var(--ochre) 8px 16px);
 }

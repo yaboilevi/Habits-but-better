@@ -169,7 +169,7 @@ html.dark .big { text-shadow: 0 0 8px color-mix(in srgb, var(--clay) 45%, transp
 .best span:last-child { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
 .streak-rule { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 #streak-list li { min-height: 40px; border-bottom: 1px dashed var(--line); }
-.bar { height: 12px; padding: 2px; border: 1px solid var(--ink); border-radius: 0; background: var(--field); overflow: hidden; }
+.bar:not(rect) { height: 12px; padding: 2px; border: 1px solid var(--ink); border-radius: 0; background: var(--field); overflow: hidden; }
 .bar i {
   border-radius: 0;
   background: repeating-linear-gradient(90deg, var(--moss) 0 6px, transparent 6px 8px);

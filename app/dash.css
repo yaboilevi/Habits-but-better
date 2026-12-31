@@ -404,7 +404,7 @@ body {
   100% { transform: none; box-shadow: 5px 5px 0 var(--line); }
 }
 .w.is-lifted { animation: moss-lift .36s cubic-bezier(.2, .8, .2, 1) forwards; }
-section.w.is-dropping { animation: moss-settle var(--drop-dur) var(--drop-ease); }
+[data-theme="original"] .w.is-dropping { animation: moss-settle var(--drop-dur) var(--drop-ease); }
 @media (prefers-reduced-motion: reduce) {
-  .w.is-lifted, section.w.is-dropping { animation: none; }
+  .w.is-lifted, [data-theme="original"] .w.is-dropping { animation: none; }
 }

@@ -149,7 +149,7 @@ label, legend { font: italic 14px var(--serif); color: var(--mute); letter-spaci
 #streak-list li { border-bottom: 1px dotted var(--line); }
 #streak-list b { font: italic 700 18px var(--serif); color: var(--ochre); }
 html:not(.dark) #streak-list b { color: #8a5a06; }
-.bar { height: 8px; border-radius: 999px; background: var(--line); }
+.bar:not(rect) { height: 8px; border-radius: 999px; background: var(--line); }
 .bar i { border-radius: 999px; background: linear-gradient(90deg, var(--moss), var(--gold)); box-shadow: 0 0 8px var(--glow); }
 
 /* goals */

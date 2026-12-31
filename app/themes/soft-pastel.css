@@ -148,7 +148,7 @@ html.dark .day.st-full .g { color: #bff5de; }
 #streak-list li { border-bottom: 2px dotted var(--line); }
 #streak-list b { font: 22px var(--hand); color: var(--ink); }
 #streak-list .sn { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
-.bar { height: 14px; border-radius: 999px; background: var(--line); }
+.bar:not(rect) { height: 14px; border-radius: 999px; background: var(--line); }
 .bar i { border-radius: 999px; background: linear-gradient(90deg, var(--mint), var(--moss)); }
 
 /* goals */

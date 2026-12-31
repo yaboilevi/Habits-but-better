@@ -112,7 +112,7 @@ html.dark .btn:hover, html.dark .btn.primary:hover, html.dark .btn.fab-toggle:ho
 .best span:last-child { font: 500 12px var(--sans); text-transform: uppercase; letter-spacing: .14em; color: var(--mute); }
 #streak-list li { border-bottom: 1px solid var(--line); }
 #streak-list b { font: 300 18px var(--sans); color: var(--ink); }
-.bar { height: 4px; border-radius: 999px; background: var(--line); }
+.bar:not(rect) { height: 4px; border-radius: 999px; background: var(--line); }
 .bar i { border-radius: 999px; background: var(--moss); }
 
 /* goals */
