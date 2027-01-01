@@ -8,14 +8,22 @@
 
   function isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
 
+  // The data layer (app/data.js) owns DATA_VERSION and migrate(). In node, require it;
+  // in the browser it is already loaded as window.DataStore.
+  function dataApi() {
+    if (typeof require === 'function' && typeof module !== 'undefined' && module.exports) return require('./data.js');
+    return window.DataStore;
+  }
+
   function buildBackup(stored, now) {
     const s = stored || {};
     return {
       format: BACKUP_FORMAT,
       version: BACKUP_VERSION,
+      dataVersion: dataApi().DATA_VERSION,
       exported: now.toISOString(),
       data: {
-        habits: isObj(s.habits) ? s.habits : { habits: [], log: {} },
+        habits: isObj(s.habits) ? dataApi().migrate(s.habits) : { habits: [], log: {} },
         goals: Array.isArray(s.goals) ? s.goals : [],
         mood: isObj(s.mood) ? s.mood : {},
       },
@@ -37,11 +45,17 @@
     if (obj.format !== BACKUP_FORMAT) return { ok: false, error: 'the file format is not ' + BACKUP_FORMAT };
     if (obj.version !== BACKUP_VERSION) return { ok: false, error: 'unsupported backup version ' + obj.version };
     if (!isObj(obj.data)) return { ok: false, error: 'the backup has no data' };
+    const dv = dataApi().DATA_VERSION;
+    // Backups made before data versioning have no dataVersion; they are migrated below.
+    if (obj.dataVersion !== undefined && (!Number.isInteger(obj.dataVersion) || obj.dataVersion > dv)) {
+      return { ok: false, error: 'the backup was made by a newer version of the app' };
+    }
     const d = obj.data;
-    if (!isObj(d.habits) || !Array.isArray(d.habits.habits) || !isObj(d.habits.log)) {
+    const habits = isObj(d.habits) ? dataApi().migrate(d.habits) : d.habits;
+    if (!isObj(habits) || !Array.isArray(habits.habits) || !isObj(habits.log)) {
       return { ok: false, error: 'the habits section is malformed' };
     }
-    for (const h of d.habits.habits) {
+    for (const h of habits.habits) {
       const err = checkHabit(h);
       if (err) return { ok: false, error: err };
     }
@@ -60,7 +74,7 @@
     return {
       ok: true,
       data: {
-        habits: d.habits,
+        habits: habits,
         goals: d.goals || [],
         mood: d.mood || {},
       },
@@ -69,7 +83,7 @@
 
   function mergeBackup(local, incoming) {
     const merged = {
-      habits: { habits: local.habits.habits.slice(), log: JSON.parse(JSON.stringify(local.habits.log)) },
+      habits: Object.assign({}, local.habits, { habits: local.habits.habits.slice(), log: JSON.parse(JSON.stringify(local.habits.log)) }),
       goals: local.goals.slice(),
       mood: Object.assign({}, local.mood),
     };

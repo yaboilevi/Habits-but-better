@@ -9,6 +9,7 @@
   const monthName = k => pd(k + '-01').toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
   const weekStart = s => { const d = pd(s); d.setDate(d.getDate() - d.getDay()); return ymd(d); };
   let S, G, R;
+  const streakApi = () => window.Streak;
 
   // ---------- tooltip (hover + keyboard focus) ----------
   const tip = document.createElement('div');
@@ -38,7 +39,7 @@
       R.forEach(d => { if (applies(h, d.date)) { a++; if (done(S, h, d.date)) c++; } });
       let total = 0;
       for (const s in S.log) if (S.log[s][h.id]) total++;
-      return { h, a, c, rate: a ? c / a : 0, streak: streak(S, h), total };
+      return { h, a, c, rate: a ? c / a : 0, streak: streakApi().computeStreakScore([h], S.log, today()).score, total };
     });
   }
   function totals() {
@@ -49,7 +50,7 @@
     });
     let checks = 0;
     for (const s in S.log) for (const id in S.log[s]) checks++;
-    const best = Math.max(0, ...habitStats().map(x => x.streak));
+    const best = streakApi().computeStreakScore(S.habits, S.log, today()).score;
     return { A, C, F, n: R.length, longest, checks, best, rate: A ? C / A : 0, full: F / R.length };
   }
 
@@ -71,7 +72,7 @@
       c.appendChild(d);
     }
   }
-  const svgOpen = (w, h, label) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label)}">`;
+  const svgOpen = (w, h, label, role = 'img') => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="${role}" aria-label="${esc(label)}">`;
   function niceMax(m) {
     if (m <= 0) return 1;
     const p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p;
@@ -89,11 +90,11 @@
     const ticks = [...new Set([0, top / 2, top].map(v => o.int ? Math.round(v) : v))];
     const band = pw / n, bw = Math.max(3, Math.min(o.bw || 26, band * 0.62)), rx = Math.min(5, bw / 2);
     const step = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(pw / 52))));
-    let s = svgOpen(w, H, o.label) + grid(ticks, pl, pw, y, o.fmt);
+    let s = svgOpen(w, H, o.label, 'group') + grid(ticks, pl, pw, y, o.fmt);
     items.forEach((it, i) => {
       const cx = pl + band * (i + 0.5), v = it.value || 0;
       if (v > 0) s += `<rect class="bar ${o.cls}" x="${cx - bw / 2}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="${rx}"/>`;
-      s += `<rect class="hit" tabindex="0" data-tip="${esc(it.tip)}" x="${pl + band * i}" y="${pt}" width="${band}" height="${ph}"/>`;
+      s += `<rect class="hit" tabindex="0" role="img" aria-label="${esc(it.tip)}" data-tip="${esc(it.tip)}" x="${pl + band * i}" y="${pt}" width="${band}" height="${ph}"/>`;
       if (i % step === 0) s += `<text class="ax" x="${cx}" y="${H - 8}" text-anchor="middle">${esc(it.label)}</text>`;
     });
     return s + '</svg>';
@@ -132,12 +133,12 @@
     const y = v => pt + ph * (1 - v);
     const band = pw / n, bw = Math.max(3, Math.min(24, band * 0.6)), rx = Math.min(5, bw / 2);
     const step = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(pw / 60))));
-    let s = svgOpen(w, H, `Consistency, ${n} ${weekly ? 'weeks' : 'days'}`) + grid([0, 0.5, 1], pl, pw, y, v => Math.round(v * 100) + '%');
+    let s = svgOpen(w, H, `Consistency, ${n} ${weekly ? 'weeks' : 'days'}`, 'group') + grid([0, 0.5, 1], pl, pw, y, v => Math.round(v * 100) + '%');
     items.forEach((it, i) => {
       const cx = pl + band * (i + 0.5);
       s += `<rect class="bar c1" x="${cx - bw / 2}" y="${y(it.rate)}" width="${bw}" height="${Math.max(0, y(0) - y(it.rate))}" rx="${rx}"/>`;
       s += `<circle class="dot" cx="${cx}" cy="${y(it.full)}" r="3.5"/>`;
-      s += `<rect class="hit" tabindex="0" data-tip="${esc(it.tip)}" x="${pl + band * i}" y="${pt}" width="${band}" height="${ph}"/>`;
+      s += `<rect class="hit" tabindex="0" role="img" aria-label="${esc(it.tip)}" data-tip="${esc(it.tip)}" x="${pl + band * i}" y="${pt}" width="${band}" height="${ph}"/>`;
       if (i % step === 0) s += `<text class="ax" x="${cx}" y="${H - 8}" text-anchor="middle">${esc(it.label)}</text>`;
     });
     s += '</svg>';
@@ -155,7 +156,7 @@
   function ring(v, big, label, sub, cls) {
     v = clamp(v);
     const tp = `${label}: ${big} (${sub})`;
-    return `<figure class="ring" tabindex="0" data-tip="${esc(tp)}"><svg viewBox="0 0 120 120" width="112" height="112" role="img" aria-label="${esc(tp)}"><circle class="rt" cx="60" cy="60" r="50" pathLength="100"/><circle class="rv ${cls}" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="${(v * 100).toFixed(2)} 100" transform="rotate(-90 60 60)"/><text class="rp" x="60" y="66" text-anchor="middle">${esc(big)}</text></svg><figcaption><b>${esc(label)}</b><small>${esc(sub)}</small></figcaption></figure>`;
+    return `<figure class="ring" tabindex="0" aria-label="${esc(tp)}" data-tip="${esc(tp)}"><svg viewBox="0 0 120 120" width="112" height="112" role="img" aria-label="${esc(tp)}"><circle class="rt" cx="60" cy="60" r="50" pathLength="100"/><circle class="rv ${cls}" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="${(v * 100).toFixed(2)} 100" transform="rotate(-90 60 60)"/><text class="rp" x="60" y="66" text-anchor="middle">${esc(big)}</text></svg><figcaption><b>${esc(label)}</b><small>${esc(sub)}</small></figcaption></figure>`;
   }
   function renderRings(t) {
     const target = t.best >= 30 ? Math.ceil(t.best / 30) * 30 : 30;
@@ -183,12 +184,12 @@
   function renderHabits(hs) {
     const list = hs.slice().sort((x, y) => y.rate - x.rate);
     const maxS = Math.max(1, ...hs.map(x => x.streak)), maxT = Math.max(1, ...hs.map(x => x.total));
-    const bar = (label, frac, val, tp, cls) => `<div class="hrow"><span class="hl">${label}</span><div class="htrack" tabindex="0" data-tip="${esc(tp)}"><div class="hfill ${cls}" style="width:${Math.round(clamp(frac) * 100)}%"></div></div><span class="hv">${val}</span></div>`;
+    const bar = (label, frac, val, tp, cls) => `<div class="hrow"><span class="hl">${label}</span><div class="htrack" tabindex="0" role="img" aria-label="${esc(tp)}" data-tip="${esc(tp)}"><div class="hfill ${cls}" style="width:${Math.round(clamp(frac) * 100)}%"></div></div><span class="hv">${val}</span></div>`;
     const html = list.map(x => {
       const nm = x.h.name;
       return `<div class="hcard"><div class="hname">${esc(nm)} <small>${esc(schedLabel(x.h))}</small></div>` +
         bar('Done', x.rate, pct(x.c, x.a), `${nm}: ${pct(x.c, x.a)} done (${x.c} of ${x.a} due)`, 'c1') +
-        bar('Streak', x.streak / maxS, plural(x.streak, 'day'), `${nm}: current streak ${plural(x.streak, 'day')}`, 'c2') +
+        bar('Current streak', x.streak / maxS, plural(x.streak, 'day'), `${nm}: current streak ${plural(x.streak, 'day')}`, 'c2') +
         bar('Total', x.total / maxT, String(x.total), `${nm}: ${plural(x.total, 'check-in')} total`, 'c3') +
         '</div>';
     }).join('');
@@ -294,10 +295,10 @@
     let off = 0, arcs = `<circle class="rt" cx="100" cy="100" r="72"/>`;
     segs.forEach(([k, v, c]) => {
       const q = n ? 100 * v / n : 0;
-      arcs += `<circle class="seg ${c}" cx="100" cy="100" r="72" pathLength="100" stroke-dasharray="${q.toFixed(2)} 100" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 100 100)" tabindex="0" data-tip="${esc(`${k}: ${v} of ${n} days (${pct(v, n)})`)}"/>`;
+      arcs += `<circle class="seg ${c}" cx="100" cy="100" r="72" pathLength="100" stroke-dasharray="${q.toFixed(2)} 100" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 100 100)" tabindex="0" role="img" aria-label="${esc(`${k}: ${v} of ${n} days (${pct(v, n)})`)}" data-tip="${esc(`${k}: ${v} of ${n} days (${pct(v, n)})`)}"/>`;
       off += q;
     });
-    const html = `<svg class="donut" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Followed ${f}, partial ${p}, missed ${m} days">${arcs}<text class="dc" x="100" y="100" text-anchor="middle">${pct(f, n)}</text><text class="dl" x="100" y="120" text-anchor="middle">followed</text></svg>`;
+    const html = `<svg class="donut" viewBox="0 0 200 200" width="200" height="200" role="group" aria-label="Followed ${f}, partial ${p}, missed ${m} days">${arcs}<text class="dc" x="100" y="100" text-anchor="middle">${pct(f, n)}</text><text class="dl" x="100" y="120" text-anchor="middle">followed</text></svg>`;
     fill('c-donut', {
       html,
       legend: [{ cls: 'c1', label: `Followed ${f}` }, { cls: 'c2', label: `Partial ${p}` }, { cls: 'cn', label: `Missed ${m}` }],
@@ -376,6 +377,8 @@
     load();
     const ok = hasData();
     $('#empty').hidden = ok; $('#grid').hidden = !ok; $('#tiles').hidden = !ok;
+    $('#streak-rule').hidden = !ok;
+    if (ok) $('#streak-rule').textContent = streakApi().streakRuleText();
     if (!ok) {
       $('#range').textContent = 'No data yet';
       $('#empty-msg').textContent = S.habits.length

@@ -1,0 +1,48 @@
+/* Original: one small, simple set of motion. Screen only, and only when the system does not ask for reduced motion.
+   The other themes have their own files. Hooks (is-new, is-ticked, is-changed...) are explained in app/motion.js. */
+@keyframes basic-pop { 50% { transform: scale(1.18); } }
+@keyframes basic-grow { from { width: var(--was, 0%); } }
+@keyframes basic-fill { from { transform: scaleX(0); } }
+@keyframes basic-rise { from { transform: scaleY(0); } }
+@keyframes basic-settle { from { opacity: 0; transform: translateY(8px); } }
+@keyframes basic-next { from { opacity: 0; transform: translateX(12px); } }
+@keyframes basic-prev { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes basic-dim { from { opacity: 0; } }
+@keyframes basic-draw { from { stroke-dasharray: 0 400; } }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-theme="original"] {
+    /* links that act as buttons, and the +. Buttons already lift and press in dash.css. */
+    & :is(.back, .ms-btn, .app-tabs a) { transition: background-color 0.15s, transform 0.15s ease-out; }
+    & :is(.back, .ms-btn:not(:disabled)):hover { transform: translateY(-1px); }
+    & :is(.back, .ms-btn:not(:disabled), .app-tabs a):active { transform: scale(0.97); }
+    & .fab-toggle:hover > span { transform: rotate(90deg); }
+    & #prev:hover { transform: translateX(-2px); }
+    & #next:hover { transform: translateX(2px); }
+
+    /* fields: a soft ring on focus, and a small pop when a box is ticked */
+    & :is(input, select) { transition: border-color 0.15s, box-shadow 0.15s; }
+    & .w :is(input:not([type="checkbox"]), select):focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--moss) 22%, transparent); }
+    & .is-ticked input, & .widget-list input:checked:focus { animation: basic-pop 0.2s ease-out; }
+    & .chip[aria-pressed="true"]:focus, & .face[aria-pressed="true"]:focus { animation: basic-pop 0.2s ease-out; }
+    & .msg:not(:empty) { animation: basic-settle 0.2s ease-out; }
+
+    /* the calendar, and whatever just changed */
+    & #grid.turn-next { animation: basic-next 0.2s ease-out; }
+    & #grid.turn-prev { animation: basic-prev 0.2s ease-out; }
+    & :is(.day, .wdot).is-changed, & .wd.is-changed .wdot { animation: basic-pop 0.25s ease-out; }
+    & .is-new { animation: basic-settle 0.25s ease-out; }
+    & :is(.big, .big-s, .kpi, #mood-now).is-changed { animation: basic-settle 0.25s ease-out; }
+    & .bar > i.is-changed { animation: basic-grow 0.4s ease-out; }
+
+    /* cards and charts, once per page */
+    &[data-arriving] :is(section.w, .card, .tile) { animation: basic-settle 0.25s ease-out backwards; }
+    &[data-arriving] :is(section.w, .card, .tile):nth-child(2) { animation-delay: 0.04s; }
+    &[data-arriving] :is(section.w, .card, .tile):nth-child(n + 3) { animation-delay: 0.08s; }
+    &[data-arriving] :is(.bar > i, .hfill) { transform-origin: left; animation: basic-fill 0.5s ease-out; }
+    &[data-arriving] rect.bar { transform-box: fill-box; transform-origin: bottom; animation: basic-rise 0.4s ease-out; }
+    &[data-arriving] :is(.rf, .rv) { animation: basic-draw 0.5s ease-out; }
+    & details[open] > :not(summary) { animation: basic-settle 0.2s ease-out; }
+    & .tip:not([hidden]) { animation: basic-dim 0.12s ease-out; }
+  }
+}

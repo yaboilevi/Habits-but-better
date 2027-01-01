@@ -1,29 +1,218 @@
-/* OLED Mono: true black, one mint accent, numbers set in a monospace face. Light variant keeps the mono numbers. */
+/* Watch Face: a smartwatch dial on true black. Thin sans numerals as the hero, hairline card edges with no
+   fills, round day marks, ring progress, pill buttons with one mint accent. Card titles are small tracked
+   labels. Dark is the default look; the light variant is a white dial with the same layout. */
 :root {
-  --paper: #f4f4f6; --card: #ffffff; --ink: #0b0b0d; --mute: #4a4a55; --line: #6b6b76;
-  --moss: #00714f; --moss-soft: #d2f5e6; --ochre: #7a5200; --ochre-soft: #fbeccc;
-  --clay: #b3261e; --clay-soft: #f9d6d2; --field: #ffffff; --r: 12px;
-  --full: #d2f5e6; --full-line: #00714f; --partial: #fbeccc; --partial-line: #7a5200;
-  --missed: #f9d6d2; --missed-line: #b3261e; --font-num: Consolas, "Cascadia Mono", ui-monospace, monospace;
+  --paper: #f2f2f6; --card: #ffffff; --field: #ffffff; --ink: #111114; --mute: #62626b; --line: #d6d6dd;
+  --moss: #0a8c66; --moss-soft: #d6f3e7; --ochre: #9a6a00; --ochre-soft: #fbeccc;
+  --clay: #c2402f; --clay-soft: #fbe1dd; --tile: #f0f0f5; --r: 24px; --on-ochre: #111114;
+  --on-moss: #ffffff; --sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
 }
 html.dark {
-  --paper: #000000; --card: #0c0c0e; --ink: #f5f5f5; --mute: #a8a8b0; --line: #6e6e78;
-  --moss: #7cf3c8; --moss-soft: #1f5a3a; --ochre: #ffd166; --ochre-soft: #6a5300;
-  --clay: #ff8a80; --clay-soft: #6b2424; --field: #050507; --r: 12px;
-  --full: #1f5a3a; --full-line: #7cf3c8; --partial: #6a5300; --partial-line: #ffd166;
-  --missed: #6b2424; --missed-line: #ff8a80;
+  --paper: #1c1c20; --card: #25252a; --field: #25252a; --ink: #f2f2f4; --mute: #a4a4ac; --line: #3d3d45;
+  --moss: #7cf3c8; --moss-soft: #0f2a22; --ochre: #ffd166; --ochre-soft: #2a2208;
+  --clay: #ff7a6b; --clay-soft: #2a100d; --tile: #34343c; --on-ochre: #000000; --on-moss: #000000;
 }
-body { font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
-.w { box-shadow: none; }
-.day .n, .wdot, .big, .big-s, #streak-list b, .kpi, .bar, .habit small, .tick small {
-  font-family: var(--font-num); font-variant-numeric: tabular-nums;
+
+/* page */
+body { font: 16px/1.5 var(--sans); background: var(--paper); color: var(--ink); font-variant-numeric: tabular-nums; }
+h1, h2 { font-family: var(--sans); }
+:focus-visible { outline: 2px solid var(--moss); outline-offset: 3px; }
+
+/* header: a large light title and a small date line, like a watch face */
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 28px clamp(14px, 3vw, 32px) 18px; border: 0; }
+.brand h1 { font-size: clamp(30px, 5vw, 40px); line-height: 1; font-weight: 200; letter-spacing: -.03em; color: var(--ink); }
+.brand h1 span { font-weight: 700; color: var(--moss); }
+.brand p { margin: 8px 0 0; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .16em; color: var(--mute); }
+
+/* buttons: outlined capsules, filled mint for the main action */
+.btn {
+  min-height: 42px; min-width: 42px; padding: 0 18px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: transparent; color: var(--ink);
+  font: 500 14px/1 var(--sans); text-transform: none; letter-spacing: .01em; box-shadow: none; transform: none;
 }
-.big, .big-s { color: var(--moss); font-weight: 600; }
-/* a 2px mint ring with offset for keyboard focus */
-:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
-.day.st-full, html.dark .day.st-full { background: var(--full); border-color: var(--full-line); }
-.day.st-partial, html.dark .day.st-partial { background: var(--partial); border-color: var(--partial-line); }
-.day.st-missed, html.dark .day.st-missed { background: var(--missed); border-color: var(--missed-line); }
-.k-full { background: var(--full); }
-.k-partial { background: var(--partial); }
-.k-missed { background: var(--missed); }
+.btn:hover { border-color: var(--ink); background: var(--tile); }
+.btn:active { transform: scale(.97); }
+.btn:disabled, .btn:disabled:hover { opacity: .4; border-color: var(--line); background: transparent; }
+.btn.primary, html.dark .btn.primary { background: var(--moss); color: var(--on-moss); border-color: var(--moss); }
+.btn.primary:hover { background: var(--moss); color: var(--on-moss); border-color: var(--ink); filter: brightness(1.08); }
+.btn.ghost { border-color: transparent; color: var(--mute); }
+.btn.ghost:hover { color: var(--ink); border-color: var(--line); background: transparent; }
+.btn.icon-btn { font-size: 22px; font-weight: 300; padding: 0; }
+
+/* FAB: a round dial button with a mint ring */
+.btn.fab-toggle {
+  width: 60px; height: 60px; min-width: 60px; border-radius: 50%; font-size: 34px; font-weight: 200;
+  background: var(--card); color: var(--moss); border: 2px solid var(--moss);
+}
+.btn.fab-toggle:hover { background: var(--moss); color: var(--on-moss); }
+.fab-item { background: var(--card); }
+.fab-scrim { background: color-mix(in srgb, var(--paper) 80%, transparent); }
+
+/* fields: underline only, like a watch setting */
+input, select {
+  min-height: 44px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+  background: transparent; color: var(--ink); font: 17px var(--sans); padding: 8px 2px;
+}
+input:focus-visible, select:focus-visible { outline: none; border-bottom: 2px solid var(--moss); }
+label, legend { font: 500 12px/1.3 var(--sans); text-transform: uppercase; letter-spacing: .14em; color: var(--mute); }
+.msg { color: var(--clay); font-weight: 500; }
+.empty, .sub, .kpi, .gmeta, .streak-rule, .band-note { color: var(--mute); }
+
+/* chips and faces: round, filled when on */
+.chip { border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--mute); font: 500 13px var(--sans); }
+.chip[aria-pressed="true"], html.dark .chip[aria-pressed="true"] {
+  background: var(--moss); color: var(--on-moss); border-color: var(--moss); box-shadow: none;
+}
+.face { border: 0; border-radius: 50%; background: transparent; }
+.face:hover { background: var(--tile); }
+.face[aria-pressed="true"] { background: var(--tile); box-shadow: 0 0 0 2px var(--moss); outline: none; }
+
+/* cards: hairline outline, no fill, tracked label titles */
+.w {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: none;
+  padding: 22px; min-width: 0;
+}
+.w h2 {
+  font: 600 12px/1.3 var(--sans); text-transform: uppercase; letter-spacing: .18em; color: var(--mute); margin-bottom: 16px;
+}
+.w-cal { padding: 22px 18px; }
+.cal-head h2 { font: 300 26px var(--sans); letter-spacing: -.01em; color: var(--ink); text-transform: none; }
+.cal-head #goto-today { font-size: 13px; }
+
+/* calendar: circles; done is a filled mint dot, partial a mint ring, missed a red ring */
+.dow span { font: 500 11px var(--sans); text-transform: uppercase; letter-spacing: .12em; color: var(--mute); }
+.day {
+  min-height: 84px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); box-shadow: none;
+}
+.day:hover { background: var(--tile); }
+html.dark .btn:hover, html.dark .btn.primary:hover, html.dark .btn.fab-toggle:hover { background: var(--tile); color: var(--ink); filter: none; }
+.day .n { font: 300 17px var(--sans); }
+.day .g { font-size: 11px; color: var(--moss); }
+.day.st-full { background: var(--moss); color: var(--on-moss); }
+.day.st-full .n, .day.st-full .g { color: var(--on-moss); }
+.day.st-partial { box-shadow: inset 0 0 0 2px var(--moss); }
+.day.st-partial .g { color: var(--moss); }
+.day.st-missed { box-shadow: inset 0 0 0 1px var(--clay); }
+.day.st-missed .g { color: var(--clay); }
+.day.is-today { outline: 1px solid var(--ink); outline-offset: 2px; }
+.day.is-today .n { font-weight: 600; }
+.day.is-sel { outline: 2px solid var(--moss); outline-offset: 3px; }
+.legend { border-top: 1px solid var(--line); font: 500 12px var(--sans); text-transform: none; letter-spacing: .02em; color: var(--mute); }
+.legend i { border-radius: 50%; }
+
+/* habits: rows with hairline dividers */
+.habit { border-bottom: 1px solid var(--line); }
+.tick input { border-radius: 50%; accent-color: var(--moss); }
+.tick .hn { font-size: 16px; }
+.habit.off .hn { color: var(--mute); }
+
+/* streaks: a thin, large numeral */
+.big { font: 200 96px/.9 var(--sans); color: var(--ink); letter-spacing: -.05em; }
+.best span:last-child { font: 500 12px var(--sans); text-transform: uppercase; letter-spacing: .14em; color: var(--mute); }
+#streak-list li { border-bottom: 1px solid var(--line); }
+#streak-list b { font: 300 18px var(--sans); color: var(--ink); }
+.bar:not(rect) { height: 4px; border-radius: 999px; background: var(--line); }
+.bar i { border-radius: 999px; background: var(--moss); }
+
+/* goals */
+.goal { border-bottom: 1px solid var(--line); }
+.goal-top strong { font-weight: 500; }
+.goal.is-done .bar i { background: var(--ochre); }
+.goal-form { border-top: 1px solid var(--line); }
+.gmeta { font: 500 11px var(--sans); text-transform: uppercase; letter-spacing: .12em; }
+.goal.late .gmeta { color: var(--clay); }
+
+/* extras band */
+.h2sub { font: 500 11px var(--sans); text-transform: uppercase; letter-spacing: .12em; color: var(--mute); }
+.nx { font: 300 20px var(--sans); margin: 0 0 10px; }
+.big-s { font: 200 56px/.95 var(--sans); color: var(--moss); margin: 0; }
+.big-s span { font: 400 14px var(--sans); color: var(--mute); }
+.badge {
+  background: transparent; color: var(--ochre); border: 1px solid var(--ochre); border-radius: 999px;
+  box-shadow: none; transform: none; font: 500 12px var(--sans); text-transform: uppercase; letter-spacing: .1em; padding: 3px 12px;
+}
+.kv dt { font: 500 11px var(--sans); text-transform: uppercase; letter-spacing: .12em; }
+.rt { stroke: var(--line); }
+.rf { stroke: var(--moss); stroke-linecap: round; }
+.pace { border-bottom: 1px solid var(--line); }
+.pace .ps { font: 300 22px var(--sans); }
+.pace.behind .ps { color: var(--clay); }
+.band-note a { color: var(--moss); }
+
+/* week strip: small dials */
+.wd { font: 500 11px var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--mute); }
+.wdot { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: transparent; font: 400 14px var(--sans); }
+.wd.st-full .wdot { background: var(--moss); color: var(--on-moss); border-color: var(--moss); }
+.wd.st-partial .wdot { border: 2px solid var(--moss); color: var(--moss); }
+.wd.st-missed .wdot { border-color: var(--clay); color: var(--clay); }
+.wd.st-open .wdot { border-style: dashed; }
+.wd.st-upcoming .wdot { border-style: dotted; color: var(--mute); }
+.wd[aria-current="date"] .wl { color: var(--ink); font-weight: 600; }
+
+/* mobile tabs: a dial strip */
+.skip-link { border-radius: 999px; }
+.app-tabs { background: var(--card); border-top: 1px solid var(--line); }
+.app-tabs a { font: 500 14px var(--sans); color: var(--mute); border-radius: 999px; }
+.app-tabs a[aria-current="page"] { color: var(--on-moss); background: var(--moss); }
+
+/* Motion: hovering swells the control and gives it a faint mint halo; pressing shrinks it to a dot.
+   Anything that opens sweeps in from the centre like a watch dial lighting up. */
+:root { --enter: oled-sweep; --enter-dur: 480ms; --enter-ease: cubic-bezier(.4, 0, .2, 1); }
+@keyframes oled-sweep {
+  0% { opacity: 0; clip-path: circle(0% at 50% 50%); }
+  100% { opacity: 1; clip-path: circle(150% at 50% 50%); }
+}
+.btn:hover { transform: scale(1.03); box-shadow: 0 0 18px -6px var(--moss); }
+.btn:active { transform: scale(.93); box-shadow: none; transition-duration: 60ms; }
+.chip:hover, .face:hover, .icon:hover, .day:hover { transform: scale(1.08); }
+.chip:active, .face:active, .icon:active, .day:active { transform: scale(.88); }
+
+/* Audit fixes (sizing, spacing, focus). */
+/* 900 to 1023px: the calendar was squeezed into a third column (day cells 17px wide); give it a full row.
+   From 1024px up the base three-column board already puts the calendar on a full top row. */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "cal cal" "habits streak" "habits goals"; }
+}
+/* 1100px and up: the five-column band is too narrow for seven 34px week dials; the week card spans two columns. */
+@media (min-width: 1100px) {
+  .band > section:nth-of-type(4) { grid-column: span 2; }
+}
+/* touch: 44px minimum for buttons, chips and calendar days */
+@media (pointer: coarse) {
+  .btn { min-height: 44px; min-width: 44px; }
+  .chip { min-height: 44px; }
+  .day { min-width: 44px; }
+}
+/* checkboxes and colour swatches in Settings had no visible focus ring (hairline on black) */
+input[type="checkbox"]:focus-visible, input[type="color"]:focus-visible { outline: 2px solid var(--moss); outline-offset: 3px; }
+
+/* Drag: pick-up and put-down */
+:root { --drop-dur: 420ms; --drop-ease: cubic-bezier(.2, .7, .2, 1); }
+/* pick-up: the mint ring expands out from the card edge and a soft halo grows, like a crown being pulled; holds while held */
+.w.is-lifted { animation: wf-crown-pull 260ms cubic-bezier(.2, .7, .2, 1) forwards; }
+@keyframes wf-crown-pull {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(124, 243, 200, 0); }
+  60% { transform: scale(1.02); box-shadow: 0 0 0 3px var(--moss), 0 0 34px 8px color-mix(in srgb, var(--moss) 28%, transparent); }
+  100% { transform: scale(1.02); box-shadow: 0 0 0 2px var(--moss), 0 0 26px 4px color-mix(in srgb, var(--moss) 22%, transparent); }
+}
+/* put-down: the dial re-seats; a mint ring sweeps in from outside and closes around the card, then clears */
+.w.is-dropping { animation: wf-seat-sweep var(--drop-dur) var(--drop-ease); }
+@keyframes wf-seat-sweep {
+  0% { transform: scale(1.02); box-shadow: 0 0 0 16px rgba(124, 243, 200, 0), 0 0 0 0 transparent; }
+  45% { transform: scale(1); box-shadow: 0 0 0 1px var(--moss), 0 0 0 0 transparent; }
+  100% { transform: none; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w.is-lifted, .w.is-dropping { animation: none; }
+}
+
+/* Desktop sidebar (601px and up): a hairline column with outlined capsule links. */
+@media (min-width: 601px) {
+  .sidebar { background: var(--paper); border-right: 1px solid var(--line); }
+  .sidebar .fab-item, .sidebar .back {
+    border: 1px solid var(--line); border-radius: 999px; background: transparent; box-shadow: none;
+    font: 500 14px/1.2 var(--sans); letter-spacing: .01em; text-transform: none; color: var(--ink); padding: 10px 18px;
+  }
+  .sidebar .fab-item:hover, .sidebar .back:hover { border-color: var(--ink); background: var(--tile); color: var(--ink); }
+}

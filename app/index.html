@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="A calm habit tracker that saves everything on this device. Track daily, weekly and monthly habits, see your streaks, and check your pace against goals.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
@@ -21,24 +21,45 @@
 <link rel="stylesheet" href="dash.css">
 <link rel="stylesheet" href="settings.css">
 <link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="sidebar.css">
+<link rel="stylesheet" href="motion/original.css">
+<link rel="stylesheet" href="motion/paper-and-ink.css">
+<link rel="stylesheet" href="motion/swiss-grid.css">
+<link rel="stylesheet" href="motion/warm-earth-dark.css">
+<link rel="stylesheet" href="motion/soft-pastel.css">
+<link rel="stylesheet" href="motion/oled-mono.css">
+<link rel="stylesheet" href="motion/retro-terminal.css">
+<link rel="stylesheet" href="motion/high-contrast.css">
+<script src="motion.js"></script>
 <script src="../js/theme.js"></script>
 <script>try{var _t=JSON.parse(localStorage.getItem('habits-theme'));if(_t&&_t.file){var _l=document.createElement('link');_l.rel='stylesheet';_l.id='theme-css';_l.href=_t.file;document.head.appendChild(_l)}}catch(e){}</script>
 </head>
 <body>
+<div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
+<a class="skip-link" href="#main-board">Skip to habits</a>
 <header class="top">
   <div class="brand">
     <h1>Habits<span>, but better</span></h1>
     <p id="today-line"></p>
   </div>
-  <div class="top-actions">
-    <button class="btn ghost theme-btn" id="theme" type="button" aria-label="Toggle dark mode">&#9680;</button>
-    <a class="btn ghost" href="stats.html">Stats</a>
-    <a class="btn ghost" href="research.html" target="_blank" rel="noopener">Research</a>
-    <button class="btn ghost" id="open-settings" type="button" aria-haspopup="dialog">Settings</button>
-  </div>
 </header>
+<p class="sr-only" id="layout-msg" role="status"></p>
 
-<main class="board">
+<div class="fab sidebar" id="fab">
+  <div class="fab-scrim" id="fab-scrim" hidden></div>
+  <ul class="fab-items" id="fab-items" hidden>
+    <li><a class="btn ghost fab-item" href="stats.html">Stats</a></li>
+    <li><a class="btn ghost fab-item" href="research.html" target="_blank" rel="noopener">Research<span class="sr-only"> (opens in a new tab)</span></a></li>
+    <li><button class="btn ghost fab-item" id="open-settings" type="button" aria-haspopup="dialog">Settings</button></li>
+    <li><button class="btn ghost fab-item" id="edit-layout" type="button" aria-pressed="false">Customize widgets</button></li>
+    <li><button class="btn ghost fab-item" id="reset-layout" type="button" hidden>Reset layout</button></li>
+  </ul>
+  <button class="btn primary fab-toggle" id="fab-toggle" type="button" aria-expanded="false" aria-controls="fab-items" aria-label="Actions">
+    <span aria-hidden="true">+</span>
+  </button>
+</div>
+
+<main class="board" id="main-board">
   <section class="w w-habits" aria-labelledby="h-habits">
     <h2 id="h-habits">Habits</h2>
     <form id="habit-form" class="stack">
@@ -64,7 +85,7 @@
     <ul id="habit-list" class="list"></ul>
   </section>
 
-  <section class="w w-cal" aria-labelledby="cal-title">
+  <section class="w w-cal" id="calendar" aria-labelledby="cal-title">
     <div class="cal-head">
       <button class="btn ghost icon-btn" id="prev" aria-label="Previous month">&lsaquo;</button>
       <h2 id="cal-title" aria-live="polite"></h2>
@@ -85,6 +106,7 @@
   <section class="w w-streak" aria-labelledby="h-streak">
     <h2 id="h-streak">Streaks</h2>
     <div class="best" id="best"></div>
+    <p class="streak-rule" id="streak-rule"></p>
     <ul id="streak-list" class="list"></ul>
   </section>
 
@@ -135,7 +157,7 @@
   <section class="w wx" aria-labelledby="t-mood">
     <h2 id="t-mood">Mood check-in</h2>
     <p id="mood-now"></p>
-    <div class="faces" id="faces"></div>
+    <div class="faces" id="faces" role="group" aria-labelledby="t-mood"></div>
   </section>
   <section class="w wx" aria-labelledby="t-missed">
     <h2 id="t-missed">Missed yesterday</h2>
@@ -157,8 +179,16 @@
   <p class="band-note">Monthly summary and habit research are on the <a href="stats.html">Stats</a> page.</p>
 </section>
 
+<nav class="app-tabs" aria-label="Main">
+  <a href="index.html" aria-current="page">Today</a>
+  <a href="index.html#calendar">Calendar</a>
+  <a href="stats.html">Stats</a>
+</nav>
+
 <script src="data.js"></script>
 <script src="widgets.js"></script>
+<script src="streak.js"></script>
+<script src="fab.js"></script>
 <script src="dash.js"></script>
 <script src="themes/themes.js"></script>
 <script src="backup.js"></script>

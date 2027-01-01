@@ -7,3 +7,52 @@
 .widget-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; }
 .widget-list label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; color: var(--ink); }
 .widget-list input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; flex: none; accent-color: var(--moss); }
+
+/* Dashboard layout: custom order and sizes (only once the layout differs from the default). */
+/* A custom order lets the other widgets flow in order; the calendar keeps its named area so it stays on top. */
+.board.is-custom > .w:not(.w-cal) { grid-area: auto; }
+.band > .band-note { order: 999; }
+@media (min-width: 600px) {
+  .w.sz-wide { grid-column: span 2; }
+  .w.sz-tall { grid-row: span 2; }
+}
+.w-off { opacity: .6; border-style: dashed; }
+.w-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 6px; border: 1px dashed var(--line); border-radius: 10px; }
+.w-tools .btn { min-height: 44px; padding: 0 10px; font-size: 14px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* mobile: bottom bar (phones, 600px and below). Hidden on wider screens. */
+.app-tabs { display: none; }
+@media (max-width: 600px) {
+  body { padding-bottom: 72px; }
+  .app-tabs {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    gap: 4px; padding: 6px 8px;
+    background: var(--card, var(--panel)); border-top: 1px solid var(--line, var(--border));
+  }
+  .app-tabs a {
+    flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0;
+    padding: 8px 4px; border-radius: 10px; color: var(--ink, var(--text));
+    text-decoration: none; font-size: 14px;
+  }
+  .app-tabs a[aria-current="page"] { background: var(--moss-soft, var(--line)); font-weight: 600; }
+}
+
+/* Drag to rearrange (edit mode). Theme files style the moment itself: .is-lifted for the pick-up and
+   .is-dropping for the put-down, using the --drop-dur and --drop-ease variables. The defaults here are plain. */
+body.is-editing .w { cursor: grab; touch-action: none; user-select: none; position: relative; }
+body.is-dragging-widget, body.is-dragging-widget * { cursor: grabbing !important; user-select: none !important; }
+.w.is-lifted { box-shadow: 0 18px 28px -14px rgba(0, 0, 0, .45); opacity: .96; }
+.w.is-drop-target { outline: 3px dashed var(--ink); outline-offset: 5px; }
+.w.is-dropping { animation: wd-settle var(--drop-dur, 260ms) var(--drop-ease, ease-out); }
+@keyframes wd-settle { from { transform: scale(1.03); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .w.is-dropping { animation: none; } }
+
+/* mobile: touch and safe area */
+@media (max-width: 600px) {
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .app-tabs { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .app-tabs a { min-height: 44px; }
+}
+@media (pointer: coarse) {
+  .w-min { min-height: 44px; }
+}

@@ -41,7 +41,7 @@
       if (s === sel) cls.push('is-sel');
       const dots = a.map(h => '<i class="' + (done(S, h, s) ? 'on' : '') + '"></i>').join('');
       cells.push('<button type="button" class="' + cls.join(' ') + '" data-date="' + s + '" aria-pressed="' + (s === sel) +
-        '" aria-label="' + fmtDay(s) + ', ' + k + ' of ' + a.length + ' done"><span class="n">' + d + '</span><span class="g" aria-hidden="true"></span><span class="dots">' + dots + '</span></button>');
+        '" aria-label="' + fmtDay(s) + ', ' + STATE_TXT[st] + ', ' + k + ' of ' + a.length + ' done"><span class="n">' + d + '</span><span class="g" aria-hidden="true"></span><span class="dots">' + dots + '</span></button>');
     }
     $('#grid').innerHTML = cells.join('');
   }
@@ -59,10 +59,18 @@
     }).join('');
   }
 
+  // Score and rule come from streak.js (window.Streak). Falls back to the best single-habit streak if it is not loaded.
+  function streakApi() {
+    return (typeof window !== 'undefined' && window.Streak) || null;
+  }
+
   function renderStreak() {
-    const rows = S.habits.map(h => ({ h, n: streak(S, h) }));
+    const api = streakApi();
+    const rows = S.habits.map(h => ({ h, n: api ? api.computeStreakScore([h], S.log, today()).score : streak(S, h) }));
     const best = rows.reduce((m, r) => Math.max(m, r.n), 0);
-    $('#best').innerHTML = '<span class="big">' + best + '</span><span>' + (best === 1 ? 'day' : 'days') + ' current best</span>';
+    const score = api ? api.computeStreakScore(S.habits, S.log, today()).score : best;
+    $('#best').innerHTML = '<span class="big">' + score + '</span><span>' + (score === 1 ? 'day' : 'days') + ' current best</span>';
+    $('#streak-rule').textContent = api ? api.streakRuleText() : '';
     const max = Math.max(best, 1);
     $('#streak-list').innerHTML = rows.length
       ? rows.map(r => '<li><span class="sn">' + esc(r.h.name) + '</span><span class="bar"><i style="width:' + Math.round(r.n / max * 100) +
@@ -179,6 +187,8 @@
         lotSpinning = false;
         box.removeAttribute('aria-busy');
         lottery = result || null;
+        const picked = result ? S.habits.find(x => x.id === result) : null;
+        announce(picked ? 'Picked ' + picked.name : 'Nothing left to pick');
         renderLottery();
         if (restoreFocus) { const b = box.querySelector('[data-spin]'); if (b) b.focus(); }
         return;
@@ -197,8 +207,9 @@
       let state = st;
       if (s > T) state = a.length ? 'upcoming' : 'none';
       counts[state] = (counts[state] || 0) + 1;
-      html += '<li class="wd st-' + state + '"' + (s === T ? ' aria-current="date"' : '') + ' aria-label="' + DAYS[i] + ': ' + STATE_TXT[state] + '">' +
-        '<span class="wl">' + DAYS[i].slice(0, 1) + '</span><span class="wdot" aria-hidden="true">' + SYM[state] + '</span></li>';
+      html += '<li class="wd st-' + state + '"' + (s === T ? ' aria-current="date"' : '') + '>' +
+        '<span class="wl" aria-hidden="true">' + DAYS[i].slice(0, 1) + '</span><span class="wdot" aria-hidden="true">' + SYM[state] + '</span>' +
+        '<span class="sr-only">' + DAYS[i] + ': ' + STATE_TXT[state] + '</span></li>';
     }
     $('#week-strip').innerHTML = html;
     $('#week-caption').textContent = ['full', 'partial', 'missed', 'open', 'upcoming'].filter(k => counts[k])
@@ -288,7 +299,31 @@
     }).join('');
   }
 
+  // Screen reader status messages go to the polite live region in index.html.
+  function announce(msg) {
+    const el = document.getElementById('sr-status');
+    if (!el) return;
+    el.textContent = '';
+    setTimeout(() => { el.textContent = msg; }, 50);
+  }
+
+  // render() replaces the markup, so remember the focused control and focus its replacement afterwards.
+  function focusKey() {
+    const a = document.activeElement;
+    if (!a || a === document.body) return null;
+    if (a.id) return '#' + CSS.escape(a.id);
+    for (const at of a.attributes) if (at.name.startsWith('data-')) return '[' + at.name + '="' + CSS.escape(at.value) + '"]';
+    return null;
+  }
+
   function render() {
+    const keep = focusKey(), was = window.Motion && Motion.snap();
+    renderAll();
+    if (was) Motion.mark(was);
+    if (keep) { const n = document.querySelector(keep); if (n) n.focus(); }
+  }
+
+  function renderAll() {
     $('#today-line').textContent = fmtDay(today()) + ', ' + pd(today()).getFullYear();
     renderCal();
     renderHabits();
@@ -304,8 +339,6 @@
     renderRings();
     renderPace();
   }
-
-  $('#theme').addEventListener('click', () => toggleTheme());
 
   // Calendar
   $('#grid').addEventListener('click', e => {
@@ -326,10 +359,15 @@
   // Habit ticks, deletes, chips
   document.addEventListener('change', e => {
     const d = e.target.dataset || {};
-    if (d.tick) toggle(S, d.tick, sel);
-    else if (d.focus) toggle(S, d.focus, today());
+    let id, day;
+    if (d.tick) { id = d.tick; day = sel; }
+    else if (d.focus) { id = d.focus; day = today(); }
     else return;
+    const h = S.habits.find(x => x.id === id);
+    const wasDone = !!h && done(S, h, day);
+    toggle(S, id, day);
     saveS(S);
+    if (h) announce(h.name + (wasDone ? ' marked not done' : ' marked done') + (day === today() ? '' : ' for ' + fmtDay(day)));
     render();
   });
 
@@ -343,6 +381,7 @@
       if (h && !done(S, h, day)) toggle(S, id, day);
       lottery = null;
       saveS(S);
+      if (h) announce(h.name + ' marked done' + (day === T ? '' : ' for ' + fmtDay(day)));
       render();
     };
     if (b.dataset.next) return mark(b.dataset.next, T);
@@ -352,6 +391,7 @@
     if (b.dataset.mood !== undefined) {
       if (b.dataset.mood === 'auto') delete M[T]; else M[T] = Number(b.dataset.mood);
       saveM(M);
+      announce(M[T] === undefined ? 'Mood set to automatic' : 'Mood set to ' + MOOD_NAMES[M[T]]);
       return render();
     }
   });
@@ -375,6 +415,7 @@
       G = G.filter(g => g.habitId !== h.id);
       saveS(S);
       saveG(G);
+      announce('Deleted habit ' + h.name);
       render();
       return;
     }
@@ -384,6 +425,7 @@
       if (!g || !confirm('Delete goal "' + g.name + '"?')) return;
       G = G.filter(x => x.id !== g.id);
       saveG(G);
+      announce('Deleted goal ' + g.name);
       render();
     }
   });
@@ -405,6 +447,7 @@
     pick.clear();
     e.target.reset();
     renderChips();
+    announce('Added habit ' + name);
     render();
     $('#hname').focus();
   });
@@ -423,7 +466,79 @@
     saveG(G);
     e.target.reset();
     $('#gtarget').value = 10;
+    announce('Added goal ' + name);
     render();
+  });
+
+  // ---- Widget layout editing (move, size, show/hide, reset) ----
+  // Every control is a native button with a label, so it works from the keyboard.
+  const editBtn = $('#edit-layout'), resetBtn = $('#reset-layout'), layoutMsg = $('#layout-msg');
+  const SIZE_LABEL = { small: 'small', wide: 'wide', tall: 'tall' };
+  const SIZE_NEXT = { small: 'wide', wide: 'tall', tall: 'small' };
+  let editing = false;
+
+  function toolsOf(el) { return Array.from(el.children).find(c => c.classList.contains('w-tools')) || null; }
+
+  // Adds the controls to each widget in edit mode, keeps their labels current, and removes them otherwise.
+  function syncTools() {
+    Widgets.sections().forEach(w => {
+      let tools = toolsOf(w.el);
+      if (!editing) { if (tools) tools.remove(); return; }
+      if (!tools) {
+        tools = document.createElement('div');
+        tools.className = 'w-tools';
+        tools.setAttribute('role', 'group');
+        tools.innerHTML = '<button type="button" class="btn ghost" data-lay="up">Up</button>' +
+          '<button type="button" class="btn ghost" data-lay="down">Down</button>' +
+          '<button type="button" class="btn ghost" data-lay="size"></button>' +
+          '<button type="button" class="btn ghost" data-lay="toggle"></button>';
+        w.el.insertBefore(tools, w.el.firstChild);
+      }
+      tools.dataset.id = w.id;
+      tools.setAttribute('aria-label', 'Layout controls for ' + w.name);
+      const up = tools.querySelector('[data-lay="up"]'), down = tools.querySelector('[data-lay="down"]');
+      const size = tools.querySelector('[data-lay="size"]'), tog = tools.querySelector('[data-lay="toggle"]');
+      up.setAttribute('aria-label', 'Move ' + w.name + ' up');
+      down.setAttribute('aria-label', 'Move ' + w.name + ' down');
+      size.textContent = 'Size: ' + SIZE_LABEL[w.size];
+      size.setAttribute('aria-label', 'Size: ' + SIZE_LABEL[w.size] + '. Change ' + w.name + ' size to ' + SIZE_NEXT[w.size]);
+      tog.textContent = w.visible ? 'Hide' : 'Show';
+      tog.setAttribute('aria-label', (w.visible ? 'Hide ' : 'Show ') + w.name);
+    });
+  }
+
+  function setEditing(on) {
+    editing = on;
+    document.body.classList.toggle('is-editing', on);
+    editBtn.textContent = on ? 'Done' : 'Customize widgets';
+    editBtn.setAttribute('aria-pressed', String(on));
+    resetBtn.hidden = !on;
+    Widgets.apply();
+    syncTools();
+  }
+
+  editBtn.addEventListener('click', () => setEditing(!editing));
+  resetBtn.addEventListener('click', () => {
+    Widgets.reset();
+    syncTools();
+    layoutMsg.textContent = 'Layout reset to default.';
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-lay]');
+    if (!b) return;
+    const id = b.closest('.w-tools').dataset.id, act = b.dataset.lay;
+    const before = Widgets.sections().find(w => w.id === id);
+    if (!before) return;
+    if (act === 'up') Widgets.move(id, -1);
+    else if (act === 'down') Widgets.move(id, 1);
+    else if (act === 'size') Widgets.cycleSize(id);
+    else if (act === 'toggle') Widgets.setShown(id, !before.visible);
+    const w = Widgets.sections().find(x => x.id === id);
+    layoutMsg.textContent = act === 'up' ? 'Moved ' + w.name + ' up.' :
+      act === 'down' ? 'Moved ' + w.name + ' down.' :
+      act === 'size' ? w.name + ' is now ' + SIZE_LABEL[w.size] + '.' :
+      w.name + (w.visible ? ' shown.' : ' hidden.');
+    syncTools();
   });
 
   renderChips();

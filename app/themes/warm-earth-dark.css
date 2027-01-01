@@ -1,27 +1,276 @@
-/* Warm Earth: a lamp-lit study in browns and amber. Dark by default; light variant uses the same amber family. */
+/* Fairy Glen: a moonlit glade. Dark by default: violet night, a scatter of starlight, arched cards with
+   gold edges that glow, italic serif type, pill buttons that shine when hovered, and days marked with
+   sparkles. Light variant is the same glade at dawn: lilac mist with mint and pink. */
 :root {
-  --paper: #f6efe3; --card: #fffaf1; --ink: #2a2118; --mute: #5e5244; --line: #8a7b68;
-  --moss: #7a4f1d; --moss-soft: #d3e3c4; --ochre: #8a5a00; --ochre-soft: #f6e0a6;
-  --clay: #a8432a; --clay-soft: #f3d0c2; --field: #fffdf8; --r: 16px;
-  --full: #d3e3c4; --full-line: #4d6b3a; --partial: #f6e0a6; --partial-line: #8a5a00;
-  --missed: #f3d0c2; --missed-line: #a8432a; --shadow: 0 4px 14px rgba(60,40,15,.12);
+  --paper: #f4edfc; --card: #fffbff; --ink: #3b2259; --mute: #6a5788; --line: #d9c9ef;
+  --moss: #23806a; --moss-soft: #d2f2e4; --ochre: #a86f08; --ochre-soft: #fbe9b0;
+  --clay: #c23a7c; --clay-soft: #fbd6e8; --field: #ffffff; --r: 18px; --on-ochre: #3b2259;
+  --on-moss: #ffffff; --on-primary: #ffffff; --gold: #c99a3a; --glow: rgba(150, 110, 240, .32);
+  --violet: #7a52d6; --bg-1: rgba(255, 170, 220, .35); --bg-2: rgba(140, 230, 200, .3);
+  --star: #c99a3a;
+  --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
 }
 html.dark {
-  --paper: #1a1612; --card: #241f19; --ink: #f1e8d8; --mute: #bfb29c; --line: #7a6d5c;
-  --moss: #e0a458; --moss-soft: #3d5a3f; --ochre: #e0b050; --ochre-soft: #6b5523;
-  --clay: #f08a6b; --clay-soft: #6e3a2e; --field: #1f1a15; --r: 16px;
-  --full: #3d5a3f; --full-line: #7fb391; --partial: #6b5523; --partial-line: #e0b050;
-  --missed: #6e3a2e; --missed-line: #e08a6e; --shadow: 0 8px 24px rgba(0,0,0,.35);
+  --paper: #120d1f; --card: #1d1733; --ink: #f1e6ff; --mute: #bcaee0; --line: #3f3468;
+  --moss: #8ff0c6; --moss-soft: #1f4a40; --ochre: #f4c96a; --ochre-soft: #4d3b17;
+  --clay: #ff9cd0; --clay-soft: #4b1f3d; --field: #181231; --on-ochre: #1a1030; --on-moss: #0f0a1f;
+  --on-primary: #1a1030; --gold: #f2c25e; --glow: rgba(143, 240, 198, .22); --violet: #b9a2ff;
+  --bg-1: rgba(255, 120, 200, .16); --bg-2: rgba(120, 200, 255, .14); --star: #f2c25e;
 }
-body { font-family: system-ui, "Segoe UI", sans-serif; }
-h1, h2 { font-family: Georgia, "Iowan Old Style", serif; }
-.w { box-shadow: var(--shadow); }
-.btn, .chip, .day, input, select { border-radius: 12px; }
-/* today gets a soft amber ring, no animation */
-.day.is-today { box-shadow: 0 0 0 3px rgba(224,164,88,.4); }
-.day.st-full, html.dark .day.st-full { background: var(--full); border-color: var(--full-line); }
-.day.st-partial, html.dark .day.st-partial { background: var(--partial); border-color: var(--partial-line); }
-.day.st-missed, html.dark .day.st-missed { background: var(--missed); border-color: var(--missed-line); }
-.k-full { background: var(--full); }
-.k-partial { background: var(--partial); }
-.k-missed { background: var(--missed); }
+
+/* page: glow in two corners and a faint scatter of stars */
+body {
+  font: 16px/1.5 var(--serif);
+  color: var(--ink); background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 12% 6%, var(--bg-1), transparent 40%),
+    radial-gradient(circle at 88% 18%, var(--bg-2), transparent 42%),
+    radial-gradient(1.5px 1.5px at 22px 34px, var(--star) 55%, transparent 60%),
+    radial-gradient(1px 1px at 128px 92px, var(--ink) 55%, transparent 60%),
+    radial-gradient(1.2px 1.2px at 201px 150px, var(--star) 55%, transparent 60%);
+  background-size: 100% 100%, 100% 100%, 240px 200px, 240px 200px, 240px 200px;
+  background-attachment: fixed;
+}
+h1, h2 { font-family: var(--serif); }
+:focus-visible { outline: 2px dashed var(--violet); outline-offset: 3px; }
+
+/* header: a centred title between starry rules */
+.top { display: block; text-align: center; padding: 26px clamp(12px, 3vw, 32px) 18px; border: 0; }
+.top::after {
+  content: "\2726  \2727  \2726"; display: block; margin-top: 10px;
+  color: var(--gold); letter-spacing: .5em; font-size: 14px;
+}
+.brand::before {
+  content: "a little glade for habits"; display: block; font-style: italic; font-size: 14px; color: var(--mute);
+  margin-bottom: 2px;
+}
+.brand h1 { font-size: clamp(38px, 6vw, 52px); line-height: 1.05; font-style: italic; font-weight: 400; color: var(--ink); }
+.brand h1 span { font-style: normal; font-weight: 700; color: var(--clay); text-shadow: 0 0 14px var(--glow); }
+.brand p { margin: 6px 0 0; font-size: 13px; font-style: italic; color: var(--mute); letter-spacing: .06em; }
+
+/* buttons: pill-shaped, glowing edges, lift on hover */
+.btn {
+  min-height: 44px; min-width: 44px; padding: 0 18px;
+  border: 1px solid var(--gold); border-radius: 999px;
+  background: linear-gradient(180deg, var(--card), var(--moss-soft)); color: var(--ink);
+  font: italic 600 15px/1 var(--serif); text-transform: none; letter-spacing: .02em;
+  box-shadow: 0 0 14px -4px var(--glow); transform: none;
+  transition: box-shadow .2s ease, transform .15s ease;
+}
+.btn:hover { box-shadow: 0 0 20px -2px var(--gold); transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled, .btn:disabled:hover { opacity: .5; box-shadow: none; transform: none; }
+.btn.primary, html.dark .btn.primary {
+  background: linear-gradient(135deg, var(--clay), var(--violet)); color: var(--on-primary);
+  border-color: transparent; box-shadow: 0 0 18px -4px var(--clay);
+}
+.btn.primary:hover { box-shadow: 0 0 22px -2px var(--clay); }
+.btn.ghost { border-style: dashed; background: transparent; box-shadow: none; }
+.btn.ghost:hover { background: var(--card); }
+.btn.icon-btn { font-size: 22px; padding: 0; }
+
+/* FAB: a round orb */
+.btn.fab-toggle {
+  width: 58px; height: 58px; min-width: 58px; border-radius: 50%; font-size: 30px; font-style: normal;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--clay) 45%, var(--violet));
+  color: var(--on-primary); border: 0; box-shadow: 0 0 22px -2px var(--clay);
+}
+.fab-item { background: var(--card); }
+.fab-scrim { background: color-mix(in srgb, var(--paper) 55%, transparent); }
+
+/* fields: soft rounded boxes with a gold rim */
+input, select {
+  min-height: 44px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--field); color: var(--ink); font: 16px var(--serif);
+}
+input:focus-visible, select:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
+label, legend { font: italic 14px var(--serif); color: var(--mute); letter-spacing: .02em; }
+.msg { color: var(--clay); font-style: italic; font-weight: 700; }
+.empty, .sub, .kpi, .streak-rule, .band-note { font-style: italic; }
+
+/* chips and faces: round, glowing when chosen */
+.chip { border: 1px solid var(--line); border-radius: 999px; background: var(--field); color: var(--ink); font: italic 600 13px var(--serif); }
+.chip[aria-pressed="true"], html.dark .chip[aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--clay), var(--violet)); color: var(--on-primary);
+  border-color: transparent; box-shadow: 0 0 12px -2px var(--glow);
+}
+.face { border: 1px solid var(--line); border-radius: 50%; background: var(--field); }
+.face:hover { box-shadow: 0 0 12px -2px var(--gold); }
+.face[aria-pressed="true"] {
+  background: var(--ochre-soft); border-color: var(--gold); box-shadow: 0 0 16px -2px var(--gold);
+}
+.face[aria-pressed="true"]:focus-visible { outline: 2px dashed var(--violet); outline-offset: 3px; }
+
+/* cards: arched doorways with a gold outline */
+.w {
+  background: linear-gradient(180deg, var(--card), color-mix(in srgb, var(--card) 88%, var(--violet)));
+  border: 1px solid var(--gold); border-top: 1px solid var(--gold);
+  border-radius: 140px 140px 22px 22px / 46px 46px 22px 22px;
+  box-shadow: 0 0 0 4px var(--card), 0 0 0 5px color-mix(in srgb, var(--gold) 35%, transparent), 0 0 30px -8px var(--glow);
+  padding: 30px 22px 22px; min-width: 0;
+}
+.w h2 { font: italic 600 24px/1.2 var(--serif); text-align: center; color: var(--ink); margin-bottom: 14px; }
+.w-cal { padding: 30px 16px 16px; }
+.cal-head h2 { font: italic 600 30px var(--serif); }
+.cal-head #goto-today { font-size: 14px; }
+
+/* calendar: round-cornered days; done sparkles, partial is half-lit, missed is a dim plum cell */
+.dow span { font: italic 13px var(--serif); color: var(--mute); letter-spacing: .02em; text-transform: none; }
+.day {
+  min-height: 84px; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--field); color: var(--ink); box-shadow: none;
+}
+.day:hover { border-color: var(--gold); }
+/* the day box is 43px wide on phones; a transparent 1px pad brings the tap area to 44px */
+.day { position: relative; }
+.day::before { content: ""; position: absolute; inset: 0 -1px; }
+.day .n { font: italic 18px var(--serif); }
+.day .g { color: var(--moss); }
+.day.st-full .g::before { content: "\2726"; }
+.day.st-partial .g::before { content: "\2727"; color: var(--ochre); }
+.day.st-missed .g::before { content: "\2715"; color: var(--clay); }
+.day.st-full { background: radial-gradient(circle at 50% 40%, var(--moss-soft), var(--field) 85%); box-shadow: 0 0 12px -3px var(--moss); }
+.day.st-partial { background: radial-gradient(circle at 50% 40%, var(--ochre-soft), var(--field) 85%); box-shadow: 0 0 10px -3px var(--gold); }
+.day.st-missed { background: var(--clay-soft); box-shadow: none; }
+.day.is-today { border: 2px solid var(--gold); box-shadow: 0 0 14px -2px var(--gold); }
+.day.is-today .n { font-weight: 700; text-decoration: none; }
+.day.is-sel { outline: 2px dashed var(--violet); outline-offset: 3px; }
+.legend { border-top: 1px dashed var(--line); font: italic 13px var(--serif); text-transform: none; letter-spacing: .02em; }
+.legend i { border-radius: 50%; }
+
+/* habits: rows with a faint silver dotted rule */
+.habit { border-bottom: 1px dotted var(--line); }
+.tick input { border-radius: 50%; accent-color: var(--moss); }
+.tick .hn { font-family: var(--serif); }
+
+/* streaks: a glowing numeral */
+.big { font: italic 700 80px/.9 var(--serif); color: var(--clay); text-shadow: 0 0 18px var(--glow); letter-spacing: -.02em; }
+.best span:last-child { font: italic 14px var(--serif); text-transform: none; letter-spacing: .02em; color: var(--mute); }
+#streak-list li { border-bottom: 1px dotted var(--line); }
+#streak-list b { font: italic 700 18px var(--serif); color: var(--ochre); }
+html:not(.dark) #streak-list b { color: #8a5a06; }
+.bar:not(rect) { height: 8px; border-radius: 999px; background: var(--line); }
+.bar i { border-radius: 999px; background: linear-gradient(90deg, var(--moss), var(--gold)); box-shadow: 0 0 8px var(--glow); }
+
+/* goals */
+.goal { border-bottom: 1px dotted var(--line); }
+.goal-top strong { font-style: italic; }
+.goal.is-done .bar i { background: linear-gradient(90deg, var(--gold), var(--clay)); }
+.goal-form { border-top: 1px solid var(--gold); }
+.gmeta { font: italic 13px var(--serif); letter-spacing: .02em; }
+.goal.late .gmeta { color: var(--clay); }
+
+/* extras band */
+.h2sub { font: italic 13px var(--serif); text-transform: none; letter-spacing: .02em; color: var(--mute); }
+.nx { font: italic 19px var(--serif); }
+.big-s { font: italic 700 50px/.95 var(--serif); color: var(--moss); text-shadow: 0 0 12px var(--glow); margin: 0; }
+.big-s span { font: italic 15px var(--serif); color: var(--mute); }
+.badge {
+  background: linear-gradient(135deg, var(--gold), var(--clay)); color: var(--on-ochre); border: 0;
+  border-radius: 999px; box-shadow: 0 0 14px -2px var(--gold); transform: none;
+  font: italic 700 13px var(--serif); text-transform: none; letter-spacing: .02em; padding: 4px 14px;
+}
+.kv dt { font: italic 14px var(--serif); text-transform: none; letter-spacing: .02em; }
+.rt { stroke: var(--line); }
+.rf { stroke: var(--moss); stroke-linecap: round; filter: drop-shadow(0 0 3px var(--glow)); }
+.pace { border-bottom: 1px dotted var(--line); }
+.pace .ps { font: italic 700 18px var(--serif); }
+.pace.behind .ps { color: var(--clay); }
+.band-note a { color: var(--clay); text-decoration-color: var(--gold); }
+html:not(.dark) .band-note a { color: #a8246a; }
+
+/* week strip: glowing orbs */
+.wd { font: italic 13px var(--serif); text-transform: none; letter-spacing: .02em; }
+.wdot { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--gold); background: var(--field); font: italic 700 15px var(--serif); }
+.wd.st-full .wdot { background: radial-gradient(circle at 35% 30%, #fff, var(--moss) 60%); color: var(--on-moss); border-color: var(--moss); box-shadow: 0 0 12px -2px var(--moss); }
+.wd.st-partial .wdot { background: var(--ochre-soft); border-color: var(--gold); }
+.wd.st-missed .wdot { background: var(--clay-soft); border-color: var(--clay); color: var(--clay); }
+.wd.st-open .wdot { border-style: dashed; }
+.wd.st-upcoming .wdot { border-style: dotted; border-color: var(--mute); }
+.wd[aria-current="date"] .wl { color: var(--clay); font-weight: 700; }
+
+/* mobile tabs: a curved shelf */
+.skip-link { border-radius: 999px; border: 1px solid var(--gold); }
+.app-tabs { background: var(--card); border-top: 1px solid var(--gold); }
+.app-tabs a { font: italic 600 14px var(--serif); color: var(--mute); border-radius: 999px; }
+.app-tabs a[aria-current="page"] { color: var(--on-primary); background: linear-gradient(135deg, var(--clay), var(--violet)); }
+
+/* Motion: hovering makes the button shimmer and tilt up; pressing dims it under a gentle squeeze.
+   Anything that opens spins in with a gold glint. */
+:root { --enter: fai-spin; --enter-dur: 620ms; --enter-ease: cubic-bezier(.2, .9, .3, 1.1); }
+@keyframes fai-spin {
+  0% { opacity: 0; transform: rotate(-200deg) scale(.2); filter: drop-shadow(0 0 14px var(--gold)); }
+  70% { opacity: 1; transform: rotate(8deg) scale(1.05); filter: drop-shadow(0 0 6px var(--gold)); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+.btn { transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .2s ease, filter .15s ease; }
+.btn:hover { transform: translateY(-2px) rotate(-1.5deg) scale(1.04); box-shadow: 0 0 26px -2px var(--gold); }
+.btn:active { transform: translateY(1px) scale(.9); box-shadow: 0 0 8px -2px var(--gold); filter: brightness(1.2); transition-duration: 70ms; }
+.chip:hover, .face:hover, .icon:hover, .day:hover { transform: translateY(-2px) scale(1.06); }
+.chip:active, .face:active, .icon:active, .day:active { transform: scale(.9); transition-duration: 70ms; }
+
+/* Drag: pick-up and put-down */
+:root { --drop-dur: 520ms; --drop-ease: cubic-bezier(.2, .8, .3, 1); }
+.w.is-lifted, .w.is-dropping { overflow: visible; }
+.w.is-lifted::after, .w.is-dropping::after {
+  content: ""; position: absolute; inset: -8px; pointer-events: none; border-radius: inherit;
+}
+/* pick-up: the card floats up on a violet halo; a sparkle drifts across its edge */
+.w.is-lifted { animation: fai-lift 240ms cubic-bezier(.2, .8, .2, 1) both; }
+.w.is-lifted::after {
+  background: radial-gradient(circle at 0 50%, #fff 0 2px, color-mix(in srgb, var(--violet) 70%, transparent) 4px, transparent 9px);
+  animation: fai-sparkle 900ms ease-in-out 120ms both;
+}
+@keyframes fai-lift {
+  0% { transform: none; box-shadow: 0 0 0 4px var(--card), 0 0 0 5px color-mix(in srgb, var(--gold) 35%, transparent), 0 0 30px -8px var(--glow); }
+  100% {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 0 0 4px var(--card), 0 0 0 5px color-mix(in srgb, var(--gold) 35%, transparent),
+      0 0 34px 4px color-mix(in srgb, var(--violet) 55%, transparent), 0 22px 30px -14px rgba(122, 82, 214, .6);
+  }
+}
+@keyframes fai-sparkle {
+  0% { opacity: 0; transform: translateX(-20%) rotate(0deg); }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(118%) rotate(160deg); }
+}
+/* put-down: the card settles back with a soft twinkle, and a short gold glow fades out */
+.w.is-dropping { animation: fai-settle var(--drop-dur) var(--drop-ease) both; }
+.w.is-dropping::after {
+  background: radial-gradient(ellipse at 50% 50%, transparent 58%, color-mix(in srgb, var(--gold) 55%, transparent) 80%, transparent 100%);
+  animation: fai-glow var(--drop-dur) ease-out both;
+}
+@keyframes fai-settle {
+  0% {
+    transform: translateY(-8px) scale(1.02); filter: brightness(1);
+    box-shadow: 0 0 0 4px var(--card), 0 0 0 5px color-mix(in srgb, var(--gold) 35%, transparent),
+      0 0 34px 4px color-mix(in srgb, var(--violet) 55%, transparent), 0 22px 30px -14px rgba(122, 82, 214, .6);
+  }
+  45% { transform: translateY(1px) scale(.995); filter: brightness(1.35); }
+  70% { filter: brightness(1.12); }
+  100% {
+    transform: none; filter: none;
+    box-shadow: 0 0 0 4px var(--card), 0 0 0 5px color-mix(in srgb, var(--gold) 35%, transparent), 0 0 30px -8px var(--glow);
+  }
+}
+@keyframes fai-glow {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w.is-lifted, .w.is-dropping, .w.is-lifted::after, .w.is-dropping::after { animation: none; }
+}
+
+/* Desktop sidebar (601px and up): a glade edge with glowing pill links. */
+@media (min-width: 601px) {
+  .sidebar {
+    background: linear-gradient(180deg, var(--card), var(--paper)); border-right: 1px solid var(--gold);
+    box-shadow: 0 0 24px -10px var(--glow);
+  }
+  .sidebar .fab-item, .sidebar .back {
+    border: 1px solid var(--gold); border-radius: 999px; background: var(--card); box-shadow: 0 0 14px -4px var(--glow);
+    font: italic 600 15px/1.2 var(--serif); text-transform: none; letter-spacing: .02em; color: var(--ink); padding: 10px 16px;
+  }
+  .sidebar .fab-item:hover, .sidebar .back:hover { background: var(--card); box-shadow: 0 0 20px -2px var(--gold); transform: translateY(-1px); }
+}

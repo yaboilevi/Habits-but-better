@@ -1,0 +1,421 @@
+/* Watch Face: motion. Screen only, and only when the system does not ask for reduced motion.
+   The world: rings that close, a second hand that ticks, a crown with detents, a number wheel, haptic taps.
+   Hooks (is-new, is-ticked, is-changed, turn-next, data-arriving...) are explained in app/motion.js. */
+@property --watch-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }      /* how far a ring is closed */
+@property --watch-p { syntax: "<percentage>"; inherits: false; initial-value: 0%; }   /* how much of a number or line is set */
+
+/* rings and hands */
+@keyframes watch-close { from { --watch-a: 0deg; opacity: 1; } 75% { --watch-a: 360deg; opacity: 1; } to { --watch-a: 360deg; opacity: 0; } }
+@keyframes watch-open { from { --watch-a: 360deg; opacity: 1; } 85% { opacity: 1; } to { --watch-a: 0deg; opacity: 0; } }
+@keyframes watch-lap { from { --watch-a: 0deg; opacity: 1; } 75% { --watch-a: 360deg; opacity: 1; box-shadow: 0 0 0 0 color-mix(in srgb, var(--watch-c) 55%, transparent); } to { --watch-a: 360deg; opacity: 0; box-shadow: 0 0 0 12px transparent; } }
+@keyframes watch-hand { from { --watch-a: 0deg; opacity: 1; } to { --watch-a: 360deg; opacity: 1; } }
+@keyframes watch-burst { from { opacity: 0; scale: 0.8; } 25% { opacity: 1; } to { opacity: 0; scale: 1.25; } }
+@keyframes watch-sector { from { --watch-a: 0deg; opacity: 1; } to { --watch-a: 360deg; opacity: 1; } }
+@keyframes watch-snap { from { outline-offset: 12px; } }
+
+/* haptics */
+@keyframes watch-buzz { 0%, 100% { translate: 0; } 15%, 60% { translate: -3px; } 30%, 75% { translate: 3px; } 45% { translate: 0; } }
+@keyframes watch-knock { 0%, 40%, 100% { scale: 1; } 20%, 60% { scale: 1.08; } }
+@keyframes watch-pop { from { scale: 0.5; } }
+@keyframes watch-pop-in { from { scale: 0.5; opacity: 0; } }
+
+/* the number wheel */
+@keyframes watch-roll-up { from { transform: perspective(500px) translateZ(-20px) rotateX(-88deg) translateZ(20px); opacity: 0; } }
+@keyframes watch-roll-down { from { transform: perspective(500px) translateZ(-20px) rotateX(88deg) translateZ(20px); opacity: 0; } }
+@keyframes watch-reel { from { transform: translateY(0); --watch-p: 0%; opacity: 1; } 99% { opacity: 1; } to { transform: translateY(-83.3%); --watch-p: 100%; opacity: 0; } }
+@keyframes watch-lock {
+  from { --watch-p: 0%; color: transparent; background: linear-gradient(90deg, var(--ink) var(--watch-p), transparent 0) text; clip-path: inset(0 -8px); }
+  to { --watch-p: 100%; color: transparent; background: linear-gradient(90deg, var(--ink) var(--watch-p), transparent 0) text; clip-path: inset(0 -8px); }
+}
+@keyframes watch-slot { from { transform: translateY(70%); opacity: 0.3; } 50% { transform: none; opacity: 1; } to { transform: translateY(-70%); opacity: 0.3; } }
+
+/* the crown */
+@keyframes watch-cell-up { from { transform: perspective(420px) translateY(40px) rotateX(-62deg); opacity: 0; } }
+@keyframes watch-cell-down { from { transform: perspective(420px) translateY(-40px) rotateX(62deg); opacity: 0; } }
+@keyframes watch-crown { from { opacity: 0; background-position: 0 0, 0 0; } 15%, 70% { opacity: 1; } to { opacity: 0; background-position: 0 100%, 0 0; } }
+@keyframes watch-crown-back { from { opacity: 0; background-position: 0 100%, 0 0; } 15%, 70% { opacity: 1; } to { opacity: 0; background-position: 0 0, 0 0; } }
+@keyframes watch-arrow-next { from { color: transparent; text-shadow: 0 0 var(--ink), -44px 0 var(--ink); } to { color: transparent; text-shadow: 44px 0 var(--ink), 0 0 var(--ink); } }
+@keyframes watch-arrow-prev { from { color: transparent; text-shadow: 0 0 var(--ink), 44px 0 var(--ink); } to { color: transparent; text-shadow: -44px 0 var(--ink), 0 0 var(--ink); } }
+
+/* tracks, charts, screens */
+@keyframes watch-field { from, 90% { border-bottom-color: transparent; } }
+@keyframes watch-minute { from { --watch-p: 0%; opacity: 1; } 65% { --watch-p: 100%; opacity: 1; } to { --watch-p: 100%; opacity: 0; } }
+@keyframes watch-count { from { --watch-p: 0%; opacity: 1; } to { --watch-p: 100%; opacity: 1; } }
+@keyframes watch-grow { from { width: var(--was, 0%); } }
+@keyframes watch-fill { from { clip-path: inset(0 100% 0 0 round 99px); } to { clip-path: inset(0 0 0 0 round 99px); } }
+@keyframes watch-pulse { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes watch-rise { from { transform: scaleY(0); } }
+@keyframes watch-arc { from { stroke-dasharray: 0 400; } }
+@keyframes watch-radar { from { --watch-a: 0deg; mask-image: conic-gradient(#000 var(--watch-a), transparent calc(var(--watch-a) + 12deg)); } to { --watch-a: 360deg; mask-image: conic-gradient(#000 var(--watch-a), transparent calc(var(--watch-a) + 12deg)); } }
+@keyframes watch-line { from { transform: translateY(12px); opacity: 0; } }
+@keyframes watch-fresh { from { transform: scale(0.8); opacity: 0; background-color: var(--moss-soft); } 60% { background-color: var(--moss-soft); } }
+@keyframes watch-dial { from { clip-path: circle(0 at 100% 0); } to { clip-path: circle(150% at 100% 0); } }
+@keyframes watch-iris { from { clip-path: circle(0 at var(--watch-x) var(--watch-y)); } to { clip-path: circle(150vmax at var(--watch-x) var(--watch-y)); } }
+@keyframes watch-app { from { transform: translate(20px, 60px) scale(0.2); opacity: 0; } }
+@keyframes watch-turn { from { transform: rotate(-180deg); } }
+@keyframes watch-under { from { background-size: 0 2px; } to { background-size: 100% 2px; } }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-theme="oled-mono"] {
+    --watch-spring: linear(0, 0.089, 0.296, 0.544, 0.776, 0.96, 1.083, 1.147, 1.163, 1.146, 1.111, 1.071, 1.034, 1.004, 0.985, 0.976, 0.973, 0.977, 0.982, 0.989, 0.995, 1, 1.003, 1.004, 1);
+    --watch-tick: linear(0, 0.188, 0.601, 1.019, 1.292, 1.372, 1.294, 1.138, 0.985, 0.888, 0.862, 0.893, 0.952, 1.008, 1.043, 1.051, 1.039, 1.016, 0.996, 0.983, 0.981, 0.986, 0.994, 1.002, 1.006, 1.007, 1.005, 1.002, 0.999, 0.998, 1);
+    --watch-soft: linear(0, 0.078, 0.246, 0.436, 0.61, 0.752, 0.857, 0.93, 0.976, 1.003, 1.015, 1.02, 1.019, 1.016, 1.012, 1.009, 1.006, 1.003, 1);
+    --watch-c: var(--moss);
+    --watch-marks: repeating-conic-gradient(from -4deg, var(--watch-c) 0 8deg, transparent 0 30deg);
+    --watch-x: 114px; --watch-y: 150px; /* where Settings opens from: its button in the sidebar */
+
+    /* ---------- the ring: one shape for buttons, days, cards, week dials ---------- */
+    & :is(.btn, .ms-btn, .back, .chip, .face, .icon, .day, .w, .card, .tile, .wdot, .badge) { position: relative; }
+    & :is(.btn, .ms-btn, .back, .chip, .face, .icon, .day, .w, .card, .tile, .wdot, .badge)::before {
+      content: "" / ""; position: absolute; inset: -1.5px; padding: 2px; border-radius: inherit;
+      pointer-events: none; opacity: 0;
+      background: conic-gradient(color-mix(in srgb, var(--watch-c) 45%, transparent), var(--watch-c) var(--watch-a), transparent calc(var(--watch-a) + 0.5deg));
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+    & :is(.btn, .ms-btn, .back, .chip, .face, .icon, .day)::before { transition: --watch-a 0.3s ease-in, opacity 0.3s ease-in; }
+    & :is(.btn, .ms-btn, .back, .chip, .face, .icon, .day):not(:disabled):is(:hover, :focus-visible)::before {
+      --watch-a: 360deg; opacity: 1; transition: --watch-a 0.45s cubic-bezier(0.3, 0, 0.15, 1), opacity 0.05s;
+    }
+
+    /* ---------- buttons: a springy press, and a tap that ripples out on release ---------- */
+    & :is(.btn, .ms-btn, .back, .chip, .face, .icon) {
+      transition: transform 0.45s var(--watch-spring), rotate 0.5s var(--watch-tick), background-color 0.18s, color 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    & :is(.btn, .ms-btn, .back, .chip, .face, .icon):not(:disabled):active { transform: scale(0.92); transition-duration: 0.07s; }
+    & :is(.ms-btn, .back):not(:disabled):hover:not(:active) { transform: scale(1.03); }
+    & :is(.btn, .ms-btn, .back, .chip, .face, .icon, .app-tabs a)::after {
+      content: "" / ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      box-shadow: 0 0 0 14px transparent; transition: box-shadow 0.5s ease-out;
+    }
+    & :is(.btn, .ms-btn, .back, .chip, .face, .icon, .app-tabs a):not(:disabled):active::after {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--watch-c) 65%, transparent); transition-duration: 0s;
+    }
+    & :is(.btn, .ms-btn, .back):focus-visible { animation: watch-snap 0.4s var(--watch-spring); }
+    & .btn.primary::before { inset: -6px; }
+
+    /* delete: the ring runs anticlockwise in the warning colour and the cross turns a quarter */
+    & .icon { --watch-c: var(--clay); }
+    & .icon::before { inset: -2px; scale: -1 1; }
+    & .icon:hover { rotate: 90deg; }
+    & .icon:active { rotate: 135deg; }
+
+    /* month buttons are the crown: twelve hour marks click on, the arrow goes round, a press turns one detent */
+    & :is(#prev, #next, #goto-today, .ms-btn)::before {
+      padding: 4px; background: var(--watch-marks);
+      mask: conic-gradient(#000 var(--watch-a), transparent 0) intersect, linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+    & :is(#prev, #ms-prev)::before { scale: -1 1; }
+    & :is(#prev, #next, #goto-today, .ms-btn):not(:disabled):is(:hover, :focus-visible)::before { transition: --watch-a 0.42s steps(12), opacity 0.05s; }
+    & :is(#prev, #next) { overflow: clip; overflow-clip-margin: 2px; }
+    & #next:hover { animation: watch-arrow-next 0.35s var(--watch-soft); }
+    & #prev:hover { animation: watch-arrow-prev 0.35s var(--watch-soft); }
+    & :is(#next, #ms-next):not(:disabled):active { rotate: 30deg; }
+    & :is(#prev, #ms-prev):active { rotate: -30deg; }
+
+    /* the bottom tabs on phones */
+    & .app-tabs a { position: relative; transition: transform 0.45s var(--watch-spring), background-color 0.18s, color 0.18s; }
+    & .app-tabs a:active { transform: scale(0.9); transition-duration: 0.07s; }
+    &[data-arriving] .app-tabs a[aria-current="page"] { animation: watch-fill 0.45s cubic-bezier(0.3, 0, 0.15, 1); }
+
+    /* the + menu on phones: the plus turns like a crown, the items spring out of it like apps */
+    & .fab-toggle > span { transition: transform 0.55s var(--watch-tick); }
+    & .fab-toggle:hover > span { transform: rotate(90deg); }
+    & .fab-toggle[aria-expanded="true"] > span { transform: rotate(135deg); }
+    & .fab-toggle::before { inset: -8px; padding: 4px; background: var(--watch-marks); mask: conic-gradient(#000 var(--watch-a), transparent 0) intersect, linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+    & .fab-toggle:is(:hover, :focus-visible)::before { transition: --watch-a 0.45s steps(12), opacity 0.05s; }
+    @media (max-width: 600px) {
+      --watch-x: calc(100vw - 44px); --watch-y: calc(100vh - 114px);
+      & .fab-items:not([hidden]) > li { transform-origin: 100% 100%; animation: watch-app 0.4s var(--watch-soft) backwards; }
+      & .fab-items:not([hidden]) > li:nth-last-child(2) { animation-delay: 0.03s; }
+      & .fab-items:not([hidden]) > li:nth-last-child(3) { animation-delay: 0.06s; }
+      & .fab-items:not([hidden]) > li:nth-last-child(4) { animation-delay: 0.09s; }
+      & .fab-items:not([hidden]) > li:nth-last-child(5) { animation-delay: 0.12s; }
+      & .fab-scrim:not([hidden]) { animation: watch-iris 0.4s cubic-bezier(0.3, 0, 0.3, 1); }
+    }
+
+    /* ---------- fields: the underline is a minute track; pointing starts it, focus runs it to the end ---------- */
+    & :is(input:not([type="checkbox"], [type="color"], [type="file"]), select) {
+      background-image: linear-gradient(var(--moss) 0 0), repeating-linear-gradient(90deg, var(--mute) 0 1px, transparent 0 10px), linear-gradient(var(--line) 0 0);
+      background-origin: border-box; background-repeat: no-repeat; background-position: 0 100%;
+      background-size: 0 2px, 0 6px, 100% 1px;
+      transition: background-size 0.35s cubic-bezier(0.3, 0, 0.15, 1);
+    }
+    & :is(input:not([type="checkbox"], [type="color"], [type="file"]), select):hover { background-size: 0 2px, 25% 6px, 100% 1px; }
+    & :is(input:not([type="checkbox"], [type="color"], [type="file"]), select):focus { background-size: 100% 2px, 100% 6px, 100% 1px; animation: watch-field 0.4s; }
+    /* while a form is in use, a small ring beside a name field closes once it is filled in */
+    & label:has(> input[placeholder]) { position: relative; }
+    & form:focus-within label:has(> input[placeholder])::after {
+      content: "" / ""; position: absolute; top: 1px; right: 2px; width: 12px; height: 12px; padding: 2.5px; border-radius: 50%; pointer-events: none;
+      background: conic-gradient(var(--moss) var(--watch-a), var(--line) 0);
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      transition: --watch-a 0.45s var(--watch-soft), scale 0.45s var(--watch-spring);
+    }
+    & form:focus-within label:has(> input[placeholder]:not(:placeholder-shown))::after { --watch-a: 360deg; scale: 1.15; }
+    & .msg:not(:empty) { animation: watch-buzz 0.32s 2; }
+
+    /* colour wells round off like a watch case */
+    & .colour-grid input[type="color"] { transition: border-radius 0.3s, scale 0.45s var(--watch-spring); }
+    & .colour-grid input[type="color"]::-webkit-color-swatch { transition: border-radius 0.3s; }
+    & .colour-grid input[type="color"]:hover { border-radius: 22px; scale: 1.06; }
+    & .colour-grid input[type="color"]:hover::-webkit-color-swatch { border-radius: 18px; }
+    & .colour-grid input[type="color"]:active { scale: 0.92; }
+
+    /* checkboxes: tick one and a ring closes round it; untick and it unwinds */
+    & input[type="checkbox"] { transition: scale 0.4s var(--watch-spring); }
+    & :is(.tick, .widget-list label):hover input:not(:disabled) { scale: 1.12; }
+    & :is(.tick, .widget-list label):active input:not(:disabled) { scale: 0.75; transition-duration: 0.07s; }
+    & .tick { position: relative; }
+    & :is(.is-ticked, .is-unticked) .tick::after {
+      content: "" / ""; position: absolute; left: -7px; top: calc(50% - 17px); width: 34px; height: 34px; padding: 2.5px; border-radius: 50%; pointer-events: none; opacity: 0;
+      background: conic-gradient(var(--watch-c) var(--watch-a), transparent calc(var(--watch-a) + 0.5deg));
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+    & .is-ticked .tick::after { animation: watch-close 0.6s cubic-bezier(0.3, 0, 0.2, 1); }
+    & .is-unticked .tick::after { --watch-c: var(--mute); animation: watch-open 0.4s ease-in; }
+    & .is-ticked input, & .widget-list input:checked:focus { animation: watch-pop 0.45s var(--watch-spring); }
+    & .is-unticked input { animation: watch-buzz 0.25s; }
+
+    /* day chips turn up one after another; choosing one is a double tap with a wave */
+    & #hdays-wrap:not([hidden]) .chip { --watch-d: 0s; animation: watch-pop-in 0.35s var(--watch-d) var(--watch-soft) backwards; }
+    & #hdays-wrap:not([hidden]) .chip[aria-pressed="true"] { animation: watch-pop-in 0.35s var(--watch-d) var(--watch-soft) backwards, watch-knock 0.35s; }
+    & #hdays-wrap .chip[aria-pressed="true"]::before { inset: -4px; animation: watch-lap 0.6s cubic-bezier(0.3, 0, 0.2, 1); }
+    & #hdays-wrap .chip:nth-child(n + 3) { --watch-d: 0.03s; }
+    & #hdays-wrap .chip:nth-child(n + 5) { --watch-d: 0.06s; }
+    & #hdays-wrap .chip:nth-child(n + 8) { --watch-d: 0.09s; }
+    & #hdays-wrap .chip:nth-child(n + 15) { --watch-d: 0.12s; }
+    & #hdays-wrap .chip:nth-child(n + 22) { --watch-d: 0.15s; }
+
+    /* mood: only the face just pressed answers */
+    & #faces:not([hidden]) .face { animation: none; }
+    & #faces .face[aria-pressed="true"]:focus { animation: watch-roll-up 0.4s var(--watch-soft); }
+    & #faces .face[aria-pressed="true"]:focus::before { inset: -5px; animation: watch-lap 0.7s 0.1s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+    & #faces .btn[aria-pressed="true"]:focus { animation: watch-knock 0.35s; }
+
+    /* ---------- calendar ---------- */
+    & .day {
+      isolation: isolate; --watch-c: var(--ink);
+      transition: transform 0.4s var(--watch-spring), background-color 0.18s, color 0.18s;
+    }
+    & .day::before { inset: 0; }
+    & .day.st-full { --watch-c: var(--on-moss); }
+    & .day.st-missed { --watch-c: var(--clay); }
+    & .day:is(:hover + .day, :has(+ .day:hover)) { transform: scale(0.95); }
+    & .day .n { transition: scale 0.4s var(--watch-spring); }
+    & .day:hover .n { scale: 1.15; }
+    /* point at today and the second hand runs, one tick a second */
+    & .day.is-today:hover::before {
+      padding: 4px; background: conic-gradient(from var(--watch-a), transparent 40%, var(--watch-c));
+      animation: watch-hand 12s steps(12) infinite;
+    }
+    & .day.is-picked { animation: watch-snap 0.4s var(--watch-spring); }
+    & .day.is-picked::before { animation: watch-close 0.6s cubic-bezier(0.3, 0, 0.2, 1); }
+    & .day.is-picked .n { animation: watch-roll-up 0.35s var(--watch-soft); }
+    /* a day whose state changed: its dial is filled again by a sweeping hand, then taps; a full day throws off marks */
+    & .day.is-changed { animation: watch-knock 0.4s 0.3s; }
+    & .day.is-changed .g { animation: watch-pop 0.45s 0.2s var(--watch-spring) backwards; }
+    & .day.is-changed::after {
+      content: "" / ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
+      background: conic-gradient(transparent var(--watch-a), var(--card) 0);
+      animation: watch-sector 0.45s cubic-bezier(0.3, 0, 0.2, 1);
+    }
+    & .day.is-changed.st-full::after { background: conic-gradient(transparent var(--watch-a), color-mix(in srgb, var(--moss) 60%, var(--card)) 0); }
+    & .day.is-changed.st-full::before {
+      --watch-c: var(--moss); inset: -9px; padding: 7px;
+      background: repeating-conic-gradient(from -1.5deg, var(--watch-c) 0 3deg, transparent 0 15deg);
+      animation: watch-burst 0.6s 0.35s ease-out;
+    }
+
+    /* the month turns under the crown, row after row, with the crown's own mark beside it */
+    & .w-cal #grid { position: relative; }
+    & #grid.turn-next .day { animation: watch-cell-up 0.34s var(--watch-d, 0s) var(--watch-soft) backwards; }
+    & #grid.turn-prev .day { animation: watch-cell-down 0.34s var(--watch-d, 0.12s) var(--watch-soft) backwards; }
+    & #grid.turn-next > :nth-child(n + 8) { --watch-d: 0.03s; }
+    & #grid.turn-next > :nth-child(n + 15) { --watch-d: 0.06s; }
+    & #grid.turn-next > :nth-child(n + 22) { --watch-d: 0.09s; }
+    & #grid.turn-next > :nth-child(n + 29) { --watch-d: 0.12s; }
+    & #grid.turn-prev > :nth-child(n + 8) { --watch-d: 0.09s; }
+    & #grid.turn-prev > :nth-child(n + 15) { --watch-d: 0.06s; }
+    & #grid.turn-prev > :nth-child(n + 22) { --watch-d: 0.03s; }
+    & #grid.turn-prev > :nth-child(n + 29) { --watch-d: 0s; }
+    & #grid:is(.turn-next, .turn-prev)::after {
+      content: "" / ""; position: absolute; right: -12px; top: calc(50% - 60px); width: 6px; height: 120px; border-radius: 6px; pointer-events: none; opacity: 0;
+      background: linear-gradient(var(--moss) 0 0) no-repeat 0 100% / 100% 34px, repeating-linear-gradient(var(--mute) 0 1.5px, transparent 0 8px);
+      animation: watch-crown 0.75s var(--watch-soft);
+    }
+    & #grid.turn-prev::after { animation-name: watch-crown-back; }
+    & .w-cal:has(#grid.turn-next) #cal-title { animation: watch-roll-up 0.38s var(--watch-soft); }
+    & .w-cal:has(#grid.turn-prev) #cal-title { animation: watch-roll-down 0.38s var(--watch-soft); }
+    & .legend i { transition: scale 0.4s var(--watch-spring); }
+    & .legend li:hover i { scale: 1.35; }
+
+    /* ---------- rows: a minute line runs under the one you point at, tick or add ---------- */
+    & :is(.habit, .goal, .pace, #streak-list li:not(.empty)) {
+      background: linear-gradient(var(--moss) 0 0) no-repeat 0 100% / 0 2px;
+      transition: background-size 0.35s cubic-bezier(0.3, 0, 0.15, 1);
+    }
+    & :is(.habit, .goal, .pace, #streak-list li:not(.empty)):hover { background-size: 100% 2px; }
+    & .habit.is-ticked { animation: watch-under 0.45s cubic-bezier(0.3, 0, 0.15, 1); }
+    & .is-new { transform-origin: 0 50%; animation: watch-fresh 0.55s var(--watch-soft), watch-under 0.7s cubic-bezier(0.3, 0, 0.15, 1); }
+
+    /* bars run on from where they were; point at one and a pulse goes through it */
+    & .w .bar > i { position: relative; overflow: hidden; }
+    & .bar > i.is-changed { animation: watch-grow 0.5s var(--watch-soft); }
+    & :is(.goal, #streak-list li):hover .bar > i::after {
+      content: "" / ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent 20%, var(--card), transparent 80%);
+      animation: watch-pulse 1.2s ease-in-out infinite;
+    }
+    & #streak-list li:has(.bar > i.is-changed) b, & .goal:has(.bar > i.is-changed) .gmeta { animation: watch-roll-up 0.38s var(--watch-soft); }
+
+    /* the streak is a number wheel: it spins, then locks digit by digit */
+    & .big { position: relative; }
+    & .big.is-changed, &[data-arriving] .big { animation: watch-lock 0.5s steps(6); }
+    & .big.is-changed::before, &[data-arriving] .big::before {
+      content: "482\A 739\A 105\A 961\A 357\A 824" / "";
+      position: absolute; left: 0; top: 0; white-space: pre; color: var(--mute); pointer-events: none; opacity: 0;
+      mask: linear-gradient(90deg, transparent var(--watch-p), #000 0);
+      animation: watch-reel 0.5s linear;
+    }
+    & :is(.big-s, .kpi, #mood-now).is-changed { animation: watch-roll-up 0.38s var(--watch-soft); }
+    & .big-s.is-changed ~ .badge { animation: watch-knock 0.45s 0.3s; }
+    & .badge { --watch-c: var(--ochre); }
+    & .big-s.is-changed ~ .badge::before {
+      inset: -8px; padding: 6px; background: repeating-conic-gradient(var(--watch-c) 0 3deg, transparent 0 12deg);
+      animation: watch-burst 0.7s 0.3s ease-out;
+    }
+    & .w:hover .badge { animation: watch-knock 0.45s; }
+
+    /* week strip: small dials */
+    & .wdot { transition: scale 0.4s var(--watch-spring); }
+    & .wd:hover .wdot { scale: 1.12; }
+    & .wd.is-changed .wdot { animation: watch-pop 0.45s var(--watch-spring); }
+    & .wd.is-changed .wdot::before { inset: -5px; animation: watch-lap 0.7s 0.1s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+
+    /* goal rings swell under the pointer */
+    & :is(.rf, .rv, .seg) { transition: stroke-width 0.4s var(--watch-spring), opacity 0.2s; }
+    & .ring:hover .rf { stroke-width: 9; }
+
+    /* ---------- lottery: names fly past the window while sixty ticks run out; the pick lands with a double tap ---------- */
+    & #lottery .nx { position: relative; }
+    & #lottery[aria-busy] .nx { overflow: clip; overflow-clip-margin: 9px; }
+    & #lottery[aria-busy] .nx strong { display: inline-block; animation: watch-slot 0.24s linear infinite; }
+    & #lottery[aria-busy] .nx::after {
+      content: "" / ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 5px; opacity: 0; pointer-events: none;
+      background: repeating-linear-gradient(90deg, var(--moss) 0 1.5px, transparent 0 calc(100% / 30));
+      mask: linear-gradient(90deg, #000 var(--watch-p), rgb(0 0 0 / 0.25) 0);
+      animation: watch-count 5s steps(30);
+    }
+    & #lottery[aria-busy] .btn::before { background: conic-gradient(from var(--watch-a), transparent 40%, var(--moss)); animation: watch-hand 1s linear infinite; }
+    & #lottery:has(.ghost[data-spin]:focus) .nx { transform-origin: 0 50%; animation: watch-knock 0.45s; }
+    & #lottery:has(.ghost[data-spin]:focus) .nx::after {
+      content: "" / ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 5px; opacity: 0; pointer-events: none;
+      background: repeating-linear-gradient(90deg, var(--moss) 0 1.5px, transparent 0 calc(100% / 30));
+      animation: watch-burst 0.7s ease-out;
+    }
+
+    /* ---------- cards: a hairline ring closes once when you point at one; the body opens out of its button ---------- */
+    & :is(.w, .card, .tile)::before { inset: -1px; padding: 1.5px; z-index: 1; }
+    & :is(.w:not(.is-lifted, .is-dropping), .card, .tile):hover::before { animation: watch-close 1.1s cubic-bezier(0.4, 0, 0.2, 1); }
+    /* the theme's own put-down; dash.css's section.w.is-dropping would win over it otherwise */
+    & .w.is-dropping { animation: wf-seat-sweep var(--drop-dur) var(--drop-ease); }
+    & .w-body { animation: watch-dial 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
+    & .is-min:has(.w-min:focus) h2 { transform-origin: 0 50%; animation: watch-knock 0.35s; }
+    & .w-tools { transform-origin: 0 50%; animation: watch-fill 0.35s cubic-bezier(0.3, 0, 0.15, 1); }
+    & .w-tools .btn { animation: watch-pop-in 0.35s 0.05s var(--watch-soft) backwards; }
+    & .w-tools .btn:nth-child(2) { animation-delay: 0.08s; }
+    & .w-tools .btn:nth-child(3) { animation-delay: 0.11s; }
+    & .w-tools .btn:nth-child(4) { animation-delay: 0.14s; }
+    & #reset-layout:not([hidden]) { animation: watch-roll-up 0.38s var(--watch-soft); }
+
+    /* ---------- Settings opens out of its button like an app, and shrinks back into it ---------- */
+    & #settings-dialog {
+      opacity: 0; scale: 0.05; border-radius: 120px; pointer-events: none;
+      transform-origin: calc(var(--watch-x) - 50vw + 50%) calc(var(--watch-y) - 50vh + 50%);
+      transition: scale 0.24s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.1s 0.14s, border-radius 0.24s, display 0.24s allow-discrete, overlay 0.24s allow-discrete;
+    }
+    & #settings-dialog[open] {
+      opacity: 1; scale: 1; border-radius: var(--r); pointer-events: auto; animation: none;
+      transition: scale 0.42s var(--watch-soft), opacity 0.1s, border-radius 0.35s, display 0.24s allow-discrete, overlay 0.24s allow-discrete;
+      @starting-style { opacity: 0; scale: 0.05; border-radius: 120px; }
+    }
+    & #settings-dialog::backdrop { --watch-x: 114px; --watch-y: 150px; opacity: 0; transition: opacity 0.24s, display 0.24s allow-discrete, overlay 0.24s allow-discrete; }
+    & #settings-dialog[open]::backdrop { opacity: 1; animation: watch-iris 0.45s cubic-bezier(0.3, 0, 0.3, 1); }
+    & .theme-mode [aria-pressed="true"]:focus { animation: watch-knock 0.35s; }
+    /* swatches turn into round complications, one after another */
+    & .theme-card .swatch i { transition: border-radius 0.25s, scale 0.45s var(--watch-spring); }
+    & .theme-card:hover .swatch i { border-radius: 50%; scale: 1.12; }
+    & .theme-card:hover .swatch i:nth-child(2) { transition-delay: 0.04s; }
+    & .theme-card:hover .swatch i:nth-child(3) { transition-delay: 0.08s; }
+    & .theme-card:hover .swatch i:nth-child(n + 4) { transition-delay: 0.12s; }
+    &[data-arriving] .theme-card.is-current { animation: watch-knock 0.45s 0.1s; }
+    &[data-arriving] .theme-badge { animation: watch-pop-in 0.5s 0.2s var(--watch-spring) backwards; }
+
+    /* ---------- links ---------- */
+    & :is(.band-note a, .empty a, .rw-src a) { background: linear-gradient(currentColor 0 0) no-repeat 0 100% / 0 2px; }
+    & :is(.band-note a, .empty a, .rw-src a):hover { text-decoration-color: transparent; background-size: 100% 2px; animation: watch-under 0.35s cubic-bezier(0.3, 0, 0.15, 1); }
+
+    /* ---------- Stats and Research ---------- */
+    & svg:has(.hit:is(:hover, :focus)) .bar { opacity: 0.4; }
+    & svg:has(.hit:is(:hover, :focus)) .bar:is(:has(+ .hit:is(:hover, :focus)), :has(+ .dot + .hit:is(:hover, :focus))) { opacity: 1; }
+    & rect.bar { transition: opacity 0.2s; }
+    & .dot { transform-box: fill-box; transform-origin: center; transition: scale 0.4s var(--watch-spring); }
+    & .dot:has(+ .hit:is(:hover, :focus)) { scale: 1.8; }
+    & .ring:is(:hover, :focus) .rv { stroke-width: 14; }
+    & .donut:has(.seg:is(:hover, :focus)) .seg:not(:hover, :focus) { opacity: 0.4; }
+    & .donut .seg:is(:hover, :focus) { stroke-width: 30; }
+    & rect.hm { transform-box: fill-box; transform-origin: center; transition: scale 0.35s var(--watch-spring); }
+    & rect.hm:hover { scale: 1.3; }
+    & .htrack .hfill { transition: width 0.4s ease, filter 0.2s; }
+    & .hrow:hover .hfill { animation: watch-fill 0.45s cubic-bezier(0.3, 0, 0.15, 1); }
+    & .tip:not([hidden]) { animation: watch-pop-in 0.22s var(--watch-soft); }
+
+    /* month summary: the wheel turns the way you pressed */
+    & #c-monthsum:has(#ms-next:focus) :is(#ms-label, #ms-body > *) { animation: watch-roll-up 0.36s var(--watch-soft) backwards; }
+    & #c-monthsum:has(#ms-prev:focus) :is(#ms-label, #ms-body > *) { animation: watch-roll-down 0.36s var(--watch-soft) backwards; }
+    & #c-monthsum:has(.ms-btn:active) #ms-label { animation: none; }
+
+    /* details roll open and the plus makes half a turn */
+    & :is(.rw-t, .rw-s) { transition: translate 0.4s var(--watch-spring); }
+    & .rw > summary:hover .rw-t { translate: 5px; }
+    & .rw > summary:active .rw-t { translate: 0; }
+    & .rw[open] > summary::after { transform-origin: 0.3em 50%; animation: watch-turn 0.5s var(--watch-tick); }
+    & .rw > summary::after { transition: color 0.2s; }
+    & .rw > summary:hover::after { color: var(--moss); }
+    & details.data summary { transition: color 0.2s; }
+    & details.data summary:hover { color: var(--moss); }
+    & details[open] > .tw { transform-origin: 50% 0; animation: watch-roll-up 0.4s var(--watch-soft); }
+    & .rw[open] > :not(summary) > li { animation: watch-line 0.35s var(--watch-soft) backwards; }
+    & .rw[open] > :not(summary) > li:nth-child(2) { animation-delay: 0.04s; }
+    & .rw[open] > :not(summary) > li:nth-child(3) { animation-delay: 0.08s; }
+    & .rw[open] > :not(summary) > li:nth-child(n + 4) { animation-delay: 0.12s; }
+
+    /* ---------- once per page: the watch wakes ---------- */
+    & .top { position: relative; }
+    &[data-arriving] .top::after { /* minute marks light along the foot of the header */
+      content: "" / ""; position: absolute; left: clamp(14px, 3vw, 32px); right: clamp(14px, 3vw, 32px); bottom: 2px; height: 8px; pointer-events: none; opacity: 0;
+      background: repeating-linear-gradient(90deg, var(--moss) 0 2px, transparent 0 60px), repeating-linear-gradient(90deg, var(--mute) 0 1px, transparent 0 12px) 0 0 / 100% 4px no-repeat;
+      mask: linear-gradient(90deg, #000 var(--watch-p), transparent 0);
+      animation: watch-minute 1.2s steps(40);
+    }
+    &[data-arriving] .top h1 { transform-origin: 0 50%; animation: watch-roll-up 0.45s var(--watch-soft); }
+    &[data-arriving] .top p { animation: watch-line 0.4s 0.1s var(--watch-soft) backwards; }
+    &[data-arriving] :is(.w:not(.is-lifted, .is-dropping), .card, .tile)::before { animation: watch-close 1.1s 0.1s cubic-bezier(0.4, 0, 0.2, 1) backwards; }
+    &[data-arriving] :is(.card:not(.w), .tile) { animation: watch-pop-in 0.4s var(--watch-soft) backwards; }
+    &[data-arriving] :is(.card, .tile):nth-child(2) { animation-delay: 0.05s; }
+    &[data-arriving] :is(.card, .tile):nth-child(3) { animation-delay: 0.1s; }
+    &[data-arriving] :is(.card, .tile):nth-child(n + 4) { animation-delay: 0.15s; }
+    &[data-arriving] .day { animation: watch-pop-in 0.4s var(--watch-d, 0s) var(--watch-soft) backwards; }
+    &[data-arriving] #grid > :is(:nth-child(7n + 3), :nth-child(7n + 5)) { --watch-d: 0.05s; }
+    &[data-arriving] #grid > :is(:nth-child(7n + 2), :nth-child(7n + 6)) { --watch-d: 0.1s; }
+    &[data-arriving] #grid > :is(:nth-child(7n + 1), :nth-child(7n)) { --watch-d: 0.15s; }
+    &[data-arriving] .wd { animation: watch-pop-in 0.4s var(--watch-soft) backwards; }
+    &[data-arriving] .wd:nth-child(n + 3) { animation-delay: 0.06s; }
+    &[data-arriving] .wd:nth-child(n + 5) { animation-delay: 0.12s; }
+    &[data-arriving] .wd:nth-child(n + 7) { animation-delay: 0.18s; }
+    &[data-arriving] :is(.bar > i, .hfill) { animation: watch-fill 0.7s 0.15s cubic-bezier(0.3, 0, 0.15, 1) backwards; }
+    &[data-arriving] :is(.rf, .rv, .seg) { animation: watch-arc 0.9s 0.15s cubic-bezier(0.3, 0, 0.15, 1) backwards; }
+    &[data-arriving] rect.bar { transform-box: fill-box; transform-origin: bottom; animation: watch-rise 0.6s 0.1s var(--watch-soft) backwards; }
+    &[data-arriving] .dot { animation: watch-pop-in 0.4s 0.5s var(--watch-spring) backwards; }
+    &[data-arriving] .hm-wrap svg { animation: watch-radar 1.1s 0.1s linear backwards; }
+  }
+}

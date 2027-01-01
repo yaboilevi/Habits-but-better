@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Consistency, streaks and per-habit results for your habit tracker, plus the research behind it.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
@@ -26,6 +26,16 @@
 </script>
 <link rel="stylesheet" href="stats.css">
 <link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="sidebar.css">
+<link rel="stylesheet" href="motion/original.css">
+<link rel="stylesheet" href="motion/paper-and-ink.css">
+<link rel="stylesheet" href="motion/swiss-grid.css">
+<link rel="stylesheet" href="motion/warm-earth-dark.css">
+<link rel="stylesheet" href="motion/soft-pastel.css">
+<link rel="stylesheet" href="motion/oled-mono.css">
+<link rel="stylesheet" href="motion/retro-terminal.css">
+<link rel="stylesheet" href="motion/high-contrast.css">
+<script src="motion.js"></script>
 <script>try{var _t=JSON.parse(localStorage.getItem('habits-theme'));if(_t&&_t.file){['themes/stats-bridge.css',_t.file].forEach(function(f){var l=document.createElement('link');l.rel='stylesheet';l.href=f;document.head.appendChild(l)})}}catch(e){}</script>
 </head>
 <body>
@@ -34,9 +44,9 @@
     <h1>Stats</h1>
     <p class="sub" id="range">Loading</p>
   </div>
-  <nav class="top-links" aria-label="Pages">
+  <nav class="top-links sidebar" aria-label="Pages">
     <a class="back" href="index.html">Tracker</a>
-    <a class="back" href="research.html" target="_blank" rel="noopener">Research</a>
+    <a class="back" href="research.html" target="_blank" rel="noopener">Research<span class="sr-only"> (opens in a new tab)</span></a>
   </nav>
 </header>
 <main>
@@ -47,6 +57,7 @@
   </section>
 
   <section class="tiles" id="tiles" aria-label="Summary"></section>
+  <p class="streak-rule" id="streak-rule" hidden></p>
 
   <div class="grid" id="grid" hidden>
     <section class="card wide" id="c-consistency" aria-labelledby="h-consistency">
@@ -124,8 +135,14 @@
     </section>
   </div>
 </main>
+<nav class="app-tabs" aria-label="Main">
+  <a href="index.html">Today</a>
+  <a href="index.html#calendar">Calendar</a>
+  <a href="stats.html" aria-current="page">Stats</a>
+</nav>
 <script src="data.js"></script>
 <script src="widgets.js"></script>
+<script src="streak.js"></script>
 <script src="stats.js"></script>
 </body>
 </html>

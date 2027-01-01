@@ -1,26 +1,261 @@
-/* Soft Pastel: sorbet and lavender, friendly and gentle, no streak pressure. Dark variant is a deep plum. */
+/* Washi Scrapbook: a sheet of cream paper with pastel cards stuck down under washi tape. Headings are
+   hand-lettered, buttons are stickers with a thick white rim, days are paper squares with stamped marks,
+   and every card has a strip of tape across its top. Dark variant is the same scrapbook at night, plum
+   paper with lilac tape. */
 :root {
-  --paper: #f6f1fb; --card: #ffffff; --ink: #2b2540; --mute: #5d5676; --line: #8a82a0;
-  --moss: #6d4fb5; --moss-soft: #ebe3f9; --ochre: #8a6410; --ochre-soft: #fdeab5;
-  --clay: #a3324f; --clay-soft: #f9cfd9; --field: #fdfbff; --r: 20px;
-  --full: #c9f0dc; --full-line: #3f7a58; --partial: #fdeab5; --partial-line: #8a6410;
-  --missed: #f9cfd9; --missed-line: #a3324f; --shadow: 0 6px 18px rgba(109,79,181,.12);
+  --paper: #fbf3ea; --card: #ffffff; --field: #fffdfb; --ink: #4a3a52; --mute: #7a6683; --line: #eadcf0;
+  --moss: #7a5cc8; --moss-soft: #ece4fb; --ochre: #b9771c; --ochre-soft: #fdeccb;
+  --clay: #d24f76; --clay-soft: #fde0ea; --r: 16px; --on-ochre: #4a3a52;
+  --on-moss: #ffffff; --mint: #c5ecd9; --sky: #d3e8fb; --tape-a: rgba(255, 205, 160, .75); --tape-b: rgba(175, 220, 255, .75);
+  --hand: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+  --shade: 0 4px 0 var(--line), 0 14px 24px -14px rgba(90, 60, 120, .35);
 }
 html.dark {
-  --paper: #1e1a2b; --card: #2a2540; --ink: #f0ecfb; --mute: #c3bcd9; --line: #7f77a0;
-  --moss: #b9a3ff; --moss-soft: #3a3160; --ochre: #f0cf7a; --ochre-soft: #4d4220;
-  --clay: #ff9db5; --clay-soft: #5a2c40; --field: #221d35; --r: 20px;
-  --full: #2f5a48; --full-line: #7fd3a8; --partial: #4d4220; --partial-line: #f0cf7a;
-  --missed: #5a2c40; --missed-line: #ff9db5; --shadow: 0 6px 18px rgba(0,0,0,.35);
+  --paper: #1f1829; --card: #2c2339; --field: #261e34; --ink: #f3e9fb; --mute: #c6b5da; --line: #463a5e;
+  --moss: #c3b2ff; --moss-soft: #3b2f5c; --ochre: #ffd38a; --ochre-soft: #5a4524;
+  --clay: #ff9ec4; --clay-soft: #5a2c48; --on-ochre: #2a1f0f; --on-moss: #1d1430;
+  --mint: #2f5a4b; --sky: #2b4663; --tape-a: rgba(255, 190, 140, .35); --tape-b: rgba(160, 200, 255, .35);
+  --shade: 0 4px 0 #120c1b, 0 18px 28px -14px rgba(0, 0, 0, .6);
 }
-body { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
-h1, h2 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 600; }
-.w { box-shadow: var(--shadow); }
-.chip, .btn { border-radius: 999px; }
-.wdot { background: var(--moss-soft); }
-.day.st-full, html.dark .day.st-full { background: var(--full); border-color: var(--full-line); }
-.day.st-partial, html.dark .day.st-partial { background: var(--partial); border-color: var(--partial-line); }
-.day.st-missed, html.dark .day.st-missed { background: var(--missed); border-color: var(--missed-line); }
-.k-full { background: var(--full); }
-.k-partial { background: var(--partial); }
-.k-missed { background: var(--missed); }
+
+/* page: cream paper with soft colour washes in the corners */
+body {
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 8% 0%, rgba(255, 190, 215, .45), transparent 34%),
+    radial-gradient(circle at 96% 8%, rgba(190, 225, 255, .5), transparent 36%),
+    radial-gradient(circle at 50% 105%, rgba(200, 240, 220, .5), transparent 40%);
+}
+html.dark body {
+  background-image:
+    radial-gradient(circle at 8% 0%, rgba(255, 120, 170, .14), transparent 34%),
+    radial-gradient(circle at 96% 8%, rgba(120, 170, 255, .14), transparent 36%),
+    radial-gradient(circle at 50% 105%, rgba(90, 220, 180, .1), transparent 40%);
+}
+h1, h2 { font-family: var(--hand); font-weight: 400; }
+:focus-visible { outline: 3px dotted var(--moss); outline-offset: 3px; }
+
+/* header: a hand-lettered sign on a piece of card */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px clamp(12px, 3vw, 32px) 12px; border: 0; }
+.brand::before {
+  content: "~ stuck down, day by day ~"; display: block; font: 16px var(--hand); color: var(--mute); margin-bottom: 2px;
+}
+.brand h1 { font-size: clamp(38px, 6vw, 50px); line-height: 1.05; color: var(--ink); }
+.brand h1 span { display: inline-block; color: var(--clay); transform: rotate(-2deg); }
+.brand p { margin: 4px 0 0; font-size: 14px; color: var(--mute); }
+
+/* buttons: stickers with a white rim and a soft lift */
+.btn {
+  min-height: 44px; min-width: 44px; padding: 0 18px;
+  border: 3px solid var(--card); border-radius: 999px;
+  background: var(--moss-soft); color: var(--ink);
+  font: 600 15px/1 "Segoe UI", system-ui, sans-serif; text-transform: none; letter-spacing: 0;
+  box-shadow: 0 3px 0 var(--line), 0 8px 14px -8px rgba(90, 60, 120, .45);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.btn:hover { background: var(--ochre-soft); transform: translateY(-2px) rotate(-1deg); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.btn:disabled, .btn:disabled:hover { opacity: .5; transform: none; box-shadow: none; background: var(--moss-soft); }
+.btn.primary, html.dark .btn.primary { background: var(--moss); color: var(--on-moss); }
+.btn.primary:hover { background: var(--clay); color: #fff; }
+.btn.ghost { border: 2px dashed var(--line); background: transparent; box-shadow: none; }
+.btn.ghost:hover { background: var(--card); }
+.btn.icon-btn { font-size: 22px; padding: 0; }
+
+/* FAB: a round sticker */
+.btn.fab-toggle {
+  width: 60px; height: 60px; min-width: 60px; font-size: 32px;
+  border-radius: 50%; background: var(--clay); color: #fff; border: 3px solid var(--card);
+  box-shadow: 0 4px 0 var(--line), 0 12px 20px -8px rgba(210, 79, 118, .6);
+}
+.btn.fab-toggle:hover { background: var(--moss); transform: rotate(8deg); }
+.fab-item { background: var(--card); }
+.fab-scrim { background: color-mix(in srgb, var(--paper) 55%, transparent); }
+
+/* fields: rounded paper slips */
+input, select {
+  min-height: 44px; border: 2px solid var(--line); border-radius: 14px;
+  background: var(--field); color: var(--ink); font: 16px "Segoe UI", system-ui, sans-serif;
+}
+input:focus-visible, select:focus-visible { outline: 3px dotted var(--moss); outline-offset: 2px; border-color: var(--moss); }
+label, legend { font: 15px var(--hand); color: var(--mute); }
+.msg { color: var(--clay); font-weight: 700; }
+.empty, .sub, .kpi, .streak-rule, .band-note { font-family: var(--hand); font-size: 16px; color: var(--mute); }
+
+/* chips and faces: round stickers */
+.chip { border: 2px solid var(--line); border-radius: 999px; background: var(--field); color: var(--ink); font: 600 13px "Segoe UI", sans-serif; }
+.chip[aria-pressed="true"], html.dark .chip[aria-pressed="true"] {
+  background: var(--moss); color: var(--on-moss); border-color: var(--moss); box-shadow: 0 2px 0 rgba(90, 60, 120, .3);
+}
+.face { border: 2px solid var(--card); border-radius: 50%; background: var(--field); box-shadow: 0 2px 0 var(--line); }
+.face:hover { background: var(--ochre-soft); transform: rotate(-6deg); }
+.face[aria-pressed="true"] { background: var(--ochre-soft); box-shadow: 0 0 0 3px var(--ochre); outline: none; }
+
+/* cards: rounded paper with a strip of washi tape across the top */
+.w {
+  position: relative; background: var(--card); border: 0; border-radius: 24px;
+  box-shadow: var(--shade); padding: 26px 22px 22px; min-width: 0;
+}
+.w::before {
+  content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 24px; margin-left: -48px;
+  background: repeating-linear-gradient(45deg, var(--tape-a) 0 8px, var(--tape-b) 8px 16px);
+  border-radius: 2px; transform: rotate(-3deg); pointer-events: none; opacity: .9;
+}
+.w h2 { font: 30px/1.1 var(--hand); color: var(--ink); margin-bottom: 12px; }
+.w-head { flex-wrap: wrap; row-gap: 8px; }
+.w-head h2 { white-space: normal; } /* a narrow card drops its Minimize button under the heading instead of spilling the heading into it */
+.w-cal { padding: 26px 18px 18px; }
+.cal-head h2 { font: 34px var(--hand); }
+@media (max-width: 420px) {
+  .w-cal { padding: 26px 12px 14px; } /* keep the dashboard's narrow calendar padding so the day squares reach 44px */
+  .cal-head h2 { font-size: 24px; }
+}
+.cal-head #goto-today { font-size: 14px; }
+
+/* calendar: paper squares; done has a mint sticker, partial a peach one, missed a pink one */
+.dow span { font: 15px var(--hand); color: var(--mute); }
+.day {
+  min-height: 60px; border: 0; border-radius: 16px; background: var(--field); color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+@media (min-width: 1024px) { .day { min-height: 84px; } }
+.day:hover { box-shadow: inset 0 0 0 2px var(--moss); }
+.day .n { font: 17px var(--hand); }
+.day .g { color: var(--moss); }
+.day.st-full { background: var(--mint); box-shadow: 0 2px 0 rgba(60, 110, 90, .35); }
+.day.st-full .g { color: #2d6b58; }
+html.dark .day.st-full .g { color: #bff5de; }
+.day.st-partial { background: var(--ochre-soft); box-shadow: 0 2px 0 rgba(185, 119, 28, .35); }
+.day.st-partial .g { color: var(--ochre); }
+.day.st-missed { background: var(--clay-soft); box-shadow: 0 2px 0 rgba(210, 79, 118, .35); }
+.day.st-missed .g { color: var(--clay); }
+.day.is-today { box-shadow: inset 0 0 0 3px var(--moss); }
+.day.is-today .n { font-weight: 700; text-decoration: none; }
+.day.is-sel { outline: 3px dotted var(--moss); outline-offset: 3px; }
+.legend { border-top: 2px dotted var(--line); font: 15px var(--hand); color: var(--mute); text-transform: none; letter-spacing: 0; }
+.legend i { border-radius: 50%; }
+
+/* habits: rows separated by dotted lines */
+.habit { border-bottom: 2px dotted var(--line); }
+.tick { flex-wrap: wrap; }
+.tick .hn { flex: 1 1 120px; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+.tick input { border-radius: 50%; accent-color: var(--moss); }
+.tick .hn { font-size: 16px; }
+
+/* streaks: a big hand-written number */
+.big { font: 84px/.9 var(--hand); color: var(--moss); }
+.best span:last-child { font: 17px var(--hand); text-transform: none; letter-spacing: 0; color: var(--mute); }
+#streak-list li { border-bottom: 2px dotted var(--line); }
+#streak-list b { font: 22px var(--hand); color: var(--ink); }
+#streak-list .sn { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.bar:not(rect) { height: 14px; border-radius: 999px; background: var(--line); }
+.bar i { border-radius: 999px; background: linear-gradient(90deg, var(--mint), var(--moss)); }
+
+/* goals */
+.goal { border-bottom: 2px dotted var(--line); }
+.goal-top strong { font-weight: 600; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.pace .pn { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.goal.is-done .bar i { background: linear-gradient(90deg, var(--ochre-soft), var(--ochre)); }
+.goal-form { border-top: 2px dashed var(--line); }
+.row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.row2 input { min-width: 0; width: 100%; }
+.gmeta { font: 15px var(--hand); letter-spacing: 0; text-transform: none; }
+.goal.late .gmeta { color: var(--clay); }
+
+/* extras band */
+.h2sub { font: 15px var(--hand); text-transform: none; letter-spacing: 0; color: var(--mute); }
+.nx { font: 22px var(--hand); margin: 0 0 10px; }
+.big-s { font: 60px/.95 var(--hand); color: var(--moss); margin: 0; }
+.big-s span { font: 17px var(--hand); color: var(--mute); }
+.badge {
+  background: var(--ochre-soft); color: var(--on-ochre); border: 2px solid var(--card); border-radius: 999px;
+  box-shadow: 0 2px 0 var(--line); transform: rotate(-4deg); font: 18px var(--hand); text-transform: none; letter-spacing: 0; padding: 2px 14px;
+}
+.kv dt { font: 16px var(--hand); text-transform: none; letter-spacing: 0; }
+.rt { stroke: var(--line); }
+.rf { stroke: var(--mint); stroke-linecap: round; }
+html.dark .rf { stroke: var(--moss); }
+.pace { border-bottom: 2px dotted var(--line); }
+.pace .ps { font: 24px var(--hand); }
+.pace.behind .ps { color: var(--clay); }
+.band-note a { color: var(--moss); font-weight: 700; }
+
+/* week strip: round stickers */
+.wd { font: 15px var(--hand); text-transform: none; letter-spacing: 0; color: var(--mute); }
+.wdot { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--card); background: var(--field); box-shadow: 0 2px 0 var(--line); font: 18px var(--hand); }
+.wd.st-full .wdot { background: var(--mint); color: var(--ink); box-shadow: 0 2px 0 rgba(60, 110, 90, .35); }
+.wd.st-partial .wdot { background: var(--ochre-soft); color: var(--ink); }
+.wd.st-missed .wdot { background: var(--clay-soft); color: var(--clay); }
+.wd.st-open .wdot { border-style: dashed; border-color: var(--line); box-shadow: none; }
+.wd.st-upcoming .wdot { border-style: dotted; border-color: var(--line); box-shadow: none; }
+.wd[aria-current="date"] .wl { color: var(--moss); font-weight: 700; }
+
+/* mobile tabs: a row of tabs cut from card */
+.skip-link { border-radius: 999px; }
+.app-tabs { background: var(--card); box-shadow: 0 -6px 18px -10px rgba(90, 60, 120, .3); }
+.app-tabs a { font: 600 14px "Segoe UI", sans-serif; color: var(--mute); border-radius: 999px; }
+.app-tabs a[aria-current="page"] { background: var(--moss); color: var(--on-moss); }
+
+/* Motion: hovering lifts the sticker and tilts it; pressing squashes it onto the page.
+   Anything that opens slaps on with a little bounce, like tape going down. */
+:root { --enter: was-slap; --enter-dur: 460ms; --enter-ease: cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes was-slap {
+  0% { opacity: 0; transform: translateY(-28px) rotate(-12deg) scale(.8); }
+  55% { opacity: 1; transform: translateY(5px) rotate(2deg) scale(1.04); }
+  80% { opacity: 1; transform: translateY(-2px) rotate(-.5deg); }
+  100% { opacity: 1; transform: none; }
+}
+.btn:hover { transform: translateY(-3px) rotate(-2deg); box-shadow: 0 6px 0 var(--line), 0 14px 18px -8px rgba(90, 60, 120, .4); }
+.btn:active { transform: translateY(2px) rotate(1deg) scale(.95); box-shadow: 0 1px 0 var(--line); transition-duration: 70ms; }
+.chip:hover, .icon:hover, .day:hover { transform: translateY(-2px) rotate(-2deg); }
+.chip:active, .icon:active, .day:active { transform: translateY(1px) scale(.92); }
+.face:hover { transform: rotate(-8deg) scale(1.12); }
+.face:active { transform: scale(.88); }
+
+/* Drag: pick-up and put-down. Washi tape peels off the card when it is picked up and holds there
+   while the card is in hand; on put-down the strip comes back and re-sticks with a small settle.
+   Only the tape (::before), box-shadow and opacity move, so no layout changes. */
+:root { --drop-dur: 420ms; --drop-ease: cubic-bezier(.3, 1.3, .5, 1); }
+@keyframes sp-peel-off {
+  0% { transform: rotate(-3deg); opacity: .9; clip-path: inset(0 0 0 0); filter: drop-shadow(0 0 0 rgba(90, 60, 120, 0)); }
+  100% {
+    transform: translate(-16px, -24px) rotate(-28deg) scale(.94); opacity: .55;
+    clip-path: polygon(0 0, 100% 0, 100% 58%, 84% 100%, 0 100%);
+    filter: drop-shadow(0 8px 6px rgba(90, 60, 120, .3));
+  }
+}
+@keyframes sp-peel-on {
+  0% {
+    transform: translate(-16px, -24px) rotate(-28deg) scale(.94); opacity: .55;
+    clip-path: polygon(0 0, 100% 0, 100% 58%, 84% 100%, 0 100%);
+    filter: drop-shadow(0 8px 6px rgba(90, 60, 120, .3));
+  }
+  60% { transform: translate(1px, 2px) rotate(-1.5deg) scale(1.03); opacity: 1; clip-path: inset(0 0 0 0); filter: drop-shadow(0 0 0 rgba(90, 60, 120, 0)); }
+  80% { transform: rotate(-2.5deg); }
+  100% { transform: rotate(-3deg); opacity: .9; clip-path: inset(0 0 0 0); filter: drop-shadow(0 0 0 rgba(90, 60, 120, 0)); }
+}
+@keyframes sp-lift-card {
+  from { box-shadow: var(--shade); }
+  to { box-shadow: 0 8px 0 var(--line), 0 26px 30px -14px rgba(90, 60, 120, .45); }
+}
+@keyframes sp-settle-card {
+  0% { box-shadow: 0 8px 0 var(--line), 0 26px 30px -14px rgba(90, 60, 120, .45); }
+  100% { box-shadow: var(--shade); }
+}
+.w.is-lifted { animation: sp-lift-card 240ms ease-out forwards; }
+.w.is-lifted::before { animation: sp-peel-off 260ms ease-out forwards; }
+.w.is-dropping { animation: sp-settle-card var(--drop-dur) var(--drop-ease); }
+.w.is-dropping::before { animation: sp-peel-on var(--drop-dur) var(--drop-ease); }
+@media (prefers-reduced-motion: reduce) {
+  .w.is-lifted, .w.is-lifted::before, .w.is-dropping, .w.is-dropping::before { animation: none; }
+}
+
+/* Desktop sidebar (601px and up): a paper strip with sticker links. */
+@media (min-width: 601px) {
+  .sidebar { background: var(--card); border-right: 0; box-shadow: 8px 0 18px -14px rgba(90, 60, 120, .4); }
+  .sidebar .fab-item, .sidebar .back {
+    border: 3px solid var(--card); border-radius: 999px; background: var(--moss-soft); box-shadow: 0 3px 0 var(--line);
+    font: 600 15px/1.2 "Segoe UI", system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); padding: 10px 16px;
+  }
+  .sidebar .fab-item:hover, .sidebar .back:hover { background: var(--ochre-soft); transform: translateX(4px) rotate(-1deg); }
+}

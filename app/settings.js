@@ -13,6 +13,8 @@
     if (!t) {
       if (link) link.remove();
       localStorage.removeItem(KEY);
+      if (window.Motion) window.Motion.sync();
+      applyColourOverrides();
       return;
     }
     if (!link) {
@@ -23,6 +25,37 @@
     }
     link.href = t.file;
     localStorage.setItem(KEY, JSON.stringify({ id: t.id, file: t.file }));
+    if (window.Motion) window.Motion.sync();
+    applyColourOverrides();
+  }
+
+  // Colour tokens a user can change for a theme. These are the names the theme files define.
+  const COLOUR_FIELDS = [
+    ['--paper', 'Background'], ['--card', 'Card'], ['--ink', 'Text'], ['--mute', 'Secondary text'],
+    ['--moss', 'Accent'], ['--full', 'Full day'], ['--partial', 'Partial day'], ['--missed', 'Missed day']
+  ];
+
+  // Current value of a token as a 6-digit hex, for the colour picker.
+  function hexOf(tok) {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(tok).trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(v)) return v;
+    if (/^#[0-9a-f]{3}$/.test(v)) return '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    return '#000000';
+  }
+
+  function colourPanel(cur) {
+    if (!cur || !cur.id) return '<p class="settings-help">Pick a theme above to change its colours.</p>';
+    const themes = Array.isArray(window.THEME_LIST) ? window.THEME_LIST : [];
+    const t = themes.find(x => x.id === cur.id);
+    const mode = currentColourMode();
+    const fields = COLOUR_FIELDS.map(([tok, name]) =>
+      '<label><span>' + name + '</span><input type="color" data-colour="' + tok + '" value="' + hexOf(tok) + '"></label>'
+    ).join('');
+    return '<div class="colour-custom">' +
+      '<p class="colour-title"><strong>Colours for ' + esc(t ? t.name : cur.id) + '</strong> (' + mode + ' mode)</p>' +
+      '<div class="colour-grid">' + fields + '</div>' +
+      '<p><button type="button" class="btn ghost" data-colour-reset>Reset to theme</button></p>' +
+      '<p class="settings-help" data-colour-status role="status"></p></div>';
   }
 
   function esc(t) { return String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
@@ -34,6 +67,14 @@
       esc(w.name) + '</label></li>').join('');
   }
 
+  // Light / dark / system. The stored 'theme' key is absent while the mode is "system".
+  function modeButtons() {
+    const stored = localStorage.getItem('theme') || 'system';
+    return [['system', 'Match system'], ['light', 'Light'], ['dark', 'Dark']].map(([m, label]) =>
+      '<button type="button" class="btn ghost" data-mode="' + m + '" aria-pressed="' + (stored === m) + '">' + label + '</button>'
+    ).join('');
+  }
+
   function buildDialog() {
     const themes = Array.isArray(window.THEME_LIST) ? window.THEME_LIST : [];
     const cur = readStored();
@@ -41,7 +82,7 @@
     dlg.id = 'settings-dialog';
     dlg.setAttribute('aria-labelledby', 'settings-title');
     const cards = [
-      { id: '', name: 'Original', mood: 'The app as it was before themes.', swatch: ['#f4efe4', '#fffcf5', '#3b6b4e'], file: '', notes: '' }
+      { id: '', name: 'Original', mood: 'The app as it was before themes. Light or dark follows your system unless you choose below.', swatch: ['#f4efe4', '#fffcf5', '#3b6b4e'], file: '', notes: '' }
     ].concat(themes).map(t => {
       const active = (t.id === '' && !cur) || (cur && cur.id === t.id);
       const sw = (t.swatch || []).map(c => '<i style="background:' + esc(c) + '" aria-hidden="true"></i>').join('');
@@ -59,7 +100,8 @@
       '<button type="button" class="btn ghost" data-close>Close</button></div>' +
       '<section class="settings-sec" aria-labelledby="settings-themes"><h3 id="settings-themes">Themes</h3>' +
       '<p class="settings-help">' + (themes.length ? themes.length + ' saved to review. Your choice is kept on this device.' : 'No themes saved yet.') + '</p>' +
-      '<ul class="theme-list">' + cards + '</ul></section>' +
+      '<div class="theme-mode" role="group" aria-label="Light or dark">' + modeButtons() + '</div>' +
+      '<ul class="theme-list">' + cards + '</ul>' + colourPanel(cur) + '</section>' +
       '<section class="settings-sec" aria-labelledby="settings-widgets"><h3 id="settings-widgets">Edit widgets</h3>' +
       '<p class="settings-help">Tick a widget to show it on the tracker. Unticked widgets are hidden, not deleted.</p>' +
       '<ul class="widget-list">' + widgetItems() + '</ul></section>' +
@@ -78,15 +120,35 @@
       const f = e.target.closest('input[data-import-file]');
       if (f && f.files && f.files[0]) importFile(f);
     });
+    // Live preview: each colour change is saved for this theme and light/dark mode.
+    dlg.addEventListener('input', e => {
+      const c = e.target.closest('input[data-colour]');
+      const id = currentThemeId();
+      if (c && id) setColourOverride(id, currentColourMode(), c.dataset.colour, c.value);
+    });
     dlg.addEventListener('click', e => {
       if (e.target === dlg || e.target.hasAttribute('data-close')) { dlg.close(); return; }
+      if (e.target.closest('[data-colour-reset]')) {
+        const id = currentThemeId();
+        if (!id) return;
+        const mode = currentColourMode();
+        resetColourOverrides(id, mode);
+        dlg.querySelectorAll('input[data-colour]').forEach(i => { i.value = hexOf(i.dataset.colour); });
+        const st = dlg.querySelector('[data-colour-status]');
+        if (st) st.textContent = 'Colours reset to the theme.';
+        return;
+      }
       if (e.target.closest('[data-export]')) { exportBackup(); return; }
       if (e.target.closest('[data-import]')) { dlg.querySelector('[data-import-file]').click(); return; }
+      const m = e.target.closest('[data-mode]');
+      if (m && window.setThemeMode) { window.setThemeMode(m.dataset.mode); rebuild(true); return; }
       const b = e.target.closest('[data-theme-id]');
       if (!b || b.disabled) return;
       const id = b.dataset.themeId;
       const t = id === '' ? null : themes.find(x => x.id === id);
       applyTheme(t ? t : null);
+      const sr = document.getElementById('sr-status');
+      if (sr) sr.textContent = 'Theme set to ' + (t ? t.name : 'Original');
       rebuild(true);
     });
   }
@@ -156,25 +218,37 @@
     const ok = window.confirm('Add ' + summary.habitsAdded + ' habits, ' + summary.goalsAdded + ' goals, ' +
       summary.completionsAdded + ' completions, and ' + summary.moodAdded + ' mood entries from this backup? Your existing data stays.');
     if (!ok) { setDataStatus('Import cancelled.'); return; }
-    localStorage.setItem(DATA_KEYS.habits, JSON.stringify(merged.habits));
+    localStorage.setItem(DATA_KEYS.habits, JSON.stringify(Object.assign({}, merged.habits, { version: window.DataStore.DATA_VERSION })));
     localStorage.setItem(DATA_KEYS.goals, JSON.stringify(merged.goals));
     localStorage.setItem(DATA_KEYS.mood, JSON.stringify(merged.mood));
     location.reload();
   }
 
   // Rebuild the list so the "In use" marker moves; keep it open if it was open.
+  // Focus goes back to the current theme so keyboard users stay in the list.
   function rebuild(keepOpen) {
     const old = document.getElementById('settings-dialog');
     if (old) old.remove();
     buildDialog();
-    if (keepOpen) document.getElementById('settings-dialog').showModal();
+    if (!keepOpen) return;
+    const dlg = document.getElementById('settings-dialog');
+    dlg.showModal();
+    const cur = dlg.querySelector('.theme-card.is-current');
+    if (cur) { cur.tabIndex = -1; cur.focus(); }
   }
 
   function init() {
     const btn = document.getElementById('open-settings');
     if (!btn) return;
     buildDialog();
-    btn.addEventListener('click', () => document.getElementById('settings-dialog').showModal());
+    // Rebuild on open so colour pickers show the current light/dark mode and theme.
+    btn.addEventListener('click', () => { rebuild(false); document.getElementById('settings-dialog').showModal(); });
+    // Closing the dialog (Escape, Close button, or backdrop) returns focus to the Settings button.
+    document.addEventListener('close', e => {
+      if (e.target.id !== 'settings-dialog' || !btn.isConnected) return;
+      // The button sits in the FAB menu, which is hidden when closed; focus the menu toggle instead.
+      (btn.offsetParent ? btn : document.getElementById('fab-toggle') || btn).focus();
+    }, true);
   }
 
   // Head snippet is inlined in each page; this keeps it callable for tests.

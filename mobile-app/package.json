@@ -1,0 +1,19 @@
+{
+  "name": "mobile-app",
+  "version": "1.0.0",
+  "description": "Capacitor store app wrapper for Habits But Better",
+  "scripts": {
+    "build:web": "powershell -ExecutionPolicy Bypass -File ../desktop/build.ps1 -Target mobile",
+    "sync": "npm run build:web",
+    "android": "npm run build:web && npx cap open android",
+    "ios": "echo \"Run on a Mac: npm run build:web && npx cap add ios && npx cap open ios\""
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  }
+}

@@ -6,17 +6,56 @@
 //   [{ id, name, habitId|null, target:int (completions), due:'YYYY-MM-DD'|null, created }]
 const KEY = 'habits-v1';
 const GKEY = 'habits-goals-v1';
+const CORRUPT_KEY = 'habits-v1-corrupt';
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+// Data version stored as S.version. Missing version = 0 (saves from before versioning).
+// 1 = current shape (habits + log, nothing renamed yet).
+const DATA_VERSION = 1;
+
+// Pure: upgrades parsed habits data to DATA_VERSION. Never removes habits, log entries or unknown keys.
+// Idempotent: migrating current data returns an equal object.
+function migrate(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return data;
+  const out = Object.assign({}, data);
+  const from = typeof out.version === 'number' ? out.version : 0;
+  if (from < 1) {
+    if (out.habits === undefined) out.habits = [];
+    if (out.log === undefined) out.log = {};
+    if (Array.isArray(out.habits)) {
+      out.habits = out.habits.map(h => (h && typeof h === 'object' && h.days === undefined) ? Object.assign({}, h, { days: [] }) : h);
+    }
+  }
+  if (from < DATA_VERSION) out.version = DATA_VERSION;
+  return out;
+}
+
+// Set when stored habits exist but cannot be read. While set, saveS refuses to write so the
+// unreadable original (kept under CORRUPT_KEY) is never overwritten with empty data.
+let storageLoadFailed = false;
 
 // Corrupt or wrong-shaped storage falls back to empty instead of breaking the page.
 function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
 function loadS() {
-  const v = readJSON(KEY);
-  if (!v || typeof v !== 'object' || !Array.isArray(v.habits)) return { habits: [], log: {} };
-  if (!v.log || typeof v.log !== 'object') v.log = {};
-  return v;
+  let raw;
+  try { raw = localStorage.getItem(KEY); } catch (e) { storageLoadFailed = true; return { habits: [], log: {} }; }
+  if (raw === null) { storageLoadFailed = false; return { habits: [], log: {} }; }
+  let v = null;
+  try { v = JSON.parse(raw); } catch (e) { v = null; }
+  if (!v || typeof v !== 'object' || !Array.isArray(v.habits)) {
+    storageLoadFailed = true;
+    try { if (localStorage.getItem(CORRUPT_KEY) === null) localStorage.setItem(CORRUPT_KEY, raw); } catch (e) { /* keep going */ }
+    return { habits: [], log: {} };
+  }
+  storageLoadFailed = false;
+  const S = migrate(v);
+  if (!S.log || typeof S.log !== 'object') S.log = {};
+  return S;
 }
-function saveS(S) { localStorage.setItem(KEY, JSON.stringify(S)); }
+function saveS(S) {
+  if (storageLoadFailed) { console.warn('Habit data could not be read; changes are not saved over it.'); return; }
+  localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, { version: DATA_VERSION })));
+}
 function loadG() { const v = readJSON(GKEY); return Array.isArray(v) ? v : []; }
 function saveG(G) { localStorage.setItem(GKEY, JSON.stringify(G)); }
 
@@ -81,3 +120,7 @@ function goalProgress(S, g) {
   return { count: n, target: g.target, pct: g.target ? Math.min(1, n / g.target) : 0, complete: n >= g.target };
 }
 function esc(t) { return String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
+
+const dataApi = { DATA_VERSION, migrate };
+if (typeof module !== 'undefined' && module.exports) module.exports = dataApi;
+if (typeof window !== 'undefined') window.DataStore = dataApi;
